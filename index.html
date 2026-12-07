@@ -1,0 +1,517 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>White Hat</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Chakra+Petch:wght@500;600;700&family=IBM+Plex+Mono:wght@400;500;600&family=IBM+Plex+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+/* Layout: single-column scroll; sticky nav; level bands color-code difficulty; lesson grid of cards. */
+:root{
+  --bg:#f7f5f0; --surface:#ffffff; --surface-2:#f1eee7; --border:#e4dfd4;
+  --text:#1b1a17; --muted:#6c6659; --accent:#b0761a; --accent-soft:#f6ead2;
+  --beginner:#2f8f5b; --intermediate:#b9811c; --advanced:#c0453f; --capstone:#6f55bd;
+  --shadow:0 1px 2px rgba(20,18,12,.06),0 6px 20px rgba(20,18,12,.05);
+  --radius:14px;
+  --display:"Chakra Petch",system-ui,sans-serif;
+  --body:"IBM Plex Sans",system-ui,sans-serif;
+  --mono:"IBM Plex Mono",ui-monospace,monospace;
+  color-scheme:light;
+}
+@media (prefers-color-scheme:dark){
+  :root:not([data-theme="light"]){
+    --bg:#0e1116; --surface:#161b22; --surface-2:#1d242d; --border:#29313c;
+    --text:#e9e6df; --muted:#99a0a9; --accent:#f5b749; --accent-soft:#2a2416;
+    --beginner:#52cc8c; --intermediate:#f0c250; --advanced:#f17d75; --capstone:#b6a0f2;
+    --shadow:0 1px 2px rgba(0,0,0,.3),0 10px 30px rgba(0,0,0,.35);
+    color-scheme:dark;
+  }
+}
+:root[data-theme="dark"]{
+  --bg:#0e1116; --surface:#161b22; --surface-2:#1d242d; --border:#29313c;
+  --text:#e9e6df; --muted:#99a0a9; --accent:#f5b749; --accent-soft:#2a2416;
+  --beginner:#52cc8c; --intermediate:#f0c250; --advanced:#f17d75; --capstone:#b6a0f2;
+  --shadow:0 1px 2px rgba(0,0,0,.3),0 10px 30px rgba(0,0,0,.35);
+  color-scheme:dark;
+}
+*{box-sizing:border-box;margin:0;padding:0}
+html{scroll-behavior:smooth;scroll-padding-top:76px}
+@media (prefers-reduced-motion:reduce){html{scroll-behavior:auto}*{transition:none!important}}
+body{background:var(--bg);color:var(--text);font-family:var(--body);line-height:1.6;-webkit-font-smoothing:antialiased;text-rendering:optimizeLegibility}
+a{color:inherit;text-decoration:none}
+.wrap{width:100%;max-width:1120px;margin:0 auto;padding:0 24px}
+
+/* Nav */
+.nav{position:sticky;top:0;z-index:50;background:color-mix(in srgb,var(--bg) 88%,transparent);backdrop-filter:blur(10px);border-bottom:1px solid var(--border)}
+.nav-inner{display:flex;align-items:center;gap:20px;height:60px}
+.brand{font-family:var(--display);font-weight:700;font-size:19px;letter-spacing:.3px;display:flex;align-items:center;gap:9px}
+.brand .mark{color:var(--accent);font-family:var(--mono);font-weight:600}
+.nav-links{display:flex;gap:6px;margin-left:auto;align-items:center}
+.nav-links a{font-family:var(--mono);font-size:12.5px;color:var(--muted);padding:7px 11px;border-radius:8px;transition:.15s}
+.nav-links a:hover{color:var(--text);background:var(--surface-2)}
+.theme-btn{font-family:var(--mono);font-size:12px;color:var(--muted);background:var(--surface-2);border:1px solid var(--border);border-radius:8px;padding:7px 11px;cursor:pointer;transition:.15s}
+.theme-btn:hover{color:var(--text);border-color:var(--accent)}
+.theme-btn:focus-visible,.nav-links a:focus-visible,.btn:focus-visible,.card:focus-visible{outline:2px solid var(--accent);outline-offset:3px}
+@media(max-width:720px){.nav-links a:not(.nav-cta){display:none}}
+
+/* Hero */
+.hero{padding:92px 0 64px;position:relative;overflow:hidden}
+.hero::before{content:"";position:absolute;inset:0;background:radial-gradient(900px 420px at 72% -8%,var(--accent-soft),transparent 70%);opacity:.8;pointer-events:none}
+.hero-inner{position:relative;max-width:760px}
+.eyebrow{font-family:var(--mono);font-size:13px;color:var(--accent);letter-spacing:1.5px;text-transform:uppercase;margin-bottom:20px;display:flex;align-items:center;gap:10px}
+.eyebrow::before{content:"";width:28px;height:1px;background:var(--accent)}
+h1{font-family:var(--display);font-weight:700;font-size:clamp(40px,7vw,68px);line-height:1.03;letter-spacing:-.5px;text-wrap:balance;margin-bottom:22px}
+h1 .hl{color:var(--accent)}
+.lede{font-size:clamp(17px,2.2vw,20px);color:var(--muted);max-width:60ch;margin-bottom:32px}
+.cta-row{display:flex;gap:14px;flex-wrap:wrap;align-items:center}
+.btn{font-family:var(--mono);font-size:14px;font-weight:500;padding:13px 22px;border-radius:10px;cursor:pointer;transition:.15s;border:1px solid transparent;display:inline-flex;align-items:center;gap:9px}
+.btn-primary{background:var(--accent);color:#141008;font-weight:600}
+.btn-primary:hover{transform:translateY(-1px);filter:brightness(1.05)}
+.btn-ghost{border-color:var(--border);color:var(--text);background:var(--surface)}
+.btn-ghost:hover{border-color:var(--accent);color:var(--accent)}
+.stats{display:flex;gap:34px;flex-wrap:wrap;margin-top:48px}
+.stat .n{font-family:var(--display);font-weight:700;font-size:30px;color:var(--text)}
+.stat .l{font-family:var(--mono);font-size:12px;color:var(--muted);letter-spacing:.5px}
+
+/* Section shells */
+section{padding:66px 0}
+.sec-head{margin-bottom:38px;max-width:720px}
+.sec-tag{font-family:var(--mono);font-size:12.5px;letter-spacing:1px;text-transform:uppercase;color:var(--muted);margin-bottom:12px}
+h2{font-family:var(--display);font-weight:700;font-size:clamp(26px,4vw,38px);letter-spacing:-.3px;text-wrap:balance}
+.sec-head p{color:var(--muted);margin-top:12px;font-size:16.5px}
+
+/* Shape strip */
+.shape{background:var(--surface);border:1px solid var(--border);border-radius:var(--radius);padding:30px;box-shadow:var(--shadow)}
+.shape-steps{display:flex;flex-wrap:wrap;gap:10px;align-items:center}
+.step{font-family:var(--mono);font-size:13px;padding:8px 13px;border-radius:999px;background:var(--surface-2);border:1px solid var(--border);white-space:nowrap}
+.step b{color:var(--accent);font-weight:600}
+.arrow{color:var(--muted);font-family:var(--mono);opacity:.5}
+
+/* Lab callout */
+.lab{display:grid;grid-template-columns:1.3fr 1fr;gap:28px;background:var(--surface);border:1px solid var(--border);border-radius:var(--radius);padding:34px;box-shadow:var(--shadow);align-items:center}
+.lab h3{font-family:var(--display);font-size:24px;margin-bottom:12px}
+.lab p{color:var(--muted);margin-bottom:20px}
+.lab-stack{display:flex;flex-wrap:wrap;gap:8px}
+.chip{font-family:var(--mono);font-size:12px;padding:6px 11px;border-radius:7px;background:var(--surface-2);border:1px solid var(--border);color:var(--muted)}
+.term{background:#0b0e12;border:1px solid #29313c;border-radius:10px;padding:18px 18px 20px;font-family:var(--mono);font-size:12.5px;color:#cfd4da;overflow-x:auto}
+.term .dot{display:inline-block;width:11px;height:11px;border-radius:50%;margin-right:6px}
+.term .bar{margin-bottom:14px}
+.term .ln{white-space:pre;display:block;line-height:1.8}
+.term .p{color:#f5b749}.term .c{color:#52cc8c}.term .m{color:#8b93a0}
+@media(max-width:760px){.lab{grid-template-columns:1fr}}
+
+/* Level bands */
+.level{--c:var(--accent)}
+.level-head{display:flex;align-items:baseline;gap:16px;margin-bottom:8px;flex-wrap:wrap}
+.level-badge{font-family:var(--mono);font-size:12px;font-weight:600;letter-spacing:1px;text-transform:uppercase;color:var(--c);padding:5px 11px;border:1px solid var(--c);border-radius:999px}
+.level h2{font-size:clamp(24px,3.6vw,34px)}
+.level-sub{color:var(--muted);margin:6px 0 30px;max-width:66ch}
+
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:18px}
+.card{background:var(--surface);border:1px solid var(--border);border-radius:var(--radius);padding:22px;box-shadow:var(--shadow);display:flex;flex-direction:column;gap:12px;position:relative;transition:.18s;overflow:hidden}
+.card::before{content:"";position:absolute;left:0;top:0;bottom:0;width:3px;background:var(--c);opacity:.7}
+.card:hover{transform:translateY(-3px);border-color:var(--c)}
+.card:hover .go{color:var(--c)}
+.card-top{display:flex;align-items:center;justify-content:space-between;gap:10px}
+.lesson-no{font-family:var(--mono);font-size:12px;font-weight:600;color:var(--c);background:color-mix(in srgb,var(--c) 14%,transparent);padding:4px 9px;border-radius:7px}
+.card h3{font-family:var(--display);font-weight:600;font-size:18.5px;line-height:1.25}
+.card p{color:var(--muted);font-size:14.5px;flex:1}
+.tags{display:flex;flex-wrap:wrap;gap:6px}
+.tag{font-family:var(--mono);font-size:11px;color:var(--muted);background:var(--surface-2);border:1px solid var(--border);padding:3px 8px;border-radius:6px}
+.go{font-family:var(--mono);font-size:12.5px;color:var(--muted);display:flex;align-items:center;gap:7px;margin-top:2px;transition:.15s}
+.go::after{content:"→";transition:transform .15s}
+.card:hover .go::after{transform:translateX(4px)}
+
+/* Ethics banner */
+.ethics{background:var(--surface);border:1px solid var(--border);border-left:3px solid var(--accent);border-radius:var(--radius);padding:30px 32px;box-shadow:var(--shadow)}
+.ethics .k{font-family:var(--mono);font-size:12px;letter-spacing:1px;text-transform:uppercase;color:var(--accent);margin-bottom:12px}
+.ethics h3{font-family:var(--display);font-size:23px;margin-bottom:10px}
+.ethics p{color:var(--muted);max-width:72ch}
+
+/* Footer */
+footer{border-top:1px solid var(--border);padding:40px 0 60px;margin-top:20px}
+.foot{display:flex;justify-content:space-between;gap:20px;flex-wrap:wrap;align-items:center;color:var(--muted);font-family:var(--mono);font-size:12.5px}
+.foot a{color:var(--muted)}.foot a:hover{color:var(--accent)}
+.divider{height:1px;background:var(--border);margin:0 auto;max-width:1120px}
+</style>
+</head>
+<body>
+
+<nav class="nav">
+  <div class="wrap nav-inner">
+    <a href="#top" class="brand"><span class="mark">#</span>White&nbsp;Hat</a>
+    <div class="nav-links">
+      <a href="#start">Start</a>
+      <a href="#level1">Beginner</a>
+      <a href="#level2">Web</a>
+      <a href="#level3">Advanced</a>
+      <a href="#capstone">Capstone</a>
+      <button class="theme-btn" id="themeBtn" aria-label="Toggle theme">theme</button>
+    </div>
+  </div>
+</nav>
+
+<header class="hero" id="top">
+  <div class="wrap hero-inner">
+    <div class="eyebrow">Ethical hacking, hands-on</div>
+    <h1>Learn to break it,<br>then learn to <span class="hl">fix it</span>.</h1>
+    <p class="lede">A hands-on course that takes you from the terminal to real penetration testing. Every attack is run step-by-step against a legal practice lab you build yourself, then patched in code. No theory-only chapters, no spectating.</p>
+    <div class="cta-row">
+      <a class="btn btn-primary" href="#start">Build the lab &amp; begin</a>
+      <a class="btn btn-ghost" href="#level1">Browse the lessons</a>
+    </div>
+    <div class="stats">
+      <div class="stat"><div class="n">27</div><div class="l">LESSONS</div></div>
+      <div class="stat"><div class="n">3</div><div class="l">DIFFICULTY LEVELS</div></div>
+      <div class="stat"><div class="n">100%</div><div class="l">HANDS-ON</div></div>
+      <div class="stat"><div class="n">0</div><div class="l">ILLEGAL TARGETS</div></div>
+    </div>
+  </div>
+</header>
+
+<section id="start">
+  <div class="wrap">
+    <div class="sec-head">
+      <div class="sec-tag">How every lesson works</div>
+      <h2>One shape, used from the first lesson to the last</h2>
+      <p>You never just read about an attack. You run it, watch exactly what it does, and then write the fix. Every lesson follows the same rhythm, so once you know one, you know them all.</p>
+    </div>
+    <div class="shape">
+      <div class="shape-steps">
+        <span class="step"><b>What it is</b></span><span class="arrow">/</span>
+        <span class="step"><b>Tools you'd use</b></span><span class="arrow">/</span>
+        <span class="step"><b>Break it</b></span><span class="arrow">/</span>
+        <span class="step"><b>Read it</b></span><span class="arrow">/</span>
+        <span class="step"><b>Fix it</b></span><span class="arrow">/</span>
+        <span class="step"><b>Why it works</b></span><span class="arrow">/</span>
+        <span class="step"><b>Real-world scenario</b></span><span class="arrow">/</span>
+        <span class="step"><b>Quiz &amp; challenge</b></span>
+      </div>
+    </div>
+
+    <div style="height:28px"></div>
+
+    <div class="lab">
+      <div>
+        <h3>Your legal practice lab</h3>
+        <p>Everything runs on your own machine, built for Apple Silicon. Deliberately vulnerable apps in Docker and a full Kali box in a VM give you real targets you're allowed to attack — because they're yours.</p>
+        <div class="lab-stack">
+          <span class="chip">Homebrew</span>
+          <span class="chip">Docker</span>
+          <span class="chip">OWASP Juice Shop</span>
+          <span class="chip">DVWA</span>
+          <span class="chip">Kali · UTM (ARM64)</span>
+          <span class="chip">VS Code</span>
+          <span class="chip">Burp Suite</span>
+          <span class="chip">nmap</span>
+        </div>
+        <div style="height:20px"></div>
+        <a class="btn btn-primary" href="https://claude.ai/artifact/53XCbXscN8fFcTYkd3joaB">Open the lab setup guide</a>
+      </div>
+      <div class="term" aria-hidden="true">
+        <div class="bar"><span class="dot" style="background:#f17d75"></span><span class="dot" style="background:#f0c250"></span><span class="dot" style="background:#52cc8c"></span></div>
+        <span class="ln"><span class="c">$</span> docker run -d -p 3000:3000 bkimminich/juice-shop</span>
+        <span class="ln"><span class="m"># target up at localhost:3000</span></span>
+        <span class="ln"><span class="c">$</span> nmap -sV localhost</span>
+        <span class="ln"><span class="c">$</span> <span class="p">sqlmap</span> -u "http://localhost:3000/rest/products/search?q=1"</span>
+        <span class="ln"><span class="m"># prove it. then patch it.</span></span>
+      </div>
+    </div>
+  </div>
+</section>
+
+<div class="divider"></div>
+
+<!-- LEVEL 1 -->
+<section id="level1" class="level" style="--c:var(--beginner)">
+  <div class="wrap">
+    <div class="level-head">
+      <span class="level-badge">Level 1</span>
+      <h2>Beginner</h2>
+    </div>
+    <p class="level-sub">Foundations and the everyday threats. Start here even if you've never opened a terminal — by the end you'll understand how systems get attacked and how to lock your own life down.</p>
+    <div class="grid">
+      <a class="card" href="https://claude.ai/artifact/NBFaPJGMBtWmX54VNuCmds">
+        <div class="card-top"><span class="lesson-no">1.1</span></div>
+        <h3>The Terminal &amp; How the Internet Works</h3>
+        <p>The groundwork everything else stands on: the command line, and what actually happens when you load a page.</p>
+        <div class="tags"><span class="tag">terminal</span><span class="tag">DNS</span><span class="tag">HTTP/S</span><span class="tag">curl</span></div>
+        <span class="go">Open lesson</span>
+      </a>
+      <a class="card" href="https://claude.ai/artifact/35C8zLMz5ML85YRxU5soeB">
+        <div class="card-top"><span class="lesson-no">1.2</span></div>
+        <h3>Social Engineering &amp; Phishing</h3>
+        <p>The attack that skips the firewall and goes for the person. Build a phishing page in the lab, then defeat it.</p>
+        <div class="tags"><span class="tag">Gophish</span><span class="tag">SET</span><span class="tag">OSINT</span><span class="tag">MFA</span></div>
+        <span class="go">Open lesson</span>
+      </a>
+      <a class="card" href="https://claude.ai/artifact/WDe5DSV6nTYtvqVCcyrBoR">
+        <div class="card-top"><span class="lesson-no">1.3</span></div>
+        <h3>Password Attacks</h3>
+        <p>Crack hashes you made yourself and watch a weak one fall in seconds — then store them so it can't happen.</p>
+        <div class="tags"><span class="tag">Hashcat</span><span class="tag">John</span><span class="tag">Hydra</span><span class="tag">bcrypt</span></div>
+        <span class="go">Open lesson</span>
+      </a>
+      <a class="card" href="https://claude.ai/artifact/FLdTFZVqe4WRJFcMNBjFRv">
+        <div class="card-top"><span class="lesson-no">1.4</span></div>
+        <h3>Malware Basics</h3>
+        <p>What malware really is, how analysts spot it, and how to keep it off your machine — without building any.</p>
+        <div class="tags"><span class="tag">VirusTotal</span><span class="tag">strings</span><span class="tag">ClamAV</span><span class="tag">IOCs</span></div>
+        <span class="go">Open lesson</span>
+      </a>
+      <a class="card" href="https://claude.ai/artifact/GNnjJzQ1GQXn6Y9MdCtpoi">
+        <div class="card-top"><span class="lesson-no">1.5</span></div>
+        <h3>Network Sniffing &amp; MITM</h3>
+        <p>Read a password off the wire in Wireshark, sit in the middle of a connection, and see why HTTPS is the hero.</p>
+        <div class="tags"><span class="tag">Wireshark</span><span class="tag">Bettercap</span><span class="tag">mitmproxy</span><span class="tag">TLS</span></div>
+        <span class="go">Open lesson</span>
+      </a>
+      <a class="card" href="https://claude.ai/artifact/QAhVu5B2oau8UwUg5Pc1CE">
+        <div class="card-top"><span class="lesson-no">1.6</span></div>
+        <h3>Someone's in My Computer</h3>
+        <p>How camera, mic and screen spying works — then, hands-on, how to detect it and harden your own devices.</p>
+        <div class="tags"><span class="tag">Oversight</span><span class="tag">LuLu</span><span class="tag">KnockKnock</span><span class="tag">defense-led</span></div>
+        <span class="go">Open lesson</span>
+      </a>
+    </div>
+  </div>
+</section>
+
+<!-- LEVEL 2 -->
+<section id="level2" class="level" style="--c:var(--intermediate)">
+  <div class="wrap">
+    <div class="level-head">
+      <span class="level-badge">Level 2</span>
+      <h2>Intermediate · Web</h2>
+    </div>
+    <p class="level-sub">The web application attacks that dominate real-world breaches, starting with the whole injection family. One idea runs through all of it: keep data and code separate.</p>
+    <div class="grid">
+      <a class="card" href="https://claude.ai/artifact/AjZxppdyWSwYQM9gWwSiWW">
+        <div class="card-top"><span class="lesson-no">2.2a</span></div>
+        <h3>SQL Injection</h3>
+        <p>Turn a login box into a key to the whole database, then shut it with parameterized queries.</p>
+        <div class="tags"><span class="tag">sqlmap</span><span class="tag">Burp</span><span class="tag">prepared stmts</span></div>
+        <span class="go">Open lesson</span>
+      </a>
+      <a class="card" href="https://claude.ai/artifact/KLcjbQ4UctgJhSRVMjxxAX">
+        <div class="card-top"><span class="lesson-no">2.2b</span></div>
+        <h3>Cross-Site Scripting (XSS)</h3>
+        <p>Make a page run your script in someone else's browser, then stop it with encoding and a CSP.</p>
+        <div class="tags"><span class="tag">Burp</span><span class="tag">DOM</span><span class="tag">CSP</span></div>
+        <span class="go">Open lesson</span>
+      </a>
+      <a class="card" href="https://claude.ai/artifact/PNizCpxLFJpWnvwCeY479m">
+        <div class="card-top"><span class="lesson-no">2.2c</span></div>
+        <h3>Command Injection</h3>
+        <p>Make a web app run your shell commands, then remove the shell from the equation entirely.</p>
+        <div class="tags"><span class="tag">Burp</span><span class="tag">shell</span><span class="tag">allowlists</span></div>
+        <span class="go">Open lesson</span>
+      </a>
+      <a class="card" href="https://claude.ai/artifact/5kHkfSnHY3yM5B4V3gvBQR">
+        <div class="card-top"><span class="lesson-no">2.2d</span></div>
+        <h3>NoSQL &amp; LDAP Injection</h3>
+        <p>The same injection idea where there's no SQL in sight — query operators and directory filters.</p>
+        <div class="tags"><span class="tag">MongoDB</span><span class="tag">Burp</span><span class="tag">LDAP</span></div>
+        <span class="go">Open lesson</span>
+      </a>
+      <a class="card" href="https://claude.ai/artifact/Mz4DbKrMrxLcpP69N3BTVt">
+        <div class="card-top"><span class="lesson-no">2.2e</span></div>
+        <h3>Template Injection (SSTI)</h3>
+        <p>Slip code into a server-side template and reach remote code execution, then sandbox it away.</p>
+        <div class="tags"><span class="tag">Jinja2</span><span class="tag">Burp</span><span class="tag">RCE</span></div>
+        <span class="go">Open lesson</span>
+      </a>
+      <a class="card" href="https://claude.ai/artifact/KkmFZhN2jE5ztfRT5dYBvU">
+        <div class="card-top"><span class="lesson-no">2.3</span></div>
+        <h3>Broken Auth &amp; Session Hijacking</h3>
+        <p>Steal and forge sessions, bypass weak logins, then build auth that actually holds.</p>
+        <div class="tags"><span class="tag">Burp</span><span class="tag">cookies</span><span class="tag">MFA</span></div>
+        <span class="go">Open lesson</span>
+      </a>
+      <a class="card" href="https://claude.ai/artifact/7R7sCiPtZDoaCoReVRH4Sg">
+        <div class="card-top"><span class="lesson-no">2.4</span></div>
+        <h3>IDOR &amp; Broken Access Control</h3>
+        <p>Change one number in a URL and read someone else's data. Fix: check authorization every time.</p>
+        <div class="tags"><span class="tag">Burp</span><span class="tag">access control</span></div>
+        <span class="go">Open lesson</span>
+      </a>
+      <a class="card" href="https://claude.ai/artifact/LA1SwAyvrkDpcRnaGzBMTM">
+        <div class="card-top"><span class="lesson-no">2.5</span></div>
+        <h3>CSRF</h3>
+        <p>Make a victim's browser act for them without their knowledge, then block it with tokens and SameSite.</p>
+        <div class="tags"><span class="tag">Burp</span><span class="tag">tokens</span><span class="tag">SameSite</span></div>
+        <span class="go">Open lesson</span>
+      </a>
+      <a class="card" href="https://claude.ai/artifact/YRZMz1gd1g39n7fxrXBv7A">
+        <div class="card-top"><span class="lesson-no">2.6</span></div>
+        <h3>File Upload &amp; Path Traversal</h3>
+        <p>Upload a web shell and climb out of the folder, then validate and sandbox uploads properly.</p>
+        <div class="tags"><span class="tag">Burp</span><span class="tag">web shell</span><span class="tag">validation</span></div>
+        <span class="go">Open lesson</span>
+      </a>
+      <a class="card" href="https://claude.ai/artifact/4Ja4CmCeM4QuVdE5fr6VN3">
+        <div class="card-top"><span class="lesson-no">2.7</span></div>
+        <h3>Security Misconfig &amp; Exposed Secrets</h3>
+        <p>Find the default creds, open buckets, and leaked keys attackers always check first.</p>
+        <div class="tags"><span class="tag">nmap</span><span class="tag">git</span><span class="tag">headers</span></div>
+        <span class="go">Open lesson</span>
+      </a>
+      <a class="card" href="https://claude.ai/artifact/H7XAEc636dNkYYck1pnX5M">
+        <div class="card-top"><span class="lesson-no">2.8</span></div>
+        <h3>Server-Side Request Forgery</h3>
+        <p>Make a server fetch things it shouldn't — including cloud metadata — then lock egress down.</p>
+        <div class="tags"><span class="tag">Burp</span><span class="tag">cloud metadata</span><span class="tag">allowlists</span></div>
+        <span class="go">Open lesson</span>
+      </a>
+    </div>
+  </div>
+</section>
+
+<!-- LEVEL 3 -->
+<section id="level3" class="level" style="--c:var(--advanced)">
+  <div class="wrap">
+    <div class="level-head">
+      <span class="level-badge">Level 3</span>
+      <h2>Advanced</h2>
+    </div>
+    <p class="level-sub">Deeper systems work: escalating access, networks, the cloud, and the blue-team side. Harder material, kept hands-on, with honest notes on what's meant to be understood versus mastered.</p>
+    <div class="grid">
+      <a class="card" href="https://claude.ai/artifact/6gUdP3ZE5BECLGFLXEhfNt">
+        <div class="card-top"><span class="lesson-no">3.1</span></div>
+        <h3>Privilege Escalation</h3>
+        <p>Turn a low-level foothold into full control on Linux and Windows, then close the paths you used.</p>
+        <div class="tags"><span class="tag">linPEAS</span><span class="tag">sudo</span><span class="tag">SUID</span></div>
+        <span class="go">Open lesson</span>
+      </a>
+      <a class="card" href="https://claude.ai/artifact/XRdBsMzEkdyCDZDP7BgwgN">
+        <div class="card-top"><span class="lesson-no">3.2</span></div>
+        <h3>Buffer Overflows</h3>
+        <p>How memory corruption hands over control at the lowest level. The hardest one — aim to understand it.</p>
+        <div class="tags"><span class="tag">gdb</span><span class="tag">C</span><span class="tag">memory</span></div>
+        <span class="go">Open lesson</span>
+      </a>
+      <a class="card" href="https://claude.ai/artifact/En33QmGBjkGEpUUqWWf8hE">
+        <div class="card-top"><span class="lesson-no">3.3</span></div>
+        <h3>Active Directory</h3>
+        <p>The corporate network's backbone, and how attackers move through it. Map it, abuse it, defend it.</p>
+        <div class="tags"><span class="tag">BloodHound</span><span class="tag">Kerberos</span><span class="tag">AD</span></div>
+        <span class="go">Open lesson</span>
+      </a>
+      <a class="card" href="https://claude.ai/artifact/XV8etjVnyhYHgj9tBCNbN1">
+        <div class="card-top"><span class="lesson-no">3.4</span></div>
+        <h3>Cloud Misconfiguration</h3>
+        <p>The IAM, storage, and metadata mistakes behind most cloud breaches, in a safe sandbox account.</p>
+        <div class="tags"><span class="tag">AWS</span><span class="tag">IAM</span><span class="tag">S3</span></div>
+        <span class="go">Open lesson</span>
+      </a>
+      <a class="card" href="https://claude.ai/artifact/6JmyU5qyJvGDxV8ZgYRm5w">
+        <div class="card-top"><span class="lesson-no">3.5</span></div>
+        <h3>API Attacks</h3>
+        <p>Where modern apps really live. Broken object-level auth, token flaws, and how to test an API properly.</p>
+        <div class="tags"><span class="tag">Postman</span><span class="tag">Burp</span><span class="tag">JWT</span></div>
+        <span class="go">Open lesson</span>
+      </a>
+      <a class="card" href="https://claude.ai/artifact/C182tbBzgtyBXYvauPueZ5">
+        <div class="card-top"><span class="lesson-no">3.6</span></div>
+        <h3>Wireless</h3>
+        <p>How Wi-Fi attacks work and how to secure a network — strictly on your own equipment only.</p>
+        <div class="tags"><span class="tag">aircrack-ng</span><span class="tag">WPA</span><span class="tag">own network</span></div>
+        <span class="go">Open lesson</span>
+      </a>
+      <a class="card" href="https://claude.ai/artifact/7QGwUe5RHTc3Gq3wJpoaKe">
+        <div class="card-top"><span class="lesson-no">3.7</span></div>
+        <h3>Lateral Movement &amp; Blue Team</h3>
+        <p>Pivoting and persistence from the attacker's side, and detecting all of it from the defender's.</p>
+        <div class="tags"><span class="tag">pivoting</span><span class="tag">detection</span><span class="tag">SIEM</span></div>
+        <span class="go">Open lesson</span>
+      </a>
+      <a class="card" href="https://claude.ai/artifact/EbqQTHsabVuioK4drV1fKU">
+        <div class="card-top"><span class="lesson-no">3.8</span></div>
+        <h3>Malware Analysis Sandbox</h3>
+        <p>Safely dissect a sample to understand its behavior and pull the indicators defenders hunt with.</p>
+        <div class="tags"><span class="tag">Ghidra</span><span class="tag">sandbox</span><span class="tag">IOCs</span></div>
+        <span class="go">Open lesson</span>
+      </a>
+    </div>
+  </div>
+</section>
+
+<!-- CAPSTONE -->
+<section id="capstone" class="level" style="--c:var(--capstone)">
+  <div class="wrap">
+    <div class="level-head">
+      <span class="level-badge">Capstone</span>
+      <h2>Put it all to work</h2>
+    </div>
+    <p class="level-sub">Where the techniques become something you actually do — professionally and in your own life. Run a real engagement, lock down your home, and take back your privacy.</p>
+    <div class="grid">
+      <a class="card" href="https://claude.ai/artifact/MfMPMpANGWJW6iBvbC9Y4b">
+        <div class="card-top"><span class="lesson-no">C.1</span></div>
+        <h3>Put It to Work</h3>
+        <p>Run a scoped pentest end-to-end, write the report that's the real deliverable, secure your own code, and find your way into bug bounties and a career.</p>
+        <div class="tags"><span class="tag">engagement</span><span class="tag">reporting</span><span class="tag">bug bounties</span><span class="tag">careers</span></div>
+        <span class="go">Open lesson</span>
+      </a>
+      <a class="card" href="https://claude.ai/artifact/P7Y7BG8wLmb1zKi6uwmJso">
+        <div class="card-top"><span class="lesson-no">C.2</span></div>
+        <h3>Protecting Your Home</h3>
+        <p>Turn the whole course inward: map your network, lock the router, segment the smart gadgets, and bring the people in your home along.</p>
+        <div class="tags"><span class="tag">router</span><span class="tag">segmentation</span><span class="tag">IoT</span><span class="tag">family</span></div>
+        <span class="go">Open lesson</span>
+      </a>
+      <a class="card" href="https://claude.ai/artifact/6pxDt9nHrtr3kSxHRMrBjh">
+        <div class="card-top"><span class="lesson-no">C.3</span></div>
+        <h3>Going Fully Private</h3>
+        <p>Set your own privacy dial: a threat model, a hardened browser, encrypted comms, honest takes on VPNs and Tor, and cleaning up your footprint.</p>
+        <div class="tags"><span class="tag">threat model</span><span class="tag">browser</span><span class="tag">Signal</span><span class="tag">VPN/Tor</span></div>
+        <span class="go">Open lesson</span>
+      </a>
+    </div>
+  </div>
+</section>
+
+<div class="divider"></div>
+
+<section>
+  <div class="wrap">
+    <div class="ethics">
+      <div class="k">The one rule</div>
+      <h3>Authorization is everything</h3>
+      <p>The same action is a professional service when you have written permission and a crime when you don't. The skills in this course are neutral; the authorization is what makes you a white hat. Only ever test systems you own or have been explicitly, provably authorized to test — which is exactly why this whole course runs against a lab you build yourself.</p>
+    </div>
+  </div>
+</section>
+
+<footer>
+  <div class="wrap foot">
+    <span>White Hat — a hands-on ethical hacking course.</span>
+    <span><a href="https://claude.ai/artifact/Q35fVzAnd9fcqBD8MNCr5m">Full course outline</a> · <a href="https://claude.ai/artifact/53XCbXscN8fFcTYkd3joaB">Lab setup</a></span>
+  </div>
+</footer>
+
+<script>
+(function(){
+  var root=document.documentElement, btn=document.getElementById('themeBtn');
+  var saved;
+  try{saved=localStorage.getItem('wh-theme');}catch(e){}
+  if(saved==='dark'||saved==='light'){root.setAttribute('data-theme',saved);}
+  function label(){
+    var dark = root.getAttribute('data-theme')==='dark' ||
+      (!root.hasAttribute('data-theme') && window.matchMedia('(prefers-color-scheme: dark)').matches);
+    btn.textContent = dark ? 'light' : 'dark';
+  }
+  label();
+  btn.addEventListener('click',function(){
+    var dark = root.getAttribute('data-theme')==='dark' ||
+      (!root.hasAttribute('data-theme') && window.matchMedia('(prefers-color-scheme: dark)').matches);
+    var next = dark ? 'light' : 'dark';
+    root.setAttribute('data-theme',next);
+    try{localStorage.setItem('wh-theme',next);}catch(e){}
+    label();
+  });
+})();
+</script>
+</body>
+</html>
