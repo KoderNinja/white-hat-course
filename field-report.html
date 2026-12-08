@@ -1,0 +1,218 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Field Report · ShinyHunters 2026 · Ethical Edge</title>
+<meta name="description" content="A real-world case study: how the ShinyHunters crew talked their way into Canvas and the FBI in 2026 — and how you'd spot and stop it.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Chakra+Petch:wght@500;600;700&family=IBM+Plex+Mono:wght@400;500;600&family=IBM+Plex+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="assets/report.css">
+</head>
+<body>
+<nav>
+  <div class="nav-in">
+    <a href="index.html" class="brand"><span class="mark">#</span>Ethical&nbsp;Edge</a>
+    <div class="nav-links">
+      <a href="index.html">← Course</a>
+      <a href="practice.html">The Range</a>
+      <button class="theme-btn" id="themeBtn" aria-label="Toggle theme">theme</button>
+    </div>
+  </div>
+</nav>
+
+<header class="hero">
+  <div class="wrap">
+    <div class="eyebrow">// Field report · real-world case study</div>
+    <h1>They didn't hack the firewall. They called the help desk.</h1>
+    <p class="standfirst">How the ShinyHunters crew talked their way into Canvas and the FBI in 2026 — and exactly where you'd have stopped them. A companion to <a href="index.html#level1">Lesson 1.2 · Social Engineering &amp; Phishing</a>.</p>
+    <div class="meta">
+      <span>⚑ Case study</span>
+      <span>🗓 2026</span>
+      <span>🎯 Vishing · token theft · extortion</span>
+    </div>
+  </div>
+</header>
+
+<main>
+<div class="wrap">
+
+<p class="lead">Nearly every big breach of 2026 had the same opening move, and it wasn't a clever exploit. It was a phone call. The crew known as <strong>ShinyHunters</strong> ran the same play against a school platform used by hundreds of millions of students and against the FBI itself. Here's how it worked, and why "keep data and code separate" has a human cousin: <strong>keep trust and requests separate — verify before you act.</strong></p>
+
+<h2>What happened</h2>
+<p>In 2026 ShinyHunters (a financially-motivated extortion crew, not a nation-state) ran a campaign of data theft and "pay-or-leak" extortion against dozens of large organizations. Two hit close to home:</p>
+
+<h3>Canvas / Instructure — finals week, ~275 million users</h3>
+<p>Instructure's Canvas is the learning platform a huge share of schools run on. Attackers had access from <strong>April 25</strong>, were detected on <strong>April 29</strong>, and by <strong>May 7</strong> the attackers replaced the login page with a ransom message, knocking students out mid-finals. ShinyHunters claimed <strong>3.65 TB</strong> covering ~275 million users — names, emails, student IDs, and private student–teacher messages (Instructure said no passwords, birthdates, government IDs, or financial data). On <strong>May 11</strong> Instructure said it had reached an agreement with the attacker and the data was destroyed; terms weren't public, with unconfirmed rumors of a ~$10M payment. A proposed class action followed days later.</p>
+
+<h3>The FBI — a contractor's missed patch</h3>
+<p>ShinyHunters claimed it reached FBI-related systems through an <strong>Oracle PeopleSoft</strong> zero-day and stole 2–3 TB of data. The FBI's framing: a third-party, contractor-managed platform hadn't installed a security update. Same lesson, different surface — the weakest link was a human/process gap, not a firewall.</p>
+
+<div class="stat-row">
+  <div class="stat"><div class="n">~275M</div><div class="l">Canvas users exposed (claimed)</div></div>
+  <div class="stat"><div class="n">2–3 TB</div><div class="l">FBI data claimed stolen</div></div>
+  <div class="stat"><div class="n">$0</div><div class="l">Exploits needed for initial access</div></div>
+</div>
+
+<h2>The playbook — how they actually got in</h2>
+<p>Across the 2026 campaign, ShinyHunters' signature wasn't malware. It was <strong>voice phishing (vishing)</strong> and abuse of the trust between apps. The typical chain:</p>
+<ol class="chain">
+  <li><b>Phone an employee, posing as IT support.</b> Friendly, urgent, and armed with details scraped from LinkedIn to sound legit.</li>
+  <li><b>Send them to a look-alike login page.</b> A pixel-perfect copy of the company's SSO or support portal that captures the <strong>password and the live MFA code</strong>.</li>
+  <li><b>Register their own MFA device.</b> Now the attacker owns the login, not just a stolen password. In some cases they authorized a mailbox add-on to silently delete the "new MFA device" alert emails.</li>
+  <li><b>Roam the SaaS.</b> With a valid session they open SharePoint, OneDrive, Salesforce, and Slack and search for words like "confidential," "proposal," "vpn," and "salesforce."</li>
+  <li><b>Steal the keys between apps.</b> Where they could, they grabbed <strong>OAuth / refresh tokens</strong> from trusted integrations (e.g. the Salesloft Drift and Gainsight token thefts) to reach hundreds of downstream customer orgs — no second phishing call needed.</li>
+  <li><b>Exfiltrate at scale, then extort.</b> Bulk-download the data, then "pay or we leak" with a short deadline and a sample as proof.</li>
+</ol>
+<div class="callout"><span>🔑</span><div><b>The core idea.</b> One stolen human login became a skeleton key across a dozen connected systems. That's why a single "just re-verify your account real quick" call can cascade into a 275-million-user breach.</div></div>
+
+<h2>Your turn: spot the red flags</h2>
+<p>Here's the kind of email that kicks off step 2. Click every part you think is a red flag. There are <strong>six</strong>.</p>
+
+<div class="ex">
+  <div class="ex-head">
+    <h3>📧 Inbox — 1 new message</h3>
+    <div class="counter">Red flags found: <b id="cFound">0</b> / 6</div>
+  </div>
+  <div class="ex-sub">Tap the suspicious bits. Get all six and you'd have caught the thing that fooled a lot of people in 2026.</div>
+  <div class="mail">
+    <div class="mail-h">
+      <div><span class="k">From</span> IT Service Desk &lt;<span class="rf" data-id="dom" data-why="Look-alike domain. The real company isn't &quot;acme-it-helpdesk.com&quot; — attackers register a close cousin of your domain so a quick glance passes.">it-support@acme-it-helpdesk.com</span>&gt;</div>
+      <div><span class="k">Subject</span> <span class="rf" data-id="urg" data-why="Manufactured urgency. A hard, scary deadline is designed to make you act before you think — the single most reliable manipulation lever.">[Action required within 2 hours] Mandatory MFA re-verification</span></div>
+    </div>
+    <div class="mail-b">
+      <p>Hi there,</p>
+      <p>Following a <span class="decoy" data-id="d1">security incident affecting our identity provider</span>, all staff must <span class="rf" data-id="reverify" data-why="The pretext itself. Real providers don't make everyone 're-verify' through an emailed link during an incident — that's exactly when attackers impersonate them.">re-verify their account to avoid suspension</span>.</p>
+      <p>Click here to confirm your identity: <span class="rf" data-id="link" data-why="Mismatched look-alike link. The text says SSO, but the domain is 'acme-sso-verify.com', not your real SSO host. Always hover and read the actual domain.">https://acme-sso-verify.com/login</span></p>
+      <p>You will be asked to sign in and <span class="rf" data-id="mfa" data-why="Nobody legit needs your live MFA code. A code typed into a look-alike page is relayed to the attacker in real time — this is how 'unphishable' 2FA still gets phished.">enter the 6-digit code from your authenticator</span> to complete verification.</p>
+      <p>Questions? <span class="rf" data-id="call" data-why="Vishing hook. The 'callback number' rings the attacker, not IT. Verify by calling the number in your own directory, never one an email hands you.">Call our priority support line at +1 (818) 555-0147</span> and an agent will assist immediately.</p>
+      <p>Thank you,<br>Acme IT Service Desk</p>
+      <p style="color:var(--muted);font-size:12px"><span class="decoy" data-id="d2">This is an automated message. Please do not reply directly.</span></p>
+    </div>
+  </div>
+  <div class="ex-actions">
+    <button class="btn" id="revealBtn">Reveal the ones I missed</button>
+    <button class="btn" id="resetBtn">Reset</button>
+  </div>
+  <div class="toast" id="toast"></div>
+  <div class="findings" id="findings"></div>
+  <div class="debrief" id="debrief"></div>
+</div>
+
+<h2>How you'd stop it</h2>
+<p>Notice none of the real defenses are "spot the typo." The pros still get fooled sometimes — so the controls are built to make a stolen login <em>not enough</em>:</p>
+<ul>
+  <li><strong>Verify the caller out-of-band.</strong> Hang up and call IT back on a number from your own directory. A real admin will never mind.</li>
+  <li><strong>Phishing-resistant MFA.</strong> FIDO2 security keys and passkeys are bound to the real site's origin, so they simply refuse to authenticate to a look-alike. A typed 6-digit code can't.</li>
+  <li><strong>Alert on new MFA enrollments</strong> — especially from new locations or outside change windows — and on deletion of MFA-related emails.</li>
+  <li><strong>Govern OAuth &amp; tokens.</strong> Audit third-party app grants, use least-privilege read-only scopes, scan your own repos for leaked tokens, and rotate them. The Drift/Gainsight thefts were stolen <em>keys between apps</em>.</li>
+  <li><strong>Assume one account will fall</strong> and limit the blast radius: conditional access, bulk-download alerts, and tight integration scopes.</li>
+</ul>
+
+<h2>Did they get caught?</h2>
+<p>Some — but the crew isn't dismantled. Through September–October 2026:</p>
+<ul>
+  <li><strong>Pepijn van der Stap</strong> ("Umbreon"), 24, was arrested in Amsterdam by Dutch police (Sept 15) — though the group denied he belonged to it.</li>
+  <li><strong>Saif al-Din Khader</strong> ("Rey") was reportedly detained in Jordan days later and said to be cooperating with the FBI.</li>
+  <li>A <strong>Canadian suspect</strong> was arrested in Pennsylvania (announced Oct 9), described as a primary co-conspirator in the FBI breach, not publicly named.</li>
+</ul>
+<p>But no arrest has been tied to the Canvas hack specifically, Instructure reportedly settled rather than it reaching court, and a new leak site has since appeared — so others are still operating. The FBI framed it as "disrupting what's left," not a takedown. The uncomfortable takeaway: the people stopped most of these breaches weren't cops. They were employees who paused and verified before clicking.</p>
+
+<div class="callout"><span>⚖️</span><div><b>Why this is in an ethical-hacking course.</b> You learn these pretexts so you can <em>defend</em> against them — run authorized phishing simulations for your own org (see Lesson 1.2), coach people, and build the controls above. Impersonating a company to steal real logins is a crime. The skill is neutral; the authorization is what makes you a white hat.</div></div>
+
+<h2>Sources</h2>
+<ul class="src">
+  <li><a href="https://www.bleepingcomputer.com/news/security/fbi-arrests-another-suspected-shinyhunters-hacker-after-agency-breach/" target="_blank" rel="noopener">BleepingComputer — FBI arrests another suspected ShinyHunters hacker</a></li>
+  <li><a href="https://en.wikipedia.org/wiki/2026_Canvas_data_breach" target="_blank" rel="noopener">Wikipedia — 2026 Canvas data breach</a></li>
+  <li><a href="https://en.wikipedia.org/wiki/2026_FBI_data_breach" target="_blank" rel="noopener">Wikipedia — 2026 FBI data breach</a></li>
+  <li><a href="https://www.huntress.com/threat-library/threat-actors/shinyhunters" target="_blank" rel="noopener">Huntress — ShinyHunters threat actor profile (TTPs)</a></li>
+</ul>
+
+<div class="backlinks">
+  <a href="index.html#level1">← Lesson 1.2 · Social Engineering</a>
+  <a href="practice.html">Try The Range →</a>
+</div>
+
+</div>
+</main>
+
+<footer>
+  <div>Field report · part of the <a href="index.html">Ethical Edge</a> course. Facts current as of the sources above; details of an active case can change.</div>
+</footer>
+
+<script>
+(function(){
+  var root=document.documentElement, btn=document.getElementById('themeBtn'), saved=null;
+  try{saved=localStorage.getItem('wh-theme');}catch(e){}
+  if(saved==='dark'||saved==='light')root.setAttribute('data-theme',saved);
+  function isDark(){return root.getAttribute('data-theme')==='dark'||(!root.hasAttribute('data-theme')&&window.matchMedia('(prefers-color-scheme: dark)').matches);}
+  function label(){btn.textContent=isDark()?'light':'dark';}
+  label();
+  btn.addEventListener('click',function(){var n=isDark()?'light':'dark';root.setAttribute('data-theme',n);try{localStorage.setItem('wh-theme',n);}catch(e){}label();});
+})();
+
+(function(){
+  var flags=document.querySelectorAll('.rf');
+  var decoys=document.querySelectorAll('.decoy');
+  var total=flags.length;
+  var found={};
+  var cFound=document.getElementById('cFound');
+  var toast=document.getElementById('toast');
+  var findings=document.getElementById('findings');
+  var debrief=document.getElementById('debrief');
+  function count(){return Object.keys(found).length;}
+  function renderFindings(){
+    findings.innerHTML='';
+    flags.forEach(function(f){
+      if(found[f.dataset.id]){
+        var d=document.createElement('div');
+        d.className='finding';
+        d.innerHTML='<b>'+(f.textContent.length>42?f.textContent.slice(0,42)+'…':f.textContent)+'</b><br>'+f.dataset.why;
+        findings.appendChild(d);
+      }
+    });
+    findings.classList.toggle('show',count()>0);
+  }
+  function checkDone(){
+    if(count()>=total){
+      debrief.innerHTML='<b>✅ All six — you’d have caught it.</b> Every red flag here is a lever: a look-alike domain and link, manufactured urgency, a pretext to “re-verify,” a request for your live MFA code, and a callback number that rings the attacker. The fix isn’t sharper eyes — it’s a habit: stop, and verify through a channel you already trust.';
+      debrief.classList.add('show');
+      toast.textContent='';
+    }
+  }
+  flags.forEach(function(f){
+    f.setAttribute('role','button'); f.tabIndex=0;
+    function hit(){
+      if(found[f.dataset.id])return;
+      found[f.dataset.id]=true; f.classList.add('found');
+      cFound.textContent=count();
+      toast.textContent=count()<total?'Good catch. '+(total-count())+' to go.':'';
+      renderFindings(); checkDone();
+    }
+    f.addEventListener('click',hit);
+    f.addEventListener('keydown',function(e){if(e.key==='Enter'||e.key===' '){e.preventDefault();hit();}});
+  });
+  decoys.forEach(function(d){
+    d.style.cursor='pointer';
+    d.addEventListener('click',function(){
+      d.classList.add('picked');
+      toast.textContent='Not quite — that part is normal. Look for who it’s really from, where the link really goes, and what it asks you to hand over.';
+    });
+  });
+  document.getElementById('revealBtn').addEventListener('click',function(){
+    flags.forEach(function(f){if(!found[f.dataset.id]){found[f.dataset.id]=true;f.classList.add('found');}});
+    cFound.textContent=count(); renderFindings(); checkDone();
+    if(count()>=total && !debrief.classList.contains('show'))checkDone();
+  });
+  document.getElementById('resetBtn').addEventListener('click',function(){
+    found={}; cFound.textContent='0'; toast.textContent='';
+    flags.forEach(function(f){f.classList.remove('found');});
+    decoys.forEach(function(d){d.classList.remove('picked');});
+    findings.classList.remove('show'); findings.innerHTML='';
+    debrief.classList.remove('show'); debrief.innerHTML='';
+  });
+})();
+</script>
+</body>
+</html>

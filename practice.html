@@ -199,7 +199,8 @@ var LESSON={
   sqli:'https://claude.ai/artifact/AjZxppdyWSwYQM9gWwSiWW',
   xss:'https://claude.ai/artifact/KLcjbQ4UctgJhSRVMjxxAX',
   idor:'https://claude.ai/artifact/7R7sCiPtZDoaCoReVRH4Sg',
-  cmd:'https://claude.ai/artifact/PNizCpxLFJpWnvwCeY479m'
+  cmd:'https://claude.ai/artifact/PNizCpxLFJpWnvwCeY479m',
+  rate:'ddos.html'
 };
 
 var LEVELS=[
@@ -335,6 +336,37 @@ var LEVELS=[
   bad:"bio = request.form['bio']\ndb.save(user, bio)\n# on view:\nreturn \"<div>\" + user.bio + \"</div>\"",
   good:"from markupsafe import escape\nbio = request.form['bio']\ndb.save(user, bio)\n# on view — encode every time it's output:\nreturn \"<div>\" + escape(user.bio) + \"</div>\"\n# allow rich text? sanitize with a strict allow-list"
 }
+,{
+  key:'rate', num:6, diff:'advanced', color:'var(--advanced)',
+  name:'VulnBank · mobile API login', vuln:'No rate limiting (credential stuffing)', lesson:LESSON.rate,
+  url:'api.vulnbank.lab/v1/login',
+  blurb:'VulnBank’s mobile app logs in through an API endpoint. It checks the password correctly — but it will happily check as many as you send, as fast as you send them.',
+  mission:'<b>Goal:</b> replay a leaked password list against the API until one works (credential stuffing). Then patch the endpoint so it can’t be hammered.',
+  inputs:[{id:'n',label:'Requests to fire from your leaked-password list (simulated)',ph:'1000',val:''}],
+  example:{n:'1000'},
+  hint:'Credential stuffing works because people reuse passwords that leaked from other sites. One guess per account looks harmless; thousands per second is an attack. With no limit, nothing stops the volume. Try firing <code>1000</code> requests.',
+  evaluate:function(v,patched){
+    var n=parseInt((v.n||'').replace(/[^0-9]/g,''),10);
+    if(!n||n<1) return {result:'nothing',html:'<span class="c-bad">enter how many requests to fire (e.g. 1000)</span>'};
+    if(n>100000) n=100000;
+    if(n<=5){
+      return {result:'nothing',html:'<span class="c-dim">POST /v1/login × '+n+'</span>\n<span class="c-bad">401 × '+n+'</span> — a handful of wrong guesses, like a normal user who forgot their password.\n<span class="c-dim">(an attacker would send a lot more than that)</span>'};
+    }
+    if(patched){
+      var ok=Math.min(5,n), blocked=n-ok;
+      return {result:'blocked',html:'<span class="c-dim">POST /v1/login × '+n+'  (from leaked list)</span>\n<span class="c-bad">401 × '+ok+'</span>   wrong password\n<span class="c-warn">429 × '+blocked+'</span>   Too Many Requests — limit 5/min per IP + 10/hr per account\n<span class="c-dim">account alex@vulnbank.lab: temporarily locked, owner notified</span>\n<span class="c-dim">server CPU: 4%</span>\n\n<span class="c-ok">✔ Stuffing stalled after '+ok+' tries. The 429s cost the server almost nothing.</span>'};
+    }
+    var hit=Math.min(n, 737);
+    var cpu=Math.min(99, 20+Math.round(Math.log10(n)*25));
+    if(n<737){
+      return {result:'nothing',html:'<span class="c-dim">POST /v1/login × '+n+'  (from leaked list)</span>\n<span class="c-bad">401 × '+n+'</span> — every request accepted, none rejected for volume\n<span class="c-dim">server CPU: '+cpu+'%</span>\n<span class="c-warn">→ nothing slowed you down. Keep going — the list has more.</span>'};
+    }
+    return {result:'exploited',html:'<span class="c-dim">POST /v1/login × '+n+'  (from leaked list)</span>\n<span class="c-bad">401 × '+(hit-1)+'</span>\n<span class="c-ok">200 × 1</span>   attempt #'+hit+': alex@vulnbank.lab / Summer2024!  ← reused from an old breach\n<span class="c-dim">server CPU: '+cpu+'%  ·  avg latency 4.2s (real users timing out)</span>\n\n<span class="c-ok">✔ Account takeover via credential stuffing. Nobody noticed the flood that did it.</span>'};
+  },
+  why:'The endpoint did <b>no rate limiting</b>: it accepted unlimited attempts per IP and per account. That one gap enables both <b>credential stuffing</b> (replaying leaked passwords until one fits) and <b>application-layer DoS</b> (every request makes the server do expensive password hashing). Same bug, two attacks.',
+  bad:"@app.post('/v1/login')\ndef login():\n    user = find_user(request.json['email'])\n    if user and check_pw(user, request.json['pw']):\n        return token_for(user)\n    return 'bad credentials', 401\n# unlimited tries, unlimited speed",
+  good:"limiter = Limiter(get_remote_address, app=app)\n\n@app.post('/v1/login')\n@limiter.limit('5/minute')                 # per IP\n@limiter.limit('10/hour', key_func=lambda: request.json.get('email',''))  # per account\ndef login():\n    ...\n# + MFA, breached-password checks,\n#   and a CDN/WAF in front for real floods"
+}
 ];
 
 /* ---------- state ---------- */
@@ -451,8 +483,8 @@ function renderFinish(){
   stage.innerHTML='<div class="card"><div class="finish">'+
     '<div style="font-size:48px">🏆</div>'+
     '<h2>Range cleared</h2>'+
-    '<p>You found and patched all five classes: SQL injection, reflected &amp; stored XSS, IDOR, and command injection.</p>'+
-    '<p>The thread running through every one: <b>keep untrusted input as data, never let it become code</b> — parameterize queries, encode on output, check authorization, and keep input away from the shell.</p>'+
+    '<p>You found and patched all six: SQL injection, reflected &amp; stored XSS, IDOR, command injection, and a login with no rate limiting.</p>'+
+    '<p>The thread running through every one: <b>keep untrusted input as data, never let it become code</b> — parameterize queries, encode on output, check authorization, keep input away from the shell \u2014 and never let anyone try unlimited times.</p>'+
     '<p style="margin-top:18px"><a class="btn btn-next" style="display:inline-flex" href="index.html">← Back to the course</a></p>'+
   '</div></div>';
 }

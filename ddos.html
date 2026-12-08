@@ -1,0 +1,142 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>DDoS: Floods, Botnets &amp; Staying Up · Ethical Edge</title>
+<meta name="description" content="How distributed denial-of-service attacks work, the three kinds of flood, why booter services land people in court, and how real sites stay online.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Chakra+Petch:wght@500;600;700&family=IBM+Plex+Mono:wght@400;500;600&family=IBM+Plex+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="assets/report.css">
+</head>
+<body>
+<nav>
+  <div class="nav-in">
+    <a href="index.html" class="brand"><span class="mark">#</span>Ethical&nbsp;Edge</a>
+    <div class="nav-links">
+      <a href="index.html">← Course</a>
+      <a href="practice.html">The Range</a>
+      <button class="theme-btn" id="themeBtn" aria-label="Toggle theme">theme</button>
+    </div>
+  </div>
+</nav>
+
+<header class="hero">
+  <div class="wrap">
+    <div class="eyebrow">// Lesson 2.9 · Intermediate · availability</div>
+    <h1>DDoS: when the attack is just "too much"</h1>
+    <p class="standfirst">Most attacks try to sneak in. A DDoS doesn't bother. It buries a site under so much traffic that real people can't get through. Here's how it works, why renting one is a fast way to get arrested, and how sites actually stay up.</p>
+    <div class="meta"><span>⏱ ~25 min</span><span>🧪 Hands-on: rate-limit your own app</span><span>🛡 Defense-led</span></div>
+  </div>
+</header>
+
+<main>
+<div class="wrap">
+
+<h2>What it is</h2>
+<p>Security folks talk about the <strong>CIA triad</strong>: confidentiality, integrity, availability. Most of this course is about the first two (stealing or changing data). A <strong>denial-of-service (DoS)</strong> attack goes after the third. It doesn't steal anything. It just makes the service unavailable.</p>
+<p>The "distributed" part (the extra D) means the traffic comes from thousands or millions of machines at once, so you can't just block one IP. Those machines are usually a <strong>botnet</strong>: hacked devices (cheap routers, cameras, Android TV boxes) taken over through default passwords or unpatched bugs and controlled from a command server. Their owners usually have no idea.</p>
+
+<div class="stat-row">
+  <div class="stat"><div class="n">31.4 Tbps</div><div class="l">Largest DDoS disclosed (Dec 2025)</div></div>
+  <div class="stat"><div class="n">200M+</div><div class="l">HTTP requests / sec in one attack</div></div>
+  <div class="stat"><div class="n">1–2 min</div><div class="l">How long most of those bursts lasted</div></div>
+</div>
+<p>That record came from the <strong>Aisuru/Kimwolf</strong> botnet, built mostly from hijacked Android TVs, and Cloudflare absorbed it automatically. Notice the duration: modern floods are often short, huge bursts. They're over before a human could even react, which is why defenses have to be automatic.</p>
+
+<h2>The three kinds of flood</h2>
+<table class="t">
+  <tr><th>Type</th><th>What it targets</th><th>Example</th><th>Measured in</th></tr>
+  <tr><td><strong>Volumetric</strong></td><td>Your internet pipe. Fill it so nothing else fits.</td><td>UDP floods, DNS/NTP <em>amplification</em> (spoofed small question, huge answer sent to the victim)</td><td>Bits per second (Gbps/Tbps)</td></tr>
+  <tr><td><strong>Protocol</strong></td><td>Servers, firewalls and load balancers that track connections.</td><td>SYN flood: open thousands of half-finished TCP handshakes until the connection table fills</td><td>Packets per second</td></tr>
+  <tr><td><strong>Application-layer (L7)</strong></td><td>The app itself. Requests that look legit but are costly.</td><td>HTTP floods hammering search, login or checkout, the expensive pages</td><td>Requests per second</td></tr>
+</table>
+<p>L7 is the sneaky one. A million requests to your login page can look like a million real users, and each one makes your server hash a password and query a database. That's why it's tied so closely to <strong>credential stuffing</strong> (bots trying leaked username/password pairs): same missing defense, different goal.</p>
+
+<div class="warn"><span>⚖️</span><div><b>"Booters" and "stressers" are crimes, not tools.</b> Sites that rent DDoS attacks by the minute, often sold to gamers as "stress testing", are illegal to run <em>and</em> to use against anything you don't own. In 2026 <strong>Operation PowerOFF</strong> (21 countries) seized 53 of these domains, arrested 4 operators, and pulled databases with <strong>over 3 million user accounts</strong>. Users are getting warning letters, and 25 search warrants were issued. Knocking a rival off a game server can be charged as a federal computer crime. The only legit load test is on infrastructure you own, or with written permission, ideally through your provider's official program.</div></div>
+
+<h2>Break it (your own app, on your own laptop)</h2>
+<p>We won't flood anything. Instead you'll see the core weakness behind L7 floods and credential stuffing, an endpoint with <strong>no limit on how fast you can hit it</strong>, using a tiny app on <code>localhost</code> and a load-testing tool against <em>yourself</em>.</p>
+<p class="label">1 · Install the pieces (Mac)</p>
+<pre>brew install hey            <span class="c"># an HTTP load generator, made for testing your OWN servers</span>
+python3 -m venv ddos-lab &amp;&amp; source ddos-lab/bin/activate
+pip install flask flask-limiter</pre>
+<p class="label">2 · app.py, a login endpoint with no rate limit</p>
+<pre>from flask import Flask, request
+import hashlib, time
+
+app = Flask(__name__)
+
+@app.post("/login")
+def login():
+    pw = request.form.get("pw", "")
+    # simulate expensive work (real apps run bcrypt here)
+    hashlib.pbkdf2_hmac("sha256", pw.encode(), b"salt", 200_000)
+    return "bad credentials", 401
+
+app.run(port=5000)</pre>
+<p class="label">3 · Hit it from a second terminal (localhost only)</p>
+<pre>hey -n 400 -c 50 -m POST -d "pw=guess" http://127.0.0.1:5000/login</pre>
+<p>Watch the response-time numbers climb and the CPU fan spin up. Every single request was accepted and did expensive work. Scale that to a botnet and the server falls over. Or, with a list of leaked passwords instead of <code>guess</code>, it's a credential-stuffing run nobody stops.</p>
+
+<h2>Fix it</h2>
+<p class="label">app.py, now rate-limited</p>
+<pre>from flask import Flask, request
+from flask_limiter import Limiter
+from flask_limiter.util import get_remote_address
+import hashlib
+
+app = Flask(__name__)
+limiter = Limiter(get_remote_address, app=app)
+
+@app.post("/login")
+@limiter.limit("5 per minute")          <span class="c"># per client IP</span>
+def login():
+    pw = request.form.get("pw", "")
+    hashlib.pbkdf2_hmac("sha256", pw.encode(), b"salt", 200_000)
+    return "bad credentials", 401
+
+app.run(port=5000)</pre>
+<p>Run the same <code>hey</code> command. Look at the status-code breakdown: five <code>401</code>s, then a wall of <code>429 Too Many Requests</code>, which cost the server almost nothing to send. You just turned an expensive endpoint into a cheap "no."</p>
+<div class="callout"><span>🧠</span><div><b>Be honest about the limits.</b> Per-IP rate limiting stops one noisy client, not a million-device botnet, since each bot only sends a few requests. It's one layer. Real defense against big floods happens <em>upstream</em>, before traffic ever reaches your server.</div></div>
+
+<h2>How real sites stay up</h2>
+<ul>
+  <li><strong>Put a CDN / DDoS-scrubbing network in front.</strong> Providers like Cloudflare, Akamai, AWS Shield and Google Cloud Armor run huge <em>anycast</em> networks that spread a flood across hundreds of data centers and filter it before it reaches you. This is how a 31 Tbps hit gets absorbed.</li>
+  <li><strong>Hide your origin.</strong> If attackers can find your server's real IP, they skip the CDN. Only accept traffic from your provider's IP ranges.</li>
+  <li><strong>SYN cookies + sane timeouts</strong> blunt protocol floods (on by default in modern Linux: <code>net.ipv4.tcp_syncookies=1</code>).</li>
+  <li><strong>Rate limits + bot challenges</strong> on expensive endpoints (login, search, checkout), plus a WAF that can block on patterns.</li>
+  <li><strong>Cache aggressively and autoscale.</strong> A cached page costs almost nothing to serve a million times.</li>
+  <li><strong>Have a runbook.</strong> Know who to call at your host/ISP (they can blackhole or reroute), and how to flip on "under attack" mode.</li>
+  <li><strong>Don't be part of the problem.</strong> Change default passwords and update routers/cameras/TV boxes. Every hijacked device is ammo (see <a href="index.html#capstone">Protecting your home</a>).</li>
+</ul>
+
+<h2>Real-world scenario</h2>
+<p>You're on call for a small online store. Friday 7:02 PM, checkout latency jumps from 200 ms to 9 s. Logs show 40,000 IPs from all over the world each requesting <code>/search?q=</code> with random strings, a classic L7 flood aimed at your one uncached, database-heavy page. You (1) turn on your CDN's "under attack" challenge for <code>/search</code>, (2) add a rate limit for that path, (3) cache common searches, and (4) confirm your origin only accepts CDN traffic. By 7:15 real customers are checking out again. Afterward you write it up: what tipped you off, what worked, and what to automate so next time nobody has to be paged.</p>
+
+<h2>Quick check</h2>
+<details class="q"><summary>1. Why can't you stop a DDoS by blocking the attacker's IP?</summary><p>Because there isn't one attacker IP. A botnet sends traffic from thousands to millions of hijacked devices, often spread across the world, and amplification attacks even spoof the source.</p></details>
+<details class="q"><summary>2. Your login page gets 2,000 req/s from 2,000 different IPs, one request each. Does per-IP rate limiting help?</summary><p>Barely. Each IP stays under the limit. You need upstream filtering, bot detection/challenges, global limits on the endpoint, and phishing-resistant MFA so stuffed passwords are useless anyway.</p></details>
+<details class="q"><summary>3. A friend offers to "boot" a rival off a game server for $5. Legal?</summary><p>No. Paying for a booter/stresser to attack someone else's server is illegal in the US, UK, EU and many other places. Operation PowerOFF seized the databases of these services, and their users are being contacted and investigated.</p></details>
+<details class="q"><summary>Challenge</summary><p>Change the limiter to key on the submitted <em>username</em> as well as the IP (e.g. 10 attempts per account per hour) and explain why that's a better defense against credential stuffing than IP-only limits.</p></details>
+
+<h2>Sources</h2>
+<ul class="src">
+  <li><a href="https://www.bleepingcomputer.com/news/security/aisuru-botnet-sets-new-record-with-314-tbps-ddos-attack/" target="_blank" rel="noopener">BleepingComputer: Aisuru botnet sets new record with 31.4 Tbps DDoS attack</a></li>
+  <li><a href="https://blog.cloudflare.com/ddos-threat-report-2026-h1/" target="_blank" rel="noopener">Cloudflare: DDoS Threat Report H1 2026</a></li>
+  <li><a href="https://thehackernews.com/2026/04/operation-poweroff-seizes-53-ddos.html" target="_blank" rel="noopener">The Hacker News: Operation PowerOFF seizes 53 DDoS domains</a></li>
+  <li><a href="https://www.justice.gov/usao-cdca/pr/law-enforcement-seizes-9-ddos-hire-webpages-part-global-crackdown-booter-and-stresser" target="_blank" rel="noopener">US DOJ: seizures of DDoS-for-hire sites</a></li>
+</ul>
+
+<div class="backlinks">
+  <a href="index.html#level2">← Back to Level 2</a>
+  <a href="practice.html">Try the rate-limit level in The Range →</a>
+</div>
+
+</div>
+</main>
+<footer><div>Lesson 2.9 · part of the <a href="index.html">Ethical Edge</a> course.</div></footer>
+<script src="assets/theme.js"></script>
+</body>
+</html>

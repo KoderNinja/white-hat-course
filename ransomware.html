@@ -1,0 +1,140 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Ransomware: Anatomy &amp; Survival · Ethical Edge</title>
+<meta name="description" content="How modern ransomware gangs break in, steal data, encrypt everything and extort — and the boring defenses that actually beat them.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Chakra+Petch:wght@500;600;700&family=IBM+Plex+Mono:wght@400;500;600&family=IBM+Plex+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="assets/report.css">
+</head>
+<body>
+<nav>
+  <div class="nav-in">
+    <a href="index.html" class="brand"><span class="mark">#</span>Ethical&nbsp;Edge</a>
+    <div class="nav-links">
+      <a href="index.html">← Course</a>
+      <a href="practice.html">The Range</a>
+      <button class="theme-btn" id="themeBtn" aria-label="Toggle theme">theme</button>
+    </div>
+  </div>
+</nav>
+
+<header class="hero">
+  <div class="wrap">
+    <div class="eyebrow">// Lesson 3.9 · Advanced · defense-led</div>
+    <h1>Ransomware: the breach that sends you a bill</h1>
+    <p class="standfirst">Hospitals diverting ambulances. A fuel pipeline shut down. Schools closed for a week. Ransomware is the attack with the most real-world damage, and it's beaten mostly by unglamorous habits. You'll learn the playbook, then build two of those habits yourself.</p>
+    <div class="meta"><span>⏱ ~30 min</span><span>🧪 Hands-on: backups + a canary tripwire</span><span>🛡 No malware built here</span></div>
+  </div>
+</header>
+
+<main>
+<div class="wrap">
+
+<h2>What it is</h2>
+<p>Ransomware encrypts your files and demands payment for the key. That was the 2015 version. Modern gangs run <strong>double extortion</strong>: they <em>steal</em> your data first, then encrypt it, so even with perfect backups they can still threaten to leak it. Many run as <strong>Ransomware-as-a-Service (RaaS)</strong>. Developers rent the malware to "affiliates" who do the break-ins, and they split the ransom like a franchise.</p>
+
+<h2>The playbook (it's mostly not the malware)</h2>
+<p>The encryption is the <em>last</em> step, often days or weeks after the break-in. Every step before it is a chance to catch them:</p>
+<ol class="chain">
+  <li><b>Initial access.</b> Phished passwords, a VPN or remote-access portal <strong>without MFA</strong>, exposed RDP, or an unpatched edge device (firewalls, file-transfer apps). Some gangs just buy access from "initial access brokers."</li>
+  <li><b>Escalate &amp; explore.</b> Dump credentials, become domain admin, map the network (everything from <a href="index.html#level3">Lessons 3.1 &amp; 3.3</a>).</li>
+  <li><b>Kill the safety nets.</b> Delete backups and shadow copies, disable security tools. This is why <em>offline</em> backups matter.</li>
+  <li><b>Exfiltrate.</b> Copy out gigabytes of data for leverage.</li>
+  <li><b>Encrypt, usually at night or on a holiday weekend,</b> across every machine at once.</li>
+  <li><b>Extort.</b> Ransom note, a countdown on a leak site, sometimes calls to your customers.</li>
+</ol>
+
+<h2>Real cases, real lessons</h2>
+<table class="t">
+  <tr><th>Case</th><th>How they got in</th><th>The lesson</th></tr>
+  <tr><td><strong>Colonial Pipeline</strong> (2021)</td><td>An old VPN account's password, found in a leak, with <strong>no MFA</strong></td><td>One forgotten account without MFA shut down fuel to the US East Coast. ~$4.4M ransom paid, part later recovered by the FBI.</td></tr>
+  <tr><td><strong>Change Healthcare</strong> (2024)</td><td>A remote-access portal with <strong>no MFA</strong> and stolen credentials</td><td>Pharmacies and hospitals nationwide couldn't process claims for weeks. A $22M ransom was paid, and the data still leaked afterward. Paying doesn't guarantee anything.</td></tr>
+  <tr><td><strong>LockBit takedown</strong> (2024)</td><td>N/A (law enforcement)</td><td>Operation Cronos seized LockBit's servers and found the gang had kept data it "promised" to delete after victims paid.</td></tr>
+</table>
+<div class="callout"><span>🔁</span><div><b>See the pattern?</b> The breaches above didn't start with genius zero-days. They started with <em>a login that only needed a password</em>. Same root cause as the <a href="field-report.html">ShinyHunters field report</a>.</div></div>
+
+<h2>Hands-on 1 · Backups you can actually restore</h2>
+<p>The only thing that lets you shrug off encryption is a backup the attacker can't reach. The rule is <strong>3-2-1</strong>: 3 copies, on 2 kinds of media, with 1 offline or immutable. Let's practice the part nobody does: <em>restoring</em>.</p>
+<pre>brew install restic
+mkdir -p ~/lab/important &amp;&amp; echo "tax stuff" &gt; ~/lab/important/taxes.txt
+restic init --repo ~/lab-backup                    <span class="c"># set a password when asked</span>
+restic -r ~/lab-backup backup ~/lab/important      <span class="c"># snapshot #1</span>
+
+rm -rf ~/lab/important                             <span class="c"># simulate disaster (your own test folder!)</span>
+
+restic -r ~/lab-backup snapshots                   <span class="c"># list what you can roll back to</span>
+restic -r ~/lab-backup restore latest --target ~/lab-restored
+find ~/lab-restored -name taxes.txt -exec cat {} \;   <span class="c"># restic keeps the full original path</span></pre>
+<p>Now the real-world upgrade: put that repo somewhere ransomware on your laptop <em>can't</em> delete, like an external drive you unplug, or cloud storage with <strong>object lock / versioning</strong>. And schedule a test restore every month. A backup you've never restored is a rumor.</p>
+
+<h2>Hands-on 2 · A canary tripwire</h2>
+<p>Ransomware touches thousands of files fast. Defenders plant <strong>canary files</strong>, decoys no human should ever edit. If one changes, something is mass-modifying files. Here's a tiny detector (it only <em>watches</em> your own decoy folder).</p>
+<pre>pip install watchdog</pre>
+<p class="label">canary.py</p>
+<pre>import time, pathlib
+from watchdog.observers import Observer
+from watchdog.events import FileSystemEventHandler
+
+DECOY = pathlib.Path.home() / "lab" / "canary"
+DECOY.mkdir(parents=True, exist_ok=True)
+for name in ["passwords_OLD.xlsx", "payroll_2026.docx", "aaa_first.txt"]:
+    (DECOY / name).write_text("decoy - do not touch\n")
+
+class Tripwire(FileSystemEventHandler):
+    def on_any_event(self, event):
+        if event.event_type in ("modified", "moved", "deleted"):
+            print(f"🚨 CANARY TRIPPED: {event.event_type} {event.src_path}")
+            # real tools: kill the process, isolate the host, page on-call
+
+obs = Observer()
+obs.schedule(Tripwire(), str(DECOY), recursive=False)
+obs.start()
+print(f"Watching {DECOY} … (Ctrl+C to stop)")
+try:
+    while True: time.sleep(1)
+finally:
+    obs.stop(); obs.join()</pre>
+<p>Run it, then in another terminal play the "attacker" on your own decoy: <code>echo x &gt;&gt; ~/lab/canary/aaa_first.txt</code> or <code>mv ~/lab/canary/payroll_2026.docx ~/lab/canary/payroll_2026.docx.locked</code>. The alarm fires instantly. (The <code>aaa_</code> name is deliberate, since many encryptors work alphabetically, so it gets hit first.) Commercial EDR tools do this, plus behavior detection, at scale.</p>
+
+<h2>Defend it</h2>
+<ul>
+  <li><strong>MFA on every remote door</strong> (VPN, RDP gateways, email, admin portals), phishing-resistant where you can. This alone would have stopped both cases above.</li>
+  <li><strong>Patch internet-facing gear first.</strong> Firewalls, VPNs and file-transfer apps are the most-exploited entry points.</li>
+  <li><strong>3-2-1 backups with one offline/immutable copy</strong>, and tested restores.</li>
+  <li><strong>Least privilege + segmentation</strong> so one hacked laptop can't reach every server.</li>
+  <li><strong>EDR + alerting</strong> on backup deletion, shadow-copy wipes, mass file renames and big outbound transfers.</li>
+  <li><strong>An incident-response plan written <em>before</em> you need it.</strong> Who isolates machines, who calls the FBI/IC3 and lawyers, how you communicate. Decide your stance on paying ahead of time. Payment funds the next attack, may break sanctions laws, and doesn't guarantee deletion.</li>
+</ul>
+
+<h2>Real-world scenario</h2>
+<p>You're the IT person at a 60-person dental group. Monday 6:40 AM, the front desk calls: every PC shows a ransom note and files end in <code>.lck</code>. You (1) <strong>pull affected machines off the network</strong> (don't power them off, since memory can hold evidence), (2) disable the VPN and reset admin passwords from a clean device, (3) check the offline backup drive. It was unplugged Friday, so it's untouched. (4) You call your cyber-insurance hotline and report to the FBI's IC3. Your logs show a VPN login Saturday from overseas, on an ex-employee's account that never got disabled and had no MFA. You rebuild from Friday's backup and have scheduling back by Wednesday. Then you treat the leaked-data threat seriously: notify patients as the law requires. The fix list: offboarding checklist, MFA everywhere, monthly restore tests.</p>
+
+<h2>Quick check</h2>
+<details class="q"><summary>1. Why don't backups fully solve modern ransomware?</summary><p>Because of double extortion. They steal the data before encrypting, so backups restore your operations but don't stop the leak threat. You still need to prevent and detect the intrusion and exfiltration.</p></details>
+<details class="q"><summary>2. What's the single most common root cause in the big cases?</summary><p>A remote-access login (VPN/portal/RDP) protected only by a password, with no MFA, often an old or forgotten account.</p></details>
+<details class="q"><summary>3. Why name a canary file "aaa_first.txt"?</summary><p>Many encryptors walk folders alphabetically, so a file that sorts first gets touched first, which trips the alarm as early as possible.</p></details>
+<details class="q"><summary>Challenge</summary><p>Extend canary.py to also alert if more than 20 files in <code>~/lab</code> are modified within 10 seconds (a "burst" detector), and to write each alert to a log file with a timestamp.</p></details>
+
+<h2>Sources</h2>
+<ul class="src">
+  <li><a href="https://www.cisa.gov/stopransomware" target="_blank" rel="noopener">CISA: #StopRansomware guide &amp; advisories</a></li>
+  <li><a href="https://www.justice.gov/opa/pr/department-justice-seizes-23-million-cryptocurrency-paid-ransomware-extortionists-darkside" target="_blank" rel="noopener">US DOJ: recovery of Colonial Pipeline ransom</a></li>
+  <li><a href="https://www.europol.europa.eu/media-press/newsroom/news/law-enforcement-disrupt-worlds-biggest-ransomware-operation" target="_blank" rel="noopener">Europol: Operation Cronos disrupts LockBit</a></li>
+  <li><a href="https://www.ic3.gov/" target="_blank" rel="noopener">FBI IC3: report an incident</a></li>
+</ul>
+
+<div class="backlinks">
+  <a href="index.html#level3">← Back to Level 3</a>
+  <a href="supply-chain.html">Next: Supply-chain attacks →</a>
+</div>
+
+</div>
+</main>
+<footer><div>Lesson 3.9 · part of the <a href="index.html">Ethical Edge</a> course.</div></footer>
+<script src="assets/theme.js"></script>
+</body>
+</html>

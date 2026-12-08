@@ -1,0 +1,119 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Supply-Chain Attacks · Ethical Edge</title>
+<meta name="description" content="Why attackers poison the software you trust instead of attacking you directly, from SolarWinds to the xz backdoor to npm worms, and how to lock down your dependencies.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Chakra+Petch:wght@500;600;700&family=IBM+Plex+Mono:wght@400;500;600&family=IBM+Plex+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="assets/report.css">
+</head>
+<body>
+<nav>
+  <div class="nav-in">
+    <a href="index.html" class="brand"><span class="mark">#</span>Ethical&nbsp;Edge</a>
+    <div class="nav-links">
+      <a href="index.html">← Course</a>
+      <a href="practice.html">The Range</a>
+      <button class="theme-btn" id="themeBtn" aria-label="Toggle theme">theme</button>
+    </div>
+  </div>
+</nav>
+
+<header class="hero">
+  <div class="wrap">
+    <div class="eyebrow">// Lesson 3.10 · Advanced · trust</div>
+    <h1>Supply-chain attacks: hack one, breach thousands</h1>
+    <p class="standfirst">Why break into 18,000 companies one by one when you can break into the one company they all download updates from? Supply-chain attacks poison what you already trust. Here's how they work and how to audit your own code's chain.</p>
+    <div class="meta"><span>⏱ ~30 min</span><span>🧪 Hands-on: audit deps + scan for leaked keys</span><span>🛡 Defense-led</span></div>
+  </div>
+</header>
+
+<main>
+<div class="wrap">
+
+<h2>What it is</h2>
+<p>Your app is maybe 10% code you wrote and 90% code you didn't: libraries, packages, build tools, CI services, SaaS integrations. A <strong>supply-chain attack</strong> compromises one of those upstream pieces so the malicious code ships to everyone downstream, signed, trusted and auto-installed. You don't get hacked. You get <em>updated</em>.</p>
+
+<h2>Four ways the chain breaks</h2>
+<table class="t">
+  <tr><th>Attack</th><th>How it works</th><th>Famous case</th></tr>
+  <tr><td><strong>Poisoned build / update</strong></td><td>Break into a vendor and slip a backdoor into their official, signed release</td><td><strong>SolarWinds (2020)</strong>: trojanized Orion updates went to ~18,000 customers, including US federal agencies</td></tr>
+  <tr><td><strong>Malicious maintainer</strong></td><td>Spend years earning trust in an open-source project, then hide a backdoor in it</td><td><strong>xz-utils (2024)</strong>: "Jia Tan" spent ~2 years becoming a maintainer, then planted a backdoor that could reach SSH on Linux. It was caught by an engineer who noticed SSH logins were half a second slow</td></tr>
+  <tr><td><strong>Hijacked package / typosquat</strong></td><td>Phish a maintainer's account, or publish <code>reqeusts</code> and wait for typos. "Dependency confusion" tricks build tools into pulling a public package with an internal name</td><td><strong>npm (2025)</strong>: a phished maintainer led to malicious versions of hugely popular packages like <code>chalk</code> and <code>debug</code>, and the self-spreading "Shai-Hulud" worm stole tokens from developers' machines</td></tr>
+  <tr><td><strong>Stolen integration tokens</strong></td><td>Steal OAuth/API tokens from a connected SaaS tool and use its trusted access into every customer</td><td><strong>Salesloft Drift (2025)</strong>: stolen tokens reached ~760 Salesforce orgs (see the <a href="field-report.html">ShinyHunters field report</a>)</td></tr>
+</table>
+<div class="callout"><span>🔍</span><div><b>The xz lesson.</b> The most sophisticated backdoor in years was stopped not by a scanner but by one curious engineer who asked "why is this 500 ms slower?" Noticing small weirdness is a security skill.</div></div>
+
+<h2>Hands-on 1 · Audit your dependencies</h2>
+<p>Make a throwaway project with a deliberately old library and let the auditor find what's wrong with it.</p>
+<pre>python3 -m venv sc-lab &amp;&amp; source sc-lab/bin/activate
+pip install pip-audit
+printf "requests==2.19.0\nurllib3==1.24.1\n" &gt; requirements.txt
+pip-audit -r requirements.txt</pre>
+<p>You'll get a list of known vulnerabilities (CVE/GHSA ids) and the fixed versions. Node projects get the same from <code>npm audit</code>. Now fix it the right way: upgrade, then <strong>pin with hashes</strong> so a tampered package with the same version number can't sneak in.</p>
+<pre>printf "requests&gt;=2.32\n" &gt; requirements.in
+pip install pip-tools
+pip-compile --generate-hashes requirements.in -o requirements.txt
+pip install --require-hashes -r requirements.txt   <span class="c"># refuses anything whose hash doesn't match</span>
+pip-audit -r requirements.txt                       <span class="c"># should come back clean</span></pre>
+
+<h2>Hands-on 2 · Catch a leaked key before attackers do</h2>
+<p>Attackers scan public repos for secrets around the clock. That's reportedly how the Drift tokens were found. Plant a <em>fake</em> key in a test repo and scan it yourself.</p>
+<pre>brew install gitleaks
+mkdir leak-lab &amp;&amp; cd leak-lab &amp;&amp; git init -q
+echo 'payments_api_key = "a8Fz31Qk9LpX0vT2mW7nR4cY6bH5jE1d"' &gt; config.py   <span class="c"># fake, for the lab</span>
+git add . &amp;&amp; git commit -qm "oops"
+gitleaks git .                       <span class="c"># scans the whole history</span></pre>
+<p>Gitleaks flags it, even after you "delete" the line in a later commit, because it's still in history. The fix: <strong>revoke/rotate the real key first</strong> (assume it's burned), move secrets into environment variables or a secret manager, add a pre-commit hook so it can't happen again, and only then clean history.</p>
+<pre>brew install pre-commit
+cat &gt; .pre-commit-config.yaml &lt;&lt;'EOF'
+repos:
+  - repo: https://github.com/gitleaks/gitleaks
+    rev: v8.21.2
+    hooks:
+      - id: gitleaks
+EOF
+pre-commit install          <span class="c"># now every commit is scanned first</span></pre>
+
+<h2>Defend the chain</h2>
+<ul>
+  <li><strong>Lockfiles + pinned versions + hashes.</strong> Never install "whatever's latest" in production builds.</li>
+  <li><strong>Automated auditing</strong> (Dependabot/Renovate, <code>npm audit</code>, <code>pip-audit</code>) in CI, and read the PRs instead of auto-merging blindly.</li>
+  <li><strong>Watch for typos and new maintainers.</strong> Check download counts and publish history before adding a package. Be suspicious of brand-new versions of old packages that add install scripts.</li>
+  <li><strong>SBOM (software bill of materials)</strong> so when the next xz drops you can answer "are we affected?" in minutes.</li>
+  <li><strong>Protect publish rights:</strong> phishing-resistant MFA for maintainers, trusted publishing, signed releases (Sigstore).</li>
+  <li><strong>Least-privilege tokens</strong> in CI and integrations: short-lived, scoped, rotated, never committed.</li>
+  <li><strong>Vendor risk:</strong> audit which third-party apps have OAuth access to your data, and cut what you don't use.</li>
+</ul>
+
+<h2>Real-world scenario</h2>
+<p>Tuesday morning a security advisory drops: a popular logging package had two malicious versions on npm for six hours overnight, stealing environment variables. Your job: are you hit? You (1) search your SBOM / lockfiles for the package and versions. One service pulled it in transitively during a 2 AM CI build. (2) Assume that CI runner's secrets are stolen: rotate the cloud keys, npm token and database password it could see. (3) Pin to the last clean version, rebuild, redeploy. (4) Check logs for use of the old keys from strange IPs. (5) Add a rule: CI installs only from the lockfile with <code>npm ci</code>, and publishing tokens need MFA. Total exposure: one runner, caught the same morning, because you knew what you were running.</p>
+
+<h2>Quick check</h2>
+<details class="q"><summary>1. Why is a supply-chain attack so efficient for attackers?</summary><p>One compromise of a trusted upstream component reaches every downstream user automatically, through signed, expected updates, so it bypasses most defenses aimed at outsiders.</p></details>
+<details class="q"><summary>2. You find an API key in your Git history. What do you do first?</summary><p>Revoke/rotate it immediately and assume it was already found. Cleaning history comes after, because scrapers may have grabbed it within minutes of the push.</p></details>
+<details class="q"><summary>3. What does <code>--require-hashes</code> protect against that version pinning alone doesn't?</summary><p>A tampered or re-uploaded package that keeps the same version number. The hash must match the exact file you reviewed, or install fails.</p></details>
+<details class="q"><summary>Challenge</summary><p>Generate an SBOM for the lab project (try <code>pip install cyclonedx-bom</code> and <code>cyclonedx-py requirements requirements.txt</code>) and write two sentences on how you'd use it during the next big open-source vulnerability.</p></details>
+
+<h2>Sources</h2>
+<ul class="src">
+  <li><a href="https://www.cisa.gov/news-events/directives/ed-21-01-mitigate-solarwinds-orion-code-compromise" target="_blank" rel="noopener">CISA ED 21-01: SolarWinds Orion code compromise</a></li>
+  <li><a href="https://www.openwall.com/lists/oss-security/2024/03/29/4" target="_blank" rel="noopener">oss-security: original xz-utils backdoor disclosure (Andres Freund)</a></li>
+  <li><a href="https://www.huntress.com/threat-library/threat-actors/shinyhunters" target="_blank" rel="noopener">Huntress: ShinyHunters profile (Drift/Gainsight token theft)</a></li>
+  <li><a href="https://github.com/gitleaks/gitleaks" target="_blank" rel="noopener">Gitleaks</a> · <a href="https://pypi.org/project/pip-audit/" target="_blank" rel="noopener">pip-audit</a></li>
+</ul>
+
+<div class="backlinks">
+  <a href="ransomware.html">← Ransomware</a>
+  <a href="index.html#level3">Back to Level 3 →</a>
+</div>
+
+</div>
+</main>
+<footer><div>Lesson 3.10 · part of the <a href="index.html">Ethical Edge</a> course.</div></footer>
+<script src="assets/theme.js"></script>
+</body>
+</html>
