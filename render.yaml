@@ -1,8 +1,8 @@
-# Render Blueprint — deploys the White Hat course as a static site.
+# Render Blueprint — deploys the Ethical Edge course as a static site.
 # In Render: New + → Blueprint → connect this repo → Apply.
 services:
   - type: web
-    name: white-hat-course
+    name: ethical-edge
     runtime: static
     buildCommand: "echo no build step - static site"
     staticPublishPath: .
