@@ -1,0 +1,230 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Inside Professional Hacker Groups · Ethical Edge</title>
+<meta name="description" content="Who the professional attackers are, how they're organized like companies, the playbook they all follow, how they try to stay hidden, and the mistakes that got them caught.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Chakra+Petch:wght@500;600;700&family=IBM+Plex+Mono:wght@400;500;600&family=IBM+Plex+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="assets/report.css">
+<style>
+.quiz{background:var(--surface);border:1px solid var(--border);border-radius:var(--radius);box-shadow:var(--shadow);padding:22px;margin:22px 0}
+.qhead{display:flex;justify-content:space-between;align-items:baseline;flex-wrap:wrap;gap:10px;margin-bottom:12px}
+.qhead h3{margin:0}
+.qscore{font-family:var(--mono);font-size:13px;color:var(--muted)}
+.qscore b{color:var(--accent)}
+.scenario{background:var(--surface-2);border:1px solid var(--border);border-radius:10px;padding:14px 16px;font-size:15px;margin-bottom:14px}
+.scenario .num{font-family:var(--mono);font-size:11.5px;color:var(--muted);letter-spacing:.5px;text-transform:uppercase;display:block;margin-bottom:6px}
+.opts{display:grid;grid-template-columns:1fr 1fr;gap:9px}
+@media(max-width:560px){.opts{grid-template-columns:1fr}}
+.opt{font-family:var(--body);font-size:14px;text-align:left;padding:11px 13px;border-radius:9px;border:1px solid var(--border);background:var(--surface);color:var(--text);cursor:pointer;transition:.12s}
+.opt:hover:not(:disabled){border-color:var(--accent)}
+.opt.right{border-color:var(--ok);background:color-mix(in srgb,var(--ok) 14%,transparent)}
+.opt.wrong{border-color:var(--bad);background:color-mix(in srgb,var(--bad) 12%,transparent)}
+.opt:disabled{cursor:default}
+.explain{display:none;margin-top:12px;font-size:14px;border-left:3px solid var(--accent);padding:8px 12px;background:var(--surface-2);border-radius:0 8px 8px 0}
+.explain.show{display:block}
+.qnav{display:flex;gap:10px;margin-top:14px}
+.org{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:10px;margin:16px 0 22px}
+.role{background:var(--surface);border:1px solid var(--border);border-radius:11px;padding:13px 14px}
+.role b{font-family:var(--display);display:block;margin-bottom:4px}
+.role span{font-size:13.5px;color:var(--muted)}
+.tactics{display:flex;flex-wrap:wrap;gap:6px;margin:12px 0 20px}
+.tactics span{font-family:var(--mono);font-size:12px;padding:6px 10px;border-radius:7px;background:var(--surface-2);border:1px solid var(--border)}
+.tactics span i{font-style:normal;color:var(--accent);margin-right:5px}
+</style>
+</head>
+<body>
+<nav>
+  <div class="nav-in">
+    <a href="index.html" class="brand"><span class="mark">#</span>Ethical&nbsp;Edge</a>
+    <div class="nav-links">
+      <a href="index.html">← Course</a>
+      <a href="practice.html">The Range</a>
+      <button class="theme-btn" id="themeBtn" aria-label="Toggle theme">theme</button>
+    </div>
+  </div>
+</nav>
+
+<header class="hero">
+  <div class="wrap">
+    <div class="eyebrow">// Lesson 3.11 · Advanced · know your adversary</div>
+    <h1>Inside professional hacker groups</h1>
+    <p class="standfirst">Forget the lone hoodie in a basement. The people behind the biggest breaches run like companies, with job ads, salaries, suppliers, and customer support. This lesson covers who they are, how they're organized, the playbook they all follow, how they try to stay hidden, and the mistakes that got them caught.</p>
+    <div class="meta"><span>⏱ ~35 min</span><span>🧪 Hands-on: map a real group in MITRE ATT&amp;CK</span><span>🛡 Defender / investigator view</span></div>
+  </div>
+</header>
+
+<main>
+<div class="wrap">
+
+<h2>The four kinds of pro attacker</h2>
+<p>Defenders sort attackers by <strong>motive</strong>, because motive predicts behavior: what they go after, how patient they are, and what they do once they're in.</p>
+<table class="t">
+  <tr><th>Type</th><th>Wants</th><th>Style</th><th>Real examples</th></tr>
+  <tr><td><strong>Nation-state (APT)</strong></td><td>Intelligence, sabotage options, and sometimes money</td><td>Patient, quiet, well funded. Can sit inside a network for months or years</td><td><strong>APT29</strong> (Russia, SolarWinds), <strong>Volt Typhoon</strong> &amp; <strong>Salt Typhoon</strong> (China, inside US infrastructure and telecoms), <strong>Lazarus</strong> (North Korea, steals crypto to fund the regime)</td></tr>
+  <tr><td><strong>Ransomware gang / RaaS</strong></td><td>Money</td><td>Fast and loud at the end: encrypt, steal, extort. Run as franchises</td><td><strong>LockBit</strong>, <strong>ALPHV/BlackCat</strong>, <strong>Conti</strong></td></tr>
+  <tr><td><strong>Data-extortion crew</strong></td><td>Money, and often clout</td><td>Mostly social engineering. Steal data and threaten to leak it, often without any malware at all</td><td><strong>Scattered Spider</strong>, <strong>ShinyHunters</strong>, <strong>LAPSUS$</strong>, which merged in 2025 into "Scattered LAPSUS$ Hunters"</td></tr>
+  <tr><td><strong>Hacktivist</strong></td><td>Attention for a cause</td><td>DDoS, defacements, leaks timed to news events</td><td>Anonymous, pro-Russian NoName057(16). Some "hacktivists" are actually state fronts</td></tr>
+</table>
+<div class="callout"><span>🎯</span><div><b>APT</b> means <em>Advanced Persistent Threat</em>. The word that matters is "persistent": they aren't after a quick score, they want long-term access. That's why defenders treat a nation-state intrusion very differently from a smash-and-grab.</div></div>
+
+<h2>They're organized like companies</h2>
+<p>In 2022, after the Conti ransomware gang publicly backed Russia's invasion of Ukraine, an insider leaked a huge archive of their internal chats. The world got to see a criminal gang running like a small company: departments for coders, testers and penetration testers, an HR team interviewing recruits, salaries paid in Bitcoin twice a month, shift schedules for round-the-clock work, and plenty of burnout. Modern cybercrime is a <strong>supply chain</strong> of specialists who sell to each other:</p>
+<div class="org">
+  <div class="role"><b>Developers</b><span>Build and maintain the ransomware, the leak site and the payment portal. The "product team."</span></div>
+  <div class="role"><b>Affiliates / operators</b><span>Rent the ransomware and do the actual break-ins, keeping roughly 70–80% of each ransom.</span></div>
+  <div class="role"><b>Initial access brokers</b><span>Break into companies and sell the foot-in-the-door (a VPN login, a hacked server) to whoever pays.</span></div>
+  <div class="role"><b>Callers &amp; social engineers</b><span>Phone help desks and employees, often native English speakers recruited for exactly this.</span></div>
+  <div class="role"><b>Negotiators</b><span>Handle "customer support" with victims: proof of data, deadlines, discounts.</span></div>
+  <div class="role"><b>Launderers &amp; money mules</b><span>Move and cash out the crypto so it can't be traced back.</span></div>
+</div>
+<p>This is why takedowns go after the <em>infrastructure and the marketplaces</em> (forums, leak sites, laundering services) as well as individuals: knock out one supplier and many crews feel it.</p>
+
+<h2>The playbook everyone follows</h2>
+<p>Whether it's a spy agency or a gang of teenagers, intrusions follow the same arc. Defenders describe it with <strong>MITRE ATT&amp;CK</strong>, a public encyclopedia of real attacker behavior, organized into 14 <em>tactics</em> (the attacker's goal at each stage):</p>
+<div class="tactics">
+  <span><i>1</i>Reconnaissance</span><span><i>2</i>Resource Development</span><span><i>3</i>Initial Access</span><span><i>4</i>Execution</span><span><i>5</i>Persistence</span><span><i>6</i>Privilege Escalation</span><span><i>7</i>Defense Evasion</span><span><i>8</i>Credential Access</span><span><i>9</i>Discovery</span><span><i>10</i>Lateral Movement</span><span><i>11</i>Collection</span><span><i>12</i>Command &amp; Control</span><span><i>13</i>Exfiltration</span><span><i>14</i>Impact</span>
+</div>
+<p>Under each tactic are specific <em>techniques</em> with IDs. "Phishing" is T1566, for example. ATT&amp;CK also profiles named groups and lists the techniques each one is known to use. That turns "are we ready for Scattered Spider?" from a vague worry into a checklist. The older <strong>Cyber Kill Chain</strong> (recon → weaponize → deliver → exploit → install → command &amp; control → act on objectives) says the same thing in 7 steps. The defender's insight is the same in both: <strong>you have many chances to catch them, and you only need one.</strong></p>
+
+<h2>Case studies</h2>
+<h3>Scattered Spider: the help-desk call (MGM, 2023)</h3>
+<p>Attackers found an MGM employee on LinkedIn, called the IT help desk pretending to be that person, and talked them into resetting the account. Within days, slot machines, hotel room keys and check-in were down across Las Vegas, and MGM later estimated about $100M in impact. The crew was mostly young, English-speaking, and recruited from online communities. Several members were later arrested in the US, UK and Spain, and one was sentenced to 10 years.</p>
+<h3>Lazarus: the $1.5 billion heist (Bybit, 2025)</h3>
+<p>North Korea's Lazarus group (tracked by the FBI as "TraderTraitor") didn't hack Bybit directly. They compromised a developer's machine at <strong>Safe{Wallet}</strong>, the wallet software Bybit used, and swapped in malicious JavaScript set to trigger on Bybit's next transaction. Bybit's signers saw the right address on screen while the code quietly redirected about <strong>$1.5 billion in Ethereum</strong>. It was a supply-chain attack (see <a href="supply-chain.html">Lesson 3.10</a>) and likely the largest crypto theft ever. Only a few percent was frozen before laundering.</p>
+<h3>Volt Typhoon: hiding in plain sight (2023–24)</h3>
+<p>US agencies warned that this Chinese state group had quietly gotten into US infrastructure networks (water, energy, transport) and was <em>pre-positioning</em>, keeping access ready for a future crisis. Its signature was using the networks' own built-in admin tools instead of malware, which brings us to the next section.</p>
+<h3>ShinyHunters: from forum to handcuffs (2024–26)</h3>
+<p>Covered in depth in the <a href="field-report.html">field report</a>: vishing, stolen tokens, the Canvas and FBI breaches, then arrests in 2026 in the Netherlands, Jordan and the US.</p>
+
+<h2>How they try to stay hidden, and how they get caught</h2>
+<p>Every pro crew invests in staying anonymous. The interesting part for a defender or investigator is that <strong>each hiding technique has a known counter</strong>, and humans eventually slip. Here's the high-level picture, from the investigator's side:</p>
+<table class="t">
+  <tr><th>What they rely on</th><th>Why it works for a while</th><th>How investigators counter it</th></tr>
+  <tr><td><strong>Layers of infrastructure</strong>: VPNs, Tor, rented "bulletproof" hosting, and other victims' hacked servers used as relays</td><td>The traffic you see comes from an innocent-looking middle hop</td><td>Legal requests and seizures at the hosting providers, cooperation between countries, and the one time someone connects without the VPN</td></tr>
+  <tr><td><strong>Living off the land</strong>: using Windows' and Linux's own admin tools (PowerShell, remote desktop, scheduled tasks) instead of malware</td><td>No malware file for antivirus to find, and admins use these tools every day</td><td>Behavior baselines: <em>this</em> account has never run that tool at 3 AM on 40 servers. Detection shifts from "is it malware?" to "is it normal?"</td></tr>
+  <tr><td><strong>Crypto laundering</strong>: mixers, hopping across blockchains, and mule accounts</td><td>Funds scatter across thousands of addresses</td><td>Blockchains are <em>permanent public ledgers</em>. Tracing firms and the FBI follow the money for years, and exchanges freeze it at cash-out. The FBI clawed back much of Colonial Pipeline's ransom this way</td></tr>
+  <tr><td><strong>Pseudonymous personas</strong>: handles, burner emails, Telegram accounts</td><td>The name doesn't point to a person</td><td>Personas leak. An old handle reused from years ago, an email used once for a personal account, a selfie's metadata, a bragging post</td></tr>
+  <tr><td><strong>Safe havens</strong>: living in countries that won't extradite</td><td>Police can't simply arrest them</td><td>Indictments, sanctions and public unmasking freeze their money and their travel. Plenty have been arrested on vacation abroad</td></tr>
+  <tr><td><strong>Covering tracks</strong>: deleting logs, short-lived infrastructure</td><td>Less evidence on the victim's machines</td><td>Logs shipped off the machine in real time (a SIEM) can't be deleted from the victim, and clearing logs is itself a loud alarm</td></tr>
+</table>
+
+<h3>The OPSEC mistakes that got real people caught</h3>
+<p><strong>OPSEC</strong> (operational security) means not leaking clues about yourself. Pros mostly get caught by small, human mistakes, not by brilliant forensics:</p>
+<ul>
+  <li><strong>One old forum post.</strong> Ross Ulbricht, who ran the Silk Road dark-web market, was traced partly because the same forum handle he used to promote the site in its early days later posted a message that included his personal Gmail address.</li>
+  <li><strong>An insider flips.</strong> The Conti chats leaked because someone inside disagreed with the gang's politics. Crews run on trust between criminals, and that trust is fragile.</li>
+  <li><strong>The forum gets seized.</strong> When police take over a hacking forum (BreachForums has been seized more than once), they get its database: private messages, IP logs, emails. Its 2023 admin "Pompompurin" was identified partly through IP addresses and accounts linked to his real identity.</li>
+  <li><strong>Law enforcement hacks back.</strong> In 2024's Operation Cronos, police took over LockBit's own leak site, used it to troll the gang, and later publicly named its leader, <strong>Dmitry Khoroshev</strong> ("LockBitSupp"), with sanctions and a multi-million-dollar reward.</li>
+  <li><strong>The money trail.</strong> Crypto that gets cashed out at an exchange that checks IDs ties a wallet to a real person, sometimes years later.</li>
+  <li><strong>Bragging.</strong> Many younger extortion crews post on Telegram and talk to journalists. Every message adds clues about timezone, language, slang and connections.</li>
+</ul>
+<div class="callout"><span>🔎</span><div><b>The investigator's mindset.</b> Attackers have to be perfect every time. Investigators only need one slip, and they can wait years, since logs, blockchains and seized databases don't expire. That's a big reason "I'll never get caught" is a bad bet.</div></div>
+
+<h3>How defenders catch stealthy intruders</h3>
+<ul>
+  <li><strong>Know normal.</strong> Baseline who logs in where and which tools they run, so that "unusual" stands out even when nothing is technically malware.</li>
+  <li><strong>Watch identity.</strong> New MFA devices, logins from two countries an hour apart ("impossible travel"), help-desk password resets for executives.</li>
+  <li><strong>Plant honeytokens.</strong> Fake admin accounts, fake API keys and canary files that no real person should ever touch (like the tripwire in <a href="ransomware.html">Lesson 3.9</a>).</li>
+  <li><strong>Hunt with ATT&amp;CK.</strong> Take a group's known techniques and actively search your logs for each one, instead of waiting for an alert.</li>
+  <li><strong>Ship logs off-box</strong> so attackers can't delete them, and alert on log clearing itself.</li>
+  <li><strong>Watch outbound traffic.</strong> Regular "beacons" to rare domains and large uploads at odd hours.</li>
+</ul>
+
+<h2>Hands-on: map a real group like a threat analyst</h2>
+<p>No lab VM needed. Just a browser, and it's exactly what analysts at security teams do.</p>
+<ol>
+  <li>Open the <a href="https://attack.mitre.org/groups/" target="_blank" rel="noopener">MITRE ATT&amp;CK Groups list</a> and find <strong>Scattered Spider</strong>. Read its description and scroll through the techniques it's known to use.</li>
+  <li>Open the <a href="https://mitre-attack.github.io/attack-navigator/" target="_blank" rel="noopener">ATT&amp;CK Navigator</a> → <em>Create New Layer</em> → <em>Enterprise</em>. Use the search/multi-select to highlight every technique tied to Scattered Spider and color them red.</li>
+  <li>Now be the defender of a pretend company. For each red technique, add a comment: <em>"Do we prevent it? Detect it? Neither?"</em> Use what you've learned: phishing-resistant MFA, help-desk callback verification, MFA-enrollment alerts, and so on.</li>
+  <li>Color the ones you cover green. Whatever's still red is your <strong>gap list</strong>, the priorities a real security team would take to their boss.</li>
+  <li>Bonus: open a <a href="https://www.cisa.gov/news-events/cybersecurity-advisories/aa23-353a" target="_blank" rel="noopener">CISA #StopRansomware advisory, like the one on ALPHV/BlackCat</a>. Each one lists the gang's techniques by ATT&amp;CK ID. Add them as a second layer and compare the two groups.</li>
+</ol>
+
+<h2>Name that adversary</h2>
+<p>Read each incident and pick who most likely did it. Motive and style are the clues.</p>
+<div class="quiz" id="quiz">
+  <div class="qhead"><h3>🕵️ Attribution drill</h3><div class="qscore">Score: <b id="qs">0</b> / <span id="qt">5</span></div></div>
+  <div class="scenario"><span class="num" id="qn">Incident 1 of 5</span><span id="qtext"></span></div>
+  <div class="opts" id="opts"></div>
+  <div class="explain" id="qexp"></div>
+  <div class="qnav"><button class="btn btn-pri" id="qnext" style="display:none">Next incident →</button><button class="btn" id="qreset">Restart</button></div>
+</div>
+
+<div class="warn"><span>⚖️</span><div><b>Why we study them.</b> Knowing how adversaries organize, operate and hide is the foundation of threat intelligence, incident response and detection engineering. These are some of the best-paid jobs in security. Joining or helping one of these groups, even "just" as a caller or money mule, is serious crime, and the arrests above are mostly people who thought they were careful.</div></div>
+
+<h2>Quick check</h2>
+<details class="q"><summary>1. Why does "living off the land" make detection harder, and what's the counter?</summary><p>No malware file exists for antivirus to catch, since the attacker uses legit admin tools. The counter is behavior-based detection: baselining what's normal for each account and machine, then flagging the unusual use.</p></details>
+<details class="q"><summary>2. What's an initial access broker, and why does it matter to defenders?</summary><p>A specialist who breaks in and sells the access. It means the gang that eventually attacks you may not be the one that got in, and a "minor" compromise can be resold to a ransomware crew weeks later. Treat every intrusion as serious.</p></details>
+<details class="q"><summary>3. Name two ways crypto ransoms have been traced.</summary><p>Following the public blockchain from wallet to wallet (it's permanent), and catching the cash-out at regulated exchanges that know who their customers are. Both helped recover part of the Colonial Pipeline ransom.</p></details>
+<details class="q"><summary>Challenge</summary><p>Pick any group from the ATT&amp;CK Groups list. Write a one-page "threat profile" for a pretend company: who they are, motive, 5 key techniques with IDs, and the 3 defenses you'd fund first.</p></details>
+
+<h2>Sources</h2>
+<ul class="src">
+  <li><a href="https://attack.mitre.org/" target="_blank" rel="noopener">MITRE ATT&amp;CK</a> · <a href="https://attack.mitre.org/groups/" target="_blank" rel="noopener">Groups</a></li>
+  <li><a href="https://en.wikipedia.org/wiki/Scattered_Lapsus$_Hunters" target="_blank" rel="noopener">Wikipedia: Scattered Lapsus$ Hunters</a></li>
+  <li><a href="https://www.securityweek.com/fbi-says-north-korea-hacked-bybit-as-details-of-1-5b-heist-emerge/" target="_blank" rel="noopener">SecurityWeek: FBI says North Korea hacked Bybit</a></li>
+  <li><a href="https://www.cisa.gov/news-events/cybersecurity-advisories/aa24-038a" target="_blank" rel="noopener">CISA AA24-038A: Volt Typhoon</a></li>
+  <li><a href="https://www.europol.europa.eu/media-press/newsroom/news/law-enforcement-disrupt-worlds-biggest-ransomware-operation" target="_blank" rel="noopener">Europol: Operation Cronos (LockBit)</a></li>
+  <li><a href="https://krebsonsecurity.com/2022/03/conti-ransomware-group-diaries-part-ii-the-office/" target="_blank" rel="noopener">KrebsOnSecurity: Conti Ransomware Group Diaries, Part II: The Office</a></li>
+  <li><a href="https://www.bleepingcomputer.com/news/security/fbi-arrests-another-suspected-shinyhunters-hacker-after-agency-breach/" target="_blank" rel="noopener">BleepingComputer: ShinyHunters arrests</a></li>
+</ul>
+
+<div class="backlinks">
+  <a href="supply-chain.html">← Supply-chain attacks</a>
+  <a href="index.html#level3">Back to Level 3 →</a>
+</div>
+
+</div>
+</main>
+<footer><div>Lesson 3.11 · part of the <a href="index.html">Ethical Edge</a> course.</div></footer>
+<script src="assets/theme.js"></script>
+<script>
+(function(){
+  var TYPES=['Nation-state APT','Ransomware gang (RaaS)','Data-extortion crew','Hacktivist'];
+  var Q=[
+    {t:'A water utility finds an intruder who has been inside for 14 months. Nothing was stolen, encrypted or ransomed. The intruder only used built-in admin tools and kept their access quiet.',a:0,e:'Long, quiet, patient access with no payday is the APT signature. That fits pre-positioning, like Volt Typhoon: keeping a door open for a future crisis.'},
+    {t:'On a Sunday at 2 AM, 900 servers at a hospital chain show the same note. Backups were deleted the day before, and a leak-site countdown lists 400 GB of patient files.',a:1,e:'Encrypt everything, kill the backups first, and double-extort with a leak site. That’s textbook ransomware-as-a-service.'},
+    {t:'Someone calls a casino’s IT help desk pretending to be an employee they found on LinkedIn. Days later the company gets a Telegram message: pay or customer data gets published. No ransomware is used.',a:2,e:'Help-desk social engineering, data theft, and Telegram extortion with no encryption. That’s the Scattered Spider / ShinyHunters style data-extortion crew.'},
+    {t:'During a big political summit, several government websites go offline for a few hours. A Telegram channel posts screenshots and slogans about the summit.',a:3,e:'Short DDoS timed to a news event, with public bragging for a cause, is the hacktivist pattern. (Analysts still check whether a state is behind the "hacktivist" brand.)'},
+    {t:'A crypto exchange’s wallet software is quietly modified at a third-party vendor. One transaction redirects over a billion dollars, which is laundered across thousands of addresses within days.',a:0,e:'A huge, patient supply-chain operation to steal crypto for a government is North Korea’s Lazarus group, as in the 2025 Bybit heist. Some state actors do steal money.'}
+  ];
+  var i=0,score=0;
+  var qn=document.getElementById('qn'),qt=document.getElementById('qtext'),opts=document.getElementById('opts'),exp=document.getElementById('qexp'),nx=document.getElementById('qnext'),qs=document.getElementById('qs');
+  document.getElementById('qt').textContent=Q.length;
+  function render(){
+    if(i>=Q.length){
+      qn.textContent='Done';
+      qt.textContent='You scored '+score+' / '+Q.length+'. '+(score===Q.length?'Perfect. You think like a threat analyst.':'Re-read the "four kinds of pro attacker" table: motive and style are the tells.');
+      opts.innerHTML='';exp.classList.remove('show');nx.style.display='none';return;
+    }
+    var q=Q[i];
+    qn.textContent='Incident '+(i+1)+' of '+Q.length;
+    qt.textContent=q.t;
+    exp.classList.remove('show');nx.style.display='none';
+    opts.innerHTML='';
+    TYPES.forEach(function(name,k){
+      var b=document.createElement('button');b.className='opt';b.textContent=name;
+      b.addEventListener('click',function(){
+        var all=opts.querySelectorAll('.opt');
+        all.forEach(function(x){x.disabled=true;});
+        all[q.a].classList.add('right');
+        if(k===q.a){score++;qs.textContent=score;}else{b.classList.add('wrong');}
+        exp.textContent=(k===q.a?'✔ Correct. ':'✗ Not quite. ')+q.e;
+        exp.classList.add('show');
+        nx.textContent=i===Q.length-1?'See score →':'Next incident →';
+        nx.style.display='inline-flex';
+      });
+      opts.appendChild(b);
+    });
+  }
+  nx.addEventListener('click',function(){i++;render();});
+  document.getElementById('qreset').addEventListener('click',function(){i=0;score=0;qs.textContent='0';render();});
+  render();
+})();
+</script>
+</body>
+</html>
