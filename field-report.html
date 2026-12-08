@@ -75,7 +75,7 @@
     <h3>📧 Inbox — 1 new message</h3>
     <div class="counter">Red flags found: <b id="cFound">0</b> / 6</div>
   </div>
-  <div class="ex-sub">Tap the suspicious bits. Get all six and you'd have caught the thing that fooled a lot of people in 2026.</div>
+  <div class="ex-sub">Click anywhere in the email you think is suspicious. Get all six and you'd have caught the thing that fooled a lot of people in 2026.</div>
   <div class="mail">
     <div class="mail-h">
       <div><span class="k">From</span> IT Service Desk &lt;<span class="rf" data-id="dom" data-why="Look-alike domain. The real company isn't &quot;acme-it-helpdesk.com&quot; — attackers register a close cousin of your domain so a quick glance passes.">it-support@acme-it-helpdesk.com</span>&gt;</div>
@@ -193,12 +193,10 @@
     f.addEventListener('click',hit);
     f.addEventListener('keydown',function(e){if(e.key==='Enter'||e.key===' '){e.preventDefault();hit();}});
   });
-  decoys.forEach(function(d){
-    d.style.cursor='pointer';
-    d.addEventListener('click',function(){
-      d.classList.add('picked');
-      toast.textContent='Not quite — that part is normal. Look for who it’s really from, where the link really goes, and what it asks you to hand over.';
-    });
+  document.querySelector('.mail').addEventListener('click',function(e){
+    if(e.target.closest('.rf'))return;
+    var d=e.target.closest('.decoy'); if(d)d.classList.add('picked');
+    toast.textContent='Not quite — that part is normal. Look for who it’s really from, where the link really goes, and what it asks you to hand over.';
   });
   document.getElementById('revealBtn').addEventListener('click',function(){
     flags.forEach(function(f){if(!found[f.dataset.id]){found[f.dataset.id]=true;f.classList.add('found');}});
