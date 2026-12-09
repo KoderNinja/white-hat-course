@@ -175,6 +175,7 @@ footer{border-top:1px solid var(--border);padding:40px 0 60px;margin-top:20px}
       <a href="#level1">Beginner</a>
       <a href="#level2">Web</a>
       <a href="#level3">Advanced</a>
+      <a href="#payloads">Payloads</a>
       <a href="#capstone">Capstone</a>
       <a href="practice.html">The Range</a>
       <a href="labs.html">Code Labs</a>
@@ -194,7 +195,7 @@ footer{border-top:1px solid var(--border);padding:40px 0 60px;margin-top:20px}
       <a class="btn btn-ghost" href="labs.html">Code Labs &rarr;</a>
     </div>
     <div class="stats">
-      <div class="stat"><div class="n">32</div><div class="l">LESSONS</div></div>
+      <div class="stat"><div class="n">36</div><div class="l">LESSONS</div></div>
       <div class="stat"><div class="n">3</div><div class="l">DIFFICULTY LEVELS</div></div>
       <div class="stat"><div class="n">100%</div><div class="l">HANDS-ON</div></div>
       <div class="stat"><div class="n">0</div><div class="l">ILLEGAL TARGETS</div></div>
@@ -544,6 +545,47 @@ footer{border-top:1px solid var(--border);padding:40px 0 60px;margin-top:20px}
         <h3>Inside Professional Hacker Groups</h3>
         <p>Nation-states, ransomware franchises and extortion crews: how they're organized, how they hide, and the mistakes that got them caught.</p>
         <div class="tags"><span class="tag">MITRE ATT&amp;CK</span><span class="tag">threat intel</span><span class="tag">OPSEC</span></div>
+        <span class="go">Open lesson</span>
+      </a>
+    </div>
+  </div>
+</section>
+
+<!-- PAYLOAD PLAYBOOK -->
+<section id="payloads" class="level" style="--c:var(--accent)">
+  <div class="wrap">
+    <div class="level-head">
+      <span class="level-badge">Playbook</span>
+      <h2>The Payload Playbook</h2>
+    </div>
+    <p class="level-sub">Not basic commands — the actual payloads attackers paste in. Each lesson runs the real strings from the terminal against your own lab or localhost, decodes every character, shows the real output, then the detection and the fix. New track, built from the terminal up.</p>
+    <div class="grid">
+      <a class="card" href="payloads-reverse-shells.html">
+        <div class="card-top"><span class="lesson-no">P.1</span> <span class="tag" style="border-color:var(--accent);color:var(--accent)">new</span></div>
+        <h3>Reverse Shell Payloads</h3>
+        <p>The one-liners that turn a single command into interactive access — bash, python, nc — caught on your own listener and decoded piece by piece.</p>
+        <div class="tags"><span class="tag">/dev/tcp</span><span class="tag">netcat</span><span class="tag">TTY upgrade</span><span class="tag">egress filtering</span></div>
+        <span class="go">Open lesson</span>
+      </a>
+      <a class="card" href="payloads-injection.html">
+        <div class="card-top"><span class="lesson-no">P.2</span> <span class="tag" style="border-color:var(--accent);color:var(--accent)">new</span></div>
+        <h3>Injection Payloads via curl</h3>
+        <p>The real SQLi, XSS and command-injection strings, fired at a local Flask app with curl, with the exact responses — then the one-line fix for each.</p>
+        <div class="tags"><span class="tag">' OR '1'='1</span><span class="tag">UNION SELECT</span><span class="tag">;id</span><span class="tag">curl</span></div>
+        <span class="go">Open lesson</span>
+      </a>
+      <a class="card" href="payloads-recon.html">
+        <div class="card-top"><span class="lesson-no">P.3</span> <span class="tag" style="border-color:var(--accent);color:var(--accent)">new</span></div>
+        <h3>Recon &amp; Enumeration Payloads</h3>
+        <p>The exact nmap flags, NSE scripts and directory-fuzzing commands that start every engagement, run against a legal practice target and your localhost.</p>
+        <div class="tags"><span class="tag">nmap -sV -sC</span><span class="tag">NSE</span><span class="tag">ffuf</span><span class="tag">wordlists</span></div>
+        <span class="go">Open lesson</span>
+      </a>
+      <a class="card" href="payloads-cracking.html">
+        <div class="card-top"><span class="lesson-no">P.4</span> <span class="tag" style="border-color:var(--accent);color:var(--accent)">new</span></div>
+        <h3>Password-Cracking Payloads</h3>
+        <p>Real hashcat masks and rules, and john, run against hashes you generate yourself — until you feel exactly why bcrypt plus length wins.</p>
+        <div class="tags"><span class="tag">hashcat</span><span class="tag">rules</span><span class="tag">masks</span><span class="tag">bcrypt</span></div>
         <span class="go">Open lesson</span>
       </a>
     </div>
