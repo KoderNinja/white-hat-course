@@ -1,0 +1,10 @@
+[
+  {"step": "Vishing call to helpdesk asking for an MFA reset", "source": "helpdesk ticket"},
+  {"step": "Victim enters password on a fake SSO page", "source": "proxy log"},
+  {"step": "New MFA device registered for victim", "source": "IdP log"},
+  {"step": "OAuth app granted mailbox and drive scopes", "source": "IdP log"},
+  {"step": "Mailbox rule created to hide security alerts", "source": "M365 audit"},
+  {"step": "Bulk download of 4,800 files from SharePoint", "source": "M365 audit"},
+  {"step": "Data uploaded to cloud storage outside the company", "source": "proxy log"},
+  {"step": "Extortion email sent to executives", "source": "mail gateway"}
+]

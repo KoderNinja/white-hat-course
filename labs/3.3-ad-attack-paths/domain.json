@@ -1,0 +1,17 @@
+{
+  "_note": "Made-up domain LAB.LOCAL. Edges read: SOURCE --relation--> TARGET",
+  "edges": [
+    ["intern.sam", "MemberOf", "Helpdesk"],
+    ["Helpdesk", "AdminTo", "WS-042"],
+    ["WS-042", "HasSession", "it.admin.jo"],
+    ["it.admin.jo", "MemberOf", "Server Admins"],
+    ["Server Admins", "AdminTo", "SQL-01"],
+    ["SQL-01", "HasSession", "svc.backup"],
+    ["svc.backup", "MemberOf", "Domain Admins"],
+    ["Helpdesk", "GenericAll", "svc.reports"],
+    ["svc.reports", "MemberOf", "Report Readers"],
+    ["alex", "MemberOf", "Domain Users"]
+  ],
+  "spn_accounts": {"svc.backup": {"password_age_days": 1900, "aes_only": false},
+                   "svc.reports": {"password_age_days": 40, "aes_only": true}}
+}

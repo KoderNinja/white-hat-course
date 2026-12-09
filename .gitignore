@@ -1,2 +1,14 @@
 .DS_Store
 node_modules/
+__pycache__/
+.pytest_cache/
+.venv/
+labs/**/uploads/
+labs/**/sandbox*/
+labs/**/*.baseline.json
+labs/**/sample.bin
+labs/**/demo.jpg
+labs/**/layer.json
+labs/**/report.md
+labs/3.2-buffer-overflow/vulnerable
+labs/3.2-buffer-overflow/patched

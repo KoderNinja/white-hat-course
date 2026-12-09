@@ -1,0 +1,3 @@
+{"model": "Lab Router 3000 (fictional)", "admin_password": "a long unique one from your password manager",
+ "wifi_security": "WPA3-SAE", "wps_enabled": false, "upnp_enabled": false, "remote_admin": false,
+ "firmware_age_days": 20, "guest_network_for_iot": true, "dns": "quad9"}

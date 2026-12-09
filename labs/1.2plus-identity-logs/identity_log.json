@@ -1,0 +1,10 @@
+[
+  {"t": "2026-05-04T09:02:00Z", "user": "mpatel", "event": "login", "ip": "73.12.4.9",   "city": "Chicago",   "lat": 41.88, "lon": -87.63},
+  {"t": "2026-05-04T13:40:00Z", "user": "mpatel", "event": "login", "ip": "73.12.4.9",   "city": "Chicago",   "lat": 41.88, "lon": -87.63},
+  {"t": "2026-05-04T14:05:00Z", "user": "jlee",   "event": "login", "ip": "98.44.1.20",  "city": "Denver",    "lat": 39.74, "lon": -104.99},
+  {"t": "2026-05-04T14:31:00Z", "user": "jlee",   "event": "helpdesk_password_reset", "by": "helpdesk-agent-7"},
+  {"t": "2026-05-04T14:38:00Z", "user": "jlee",   "event": "mfa_device_added", "device": "Pixel 6 (new)"},
+  {"t": "2026-05-04T14:52:00Z", "user": "jlee",   "event": "login", "ip": "185.220.101.4", "city": "Amsterdam", "lat": 52.37, "lon": 4.90},
+  {"t": "2026-05-04T14:55:00Z", "user": "jlee",   "event": "mailbox_rule_created", "rule": "delete if subject contains 'new MFA device'"},
+  {"t": "2026-05-04T15:10:00Z", "user": "jlee",   "event": "bulk_download", "files": 4120, "app": "SharePoint"}
+]

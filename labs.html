@@ -1,0 +1,162 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Code Labs · Ethical Edge</title>
+<meta name="description" content="Real, runnable code for every Ethical Edge lesson: a vulnerable version, the patched version, and tests that prove the fix.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Chakra+Petch:wght@500;600;700&family=IBM+Plex+Mono:wght@400;500;600&family=IBM+Plex+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="assets/report.css">
+<style>
+main .wrap{max-width:1180px}
+.labs-wrap{display:grid;grid-template-columns:280px 1fr;gap:24px;align-items:start}
+@media(max-width:860px){.labs-wrap{grid-template-columns:1fr}}
+.lab-list{position:sticky;top:76px;max-height:calc(100vh - 96px);overflow:auto;border:1px solid var(--border);border-radius:12px;padding:8px}
+.lab-list h4{font-family:'IBM Plex Mono',monospace;font-size:11px;letter-spacing:.08em;text-transform:uppercase;color:var(--muted);margin:12px 8px 6px}
+.lab-list button{display:flex;gap:10px;width:100%;text-align:left;background:none;border:0;color:var(--text);font:inherit;font-size:14px;padding:7px 8px;border-radius:8px;cursor:pointer;line-height:1.3}
+.lab-list button:hover{background:var(--surface-2,rgba(127,127,127,.12))}
+.lab-list button[aria-current="true"]{background:var(--accent);color:#1a1205}
+.lab-list .no{font-family:'IBM Plex Mono',monospace;font-size:12px;min-width:46px;opacity:.75}
+.viewer{min-width:0}
+.viewer h2{margin-top:0}
+.tabs{display:flex;flex-wrap:wrap;gap:6px;margin:14px 0 0}
+.tabs button{font-family:'IBM Plex Mono',monospace;font-size:12.5px;border:1px solid var(--border);background:none;color:var(--muted);padding:6px 10px;border-radius:8px 8px 0 0;cursor:pointer}
+.tabs button[aria-selected="true"]{color:var(--text);border-color:var(--accent);background:color-mix(in srgb,var(--accent) 14%,transparent)}
+.code{margin-top:0;border-top-left-radius:0;max-height:70vh;overflow:auto;white-space:pre;tab-size:4}
+.run{margin:14px 0}
+.run pre{margin:6px 0 0}
+.copy{float:right;font-size:12px;padding:4px 10px;margin:-2px 0 0 8px}
+.filehint{font-size:13px;color:var(--muted);margin:10px 0 0}
+</style>
+</head>
+<body>
+<nav>
+  <div class="nav-in">
+    <a href="index.html" class="brand"><span class="mark">#</span>Ethical&nbsp;Edge</a>
+    <div class="nav-links">
+      <a href="index.html">← Course</a>
+      <a href="practice.html">The Range</a>
+      <button class="theme-btn" id="themeBtn" aria-label="Toggle theme">theme</button>
+    </div>
+  </div>
+</nav>
+
+<header class="hero">
+  <div class="wrap">
+    <div class="eyebrow">// Code Labs · every lesson</div>
+    <h1>Real code to break, fix, and prove.</h1>
+    <p class="standfirst">Every lesson has a lab folder: a <b>vulnerable</b> version, the <b>patched</b> version, and <b>tests</b> that prove the attack lands on one and bounces off the other. Read it here, then run it on your Mac.</p>
+    <div class="meta"><span>🧪 33 labs</span><span>✅ 106 automated tests</span><span>🔒 Runs on 127.0.0.1 only</span></div>
+  </div>
+</header>
+
+<main>
+<div class="wrap">
+
+<h2>Set up once (Mac)</h2>
+<pre><code>git clone https://github.com/KoderNinja/white-hat-course.git
+cd white-hat-course/labs
+python3 -m venv .venv &amp;&amp; source .venv/bin/activate
+pip install -r requirements.txt
+pytest -v          <span class="c"># 106 passed = every exploit works on vulnerable, every patch holds</span></code></pre>
+<div class="warn"><b>Ground rule:</b> these run on your own machine only. Web labs bind to 127.0.0.1, and the tests talk to the apps in-process without opening a port. Defense-led topics (DDoS, ransomware, malware, threat groups) ship detectors and audit tools, never attack tooling.</div>
+
+<h2>Browse the labs</h2>
+<div class="labs-wrap">
+  <aside class="lab-list" id="labList" aria-label="Labs"></aside>
+  <section class="viewer" id="viewer" aria-live="polite">
+    <p>Loading labs…</p>
+  </section>
+</div>
+
+</div>
+</main>
+<footer><div>Code Labs · part of the <a href="index.html">Ethical Edge</a> course · <a href="https://github.com/KoderNinja/white-hat-course/tree/main/labs">all labs on GitHub</a></div></footer>
+<script src="assets/theme.js"></script>
+<script>
+(function(){
+  var REPO = 'https://github.com/KoderNinja/white-hat-course/tree/main/labs/';
+  var LEVELS = {'1':'Level 1 · Beginner','2':'Level 2 · Web','3':'Level 3 · Advanced','capstone':'Capstones'};
+  var list = document.getElementById('labList'), viewer = document.getElementById('viewer');
+  var labs = [], cache = {};
+
+  function el(tag, attrs, text){
+    var e = document.createElement(tag);
+    for (var k in (attrs||{})) e.setAttribute(k, attrs[k]);
+    if (text != null) e.textContent = text;
+    return e;
+  }
+
+  function runHint(lab){
+    var lines = ['cd white-hat-course/labs/' + lab.id, 'code .            # open in VS Code, then follow README.md'];
+    if (lab.files.indexOf('vulnerable.c') > -1) lines.push('cc -O0 -fno-stack-protector -o vulnerable vulnerable.c');
+    lines.push('pytest -v         # proof: exploit works on vulnerable, fails on patched');
+    return lines.join('\n');
+  }
+
+  function showFile(lab, name, tabs){
+    [].forEach.call(tabs.children, function(b){ b.setAttribute('aria-selected', b.dataset.f === name ? 'true' : 'false'); });
+    var pre = viewer.querySelector('.code');
+    var key = lab.id + '/' + name;
+    if (cache[key] != null){ pre.textContent = cache[key]; return; }
+    pre.textContent = 'loading ' + name + '…';
+    fetch('labs/' + encodeURI(lab.id) + '/' + name.split('/').map(encodeURIComponent).join('/'))
+      .then(function(r){ if(!r.ok) throw new Error(r.status); return r.text(); })
+      .then(function(t){
+        if (t.lastIndexOf('<!DOCTYPE html>', 0) === 0 && !/\.html$/.test(name)) throw new Error('not found');
+        cache[key] = t; pre.textContent = t;
+      })
+      .catch(function(){ pre.textContent = 'Could not load this file here. Open it on GitHub instead.'; });
+  }
+
+  function open(lab, push){
+    [].forEach.call(list.querySelectorAll('button'), function(b){ b.setAttribute('aria-current', b.dataset.id === lab.id ? 'true' : 'false'); });
+    viewer.innerHTML = '';
+    viewer.appendChild(el('div', {'class':'eyebrow'}, '// Lab ' + lab.lesson));
+    viewer.appendChild(el('h2', null, lab.title));
+    var links = el('p');
+    var gh = el('a', {href: REPO + lab.id, target:'_blank', rel:'noopener'}, 'Open folder on GitHub ↗');
+    links.appendChild(gh);
+    viewer.appendChild(links);
+    var run = el('div', {'class':'run'});
+    run.appendChild(el('div', {'class':'label'}, 'Run it'));
+    var rp = el('pre'); var rc = el('code', null, runHint(lab)); rp.appendChild(rc); run.appendChild(rp);
+    viewer.appendChild(run);
+    var tabs = el('div', {'class':'tabs', role:'tablist'});
+    lab.files.forEach(function(f){
+      var b = el('button', {role:'tab', 'data-f': f}, f);
+      b.addEventListener('click', function(){ showFile(lab, f, tabs); });
+      tabs.appendChild(b);
+    });
+    viewer.appendChild(tabs);
+    viewer.appendChild(el('pre', {'class':'code'}));
+    viewer.appendChild(el('p', {'class':'filehint'}, 'Tip: open vulnerable and patched side by side in VS Code (code --diff vulnerable.py patched.py) to see exactly what the fix changed.'));
+    showFile(lab, lab.files[0], tabs);
+    if (push) history.replaceState(null, '', '#' + lab.id);
+  }
+
+  fetch('labs/manifest.json').then(function(r){ return r.json(); }).then(function(data){
+    labs = data;
+    var lastLevel = null;
+    labs.forEach(function(lab){
+      if (lab.level !== lastLevel){ list.appendChild(el('h4', null, LEVELS[lab.level] || lab.level)); lastLevel = lab.level; }
+      var b = el('button', {'data-id': lab.id});
+      b.appendChild(el('span', {'class':'no'}, lab.lesson));
+      b.appendChild(el('span', null, lab.title));
+      b.addEventListener('click', function(){ open(lab, true); });
+      list.appendChild(b);
+    });
+    var want = decodeURIComponent(location.hash.slice(1));
+    var start = labs.filter(function(l){ return l.id === want || l.lesson === want; })[0] || labs[7] || labs[0];
+    open(start, false);
+  }).catch(function(){
+    viewer.innerHTML = '';
+    viewer.appendChild(el('p', null, 'Could not load the lab list. Browse them on GitHub: '));
+    viewer.appendChild(el('a', {href: REPO}, REPO));
+  });
+})();
+</script>
+</body>
+</html>

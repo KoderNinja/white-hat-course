@@ -1,0 +1,5 @@
+flask
+requests>=2.0
+reqeusts==2.31.0
+labparse==1.0.2
+git+https://example.lab/someone/random-helper.git

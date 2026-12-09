@@ -1,0 +1,88 @@
+[
+ {
+  "time": "2026-12-01T09:00:00Z",
+  "event_id": 4624,
+  "logon_type": 2,
+  "user": "alex",
+  "src": "WS-010",
+  "host": "WS-010"
+ },
+ {
+  "time": "2026-12-01T09:05:00Z",
+  "event_id": 4624,
+  "logon_type": 3,
+  "user": "alex",
+  "src": "WS-010",
+  "host": "FILE-01"
+ },
+ {
+  "time": "2026-12-01T10:00:00Z",
+  "event_id": 4625,
+  "user": "alex",
+  "src": "WS-010",
+  "host": "WS-010"
+ },
+ {
+  "time": "2026-12-01T02:10:00Z",
+  "event_id": 4624,
+  "logon_type": 3,
+  "user": "hd.temp",
+  "src": "WS-042",
+  "host": "WS-051"
+ },
+ {
+  "time": "2026-12-01T02:10:40Z",
+  "event_id": 4624,
+  "logon_type": 3,
+  "user": "hd.temp",
+  "src": "WS-042",
+  "host": "WS-052"
+ },
+ {
+  "time": "2026-12-01T02:11:15Z",
+  "event_id": 4624,
+  "logon_type": 3,
+  "user": "hd.temp",
+  "src": "WS-042",
+  "host": "WS-053"
+ },
+ {
+  "time": "2026-12-01T02:11:50Z",
+  "event_id": 4624,
+  "logon_type": 3,
+  "user": "hd.temp",
+  "src": "WS-042",
+  "host": "SQL-01"
+ },
+ {
+  "time": "2026-12-01T02:12:05Z",
+  "event_id": 5140,
+  "user": "hd.temp",
+  "src": "WS-042",
+  "host": "SQL-01",
+  "share": "\\\\*\\ADMIN$"
+ },
+ {
+  "time": "2026-12-01T02:12:10Z",
+  "event_id": 7045,
+  "host": "SQL-01",
+  "service": "PSEXESVC",
+  "image": "%SystemRoot%\\PSEXESVC.exe"
+ },
+ {
+  "time": "2026-12-01T02:13:00Z",
+  "event_id": 4688,
+  "host": "SQL-01",
+  "user": "SYSTEM",
+  "process": "C:\\Windows\\System32\\cmd.exe",
+  "parent": "PSEXESVC.exe"
+ },
+ {
+  "time": "2026-12-01T02:14:00Z",
+  "event_id": 4698,
+  "host": "SQL-01",
+  "user": "hd.temp",
+  "task": "\\Microsoft\\Windows\\UpdateCheck",
+  "command": "powershell -enc SQBFAFgA"
+ }
+]

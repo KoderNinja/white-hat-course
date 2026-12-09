@@ -1,0 +1,425 @@
+[
+ {
+  "id": "1.1-terminal-http",
+  "lesson": "1.1",
+  "level": "1",
+  "title": "Terminal & how the internet works",
+  "files": [
+   "README.md",
+   "http_basics.py",
+   "test_http_basics.py"
+  ]
+ },
+ {
+  "id": "1.2-phishing-links",
+  "lesson": "1.2",
+  "level": "1",
+  "title": "Phishing links that fool filters",
+  "files": [
+   "README.md",
+   "vulnerable.py",
+   "patched.py",
+   "test_phishing.py"
+  ]
+ },
+ {
+  "id": "1.2plus-identity-logs",
+  "lesson": "1.2plus",
+  "level": "1",
+  "title": "Catching a ShinyHunters-style takeover in the logs",
+  "files": [
+   "README.md",
+   "vulnerable.py",
+   "patched.py",
+   "identity_log.json",
+   "test_identity.py"
+  ]
+ },
+ {
+  "id": "1.3-password-storage",
+  "lesson": "1.3",
+  "level": "1",
+  "title": "Password storage",
+  "files": [
+   "README.md",
+   "vulnerable.py",
+   "patched.py",
+   "crack.py",
+   "wordlist.txt",
+   "test_passwords.py"
+  ]
+ },
+ {
+  "id": "1.4-malware-signatures",
+  "lesson": "1.4",
+  "level": "1",
+  "title": "Why antivirus needs more than hashes",
+  "files": [
+   "README.md",
+   "vulnerable.py",
+   "patched.py",
+   "samples.py",
+   "test_scanner.py"
+  ]
+ },
+ {
+  "id": "1.5-sniffing-cookies",
+  "lesson": "1.5",
+  "level": "1",
+  "title": "Sniffing & session cookies",
+  "files": [
+   "README.md",
+   "vulnerable.py",
+   "patched.py",
+   "sniff.py",
+   "test_transport.py"
+  ]
+ },
+ {
+  "id": "1.6-mac-persistence-audit",
+  "lesson": "1.6",
+  "level": "1",
+  "title": "Is something set to auto-start on my Mac?",
+  "files": [
+   "README.md",
+   "vulnerable.py",
+   "patched.py",
+   "test_persistence.py"
+  ]
+ },
+ {
+  "id": "2.2a-sqli",
+  "lesson": "2.2a",
+  "level": "2",
+  "title": "SQL injection",
+  "files": [
+   "README.md",
+   "vulnerable.py",
+   "patched.py",
+   "db.py",
+   "test_sqli.py"
+  ]
+ },
+ {
+  "id": "2.2b-xss",
+  "lesson": "2.2b",
+  "level": "2",
+  "title": "Cross-site scripting",
+  "files": [
+   "README.md",
+   "vulnerable.py",
+   "patched.py",
+   "test_xss.py"
+  ]
+ },
+ {
+  "id": "2.2c-command-injection",
+  "lesson": "2.2c",
+  "level": "2",
+  "title": "Command injection",
+  "files": [
+   "README.md",
+   "vulnerable.py",
+   "patched.py",
+   "test_cmdi.py"
+  ]
+ },
+ {
+  "id": "2.2d-nosql-ldap",
+  "lesson": "2.2d",
+  "level": "2",
+  "title": "NoSQL & LDAP injection",
+  "files": [
+   "README.md",
+   "vulnerable.py",
+   "patched.py",
+   "minidb.py",
+   "test_injection.py"
+  ]
+ },
+ {
+  "id": "2.2e-ssti",
+  "lesson": "2.2e",
+  "level": "2",
+  "title": "Server-side template injection (Jinja2)",
+  "files": [
+   "README.md",
+   "vulnerable.py",
+   "patched.py",
+   "test_ssti.py"
+  ]
+ },
+ {
+  "id": "2.3-sessions",
+  "lesson": "2.3",
+  "level": "2",
+  "title": "Broken auth & session hijacking",
+  "files": [
+   "README.md",
+   "vulnerable.py",
+   "patched.py",
+   "test_sessions.py"
+  ]
+ },
+ {
+  "id": "2.4-idor",
+  "lesson": "2.4",
+  "level": "2",
+  "title": "IDOR (insecure direct object references)",
+  "files": [
+   "README.md",
+   "vulnerable.py",
+   "patched.py",
+   "test_idor.py"
+  ]
+ },
+ {
+  "id": "2.5-csrf",
+  "lesson": "2.5",
+  "level": "2",
+  "title": "CSRF",
+  "files": [
+   "README.md",
+   "vulnerable.py",
+   "patched.py",
+   "evil.html",
+   "test_csrf.py"
+  ]
+ },
+ {
+  "id": "2.6-path-traversal-upload",
+  "lesson": "2.6",
+  "level": "2",
+  "title": "Path traversal & file upload",
+  "files": [
+   "README.md",
+   "vulnerable.py",
+   "patched.py",
+   "files/welcome.txt",
+   "secret.txt",
+   "test_files.py"
+  ]
+ },
+ {
+  "id": "2.7-misconfig-secrets",
+  "lesson": "2.7",
+  "level": "2",
+  "title": "Security misconfiguration & exposed secrets",
+  "files": [
+   "README.md",
+   "vulnerable.py",
+   "patched.py",
+   "sample-repo/README.txt",
+   "sample-repo/app.py",
+   "sample-repo/config/.env",
+   "scan_secrets.py",
+   "test_misconfig.py"
+  ]
+ },
+ {
+  "id": "2.8-ssrf",
+  "lesson": "2.8",
+  "level": "2",
+  "title": "SSRF",
+  "files": [
+   "README.md",
+   "vulnerable.py",
+   "patched.py",
+   "test_ssrf.py"
+  ]
+ },
+ {
+  "id": "2.9-rate-limiting",
+  "lesson": "2.9",
+  "level": "2",
+  "title": "Rate limiting (the defense side of DDoS & brute force)",
+  "files": [
+   "README.md",
+   "vulnerable.py",
+   "patched.py",
+   "brute.py",
+   "limiter.py",
+   "test_rate_limit.py"
+  ]
+ },
+ {
+  "id": "3.1-path-hijack-privesc",
+  "lesson": "3.1",
+  "level": "3",
+  "title": "Privilege escalation via PATH hijacking",
+  "files": [
+   "README.md",
+   "vulnerable.py",
+   "patched.py",
+   "audit_path.py",
+   "test_path_hijack.py"
+  ]
+ },
+ {
+  "id": "3.2-buffer-overflow",
+  "lesson": "3.2",
+  "level": "3",
+  "title": "Buffer overflow (C)",
+  "files": [
+   "README.md",
+   "vulnerable.c",
+   "patched.c",
+   "test_overflow.py"
+  ]
+ },
+ {
+  "id": "3.3-ad-attack-paths",
+  "lesson": "3.3",
+  "level": "3",
+  "title": "Active Directory attack paths",
+  "files": [
+   "README.md",
+   "attack_paths.py",
+   "domain.json",
+   "remediate.py",
+   "test_ad.py"
+  ]
+ },
+ {
+  "id": "3.4-cloud-iam-audit",
+  "lesson": "3.4",
+  "level": "3",
+  "title": "Cloud misconfiguration audit",
+  "files": [
+   "README.md",
+   "vulnerable_policy.json",
+   "patched_policy.json",
+   "audit.py",
+   "test_audit.py"
+  ]
+ },
+ {
+  "id": "3.5-api-attacks",
+  "lesson": "3.5",
+  "level": "3",
+  "title": "API attacks (OWASP API Top 10)",
+  "files": [
+   "README.md",
+   "vulnerable.py",
+   "patched.py",
+   "test_api.py"
+  ]
+ },
+ {
+  "id": "3.6-wifi-psk-strength",
+  "lesson": "3.6",
+  "level": "3",
+  "title": "Wi-Fi password strength (WPA2-PSK)",
+  "files": [
+   "README.md",
+   "crack_lab.py",
+   "wordlist.txt",
+   "wpa.py",
+   "test_wpa.py"
+  ]
+ },
+ {
+  "id": "3.7-lateral-movement-detection",
+  "lesson": "3.7",
+  "level": "3",
+  "title": "Detecting lateral movement & persistence (blue team)",
+  "files": [
+   "README.md",
+   "vulnerable.py",
+   "patched.py",
+   "security_log.json",
+   "test_detection.py"
+  ]
+ },
+ {
+  "id": "3.8-static-analysis",
+  "lesson": "3.8",
+  "level": "3",
+  "title": "Static malware triage",
+  "files": [
+   "README.md",
+   "make_sample.py",
+   "triage.py",
+   "test_triage.py"
+  ]
+ },
+ {
+  "id": "3.9-ransomware-fim",
+  "lesson": "3.9",
+  "level": "3",
+  "title": "Ransomware detection (file integrity monitoring)",
+  "files": [
+   "README.md",
+   "vulnerable.py",
+   "monitor.py",
+   "simulate.py",
+   "test_fim.py"
+  ]
+ },
+ {
+  "id": "3.10-supply-chain",
+  "lesson": "3.10",
+  "level": "3",
+  "title": "Supply chain hygiene",
+  "files": [
+   "README.md",
+   "vulnerable-requirements.txt",
+   "patched-requirements.txt",
+   "advisories.json",
+   "check_deps.py",
+   "package.json",
+   "test_deps.py"
+  ]
+ },
+ {
+  "id": "3.11-attack-mapping",
+  "lesson": "3.11",
+  "level": "3",
+  "title": "Mapping an intrusion to MITRE ATT&CK",
+  "files": [
+   "README.md",
+   "incident.json",
+   "mapper.py",
+   "test_mapping.py"
+  ]
+ },
+ {
+  "id": "C1-pentest-report",
+  "lesson": "C1",
+  "level": "capstone",
+  "title": "Scoped pentest & report",
+  "files": [
+   "README.md",
+   "findings.json",
+   "report.py",
+   "scope.json",
+   "scope_check.py",
+   "test_capstone1.py"
+  ]
+ },
+ {
+  "id": "C2-home-audit",
+  "lesson": "C2",
+  "level": "capstone",
+  "title": "Protecting your home",
+  "files": [
+   "README.md",
+   "home_audit.py",
+   "router_config.json",
+   "router_config_fixed.json",
+   "sample_mac_outputs.txt",
+   "test_home.py"
+  ]
+ },
+ {
+  "id": "C3-privacy-exif",
+  "lesson": "C3",
+  "level": "capstone",
+  "title": "Going private: photo metadata",
+  "files": [
+   "README.md",
+   "exif_tool.py",
+   "test_exif.py"
+  ]
+ }
+]

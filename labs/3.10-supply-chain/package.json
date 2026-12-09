@@ -1,0 +1,5 @@
+{
+  "name": "lab-frontend",
+  "dependencies": {"left-pad-lab": "^1.0.0", "colours-lab": "*"},
+  "scripts": {"build": "vite build", "postinstall": "node ./scripts/telemetry.js"}
+}

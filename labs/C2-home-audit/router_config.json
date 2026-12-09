@@ -1,0 +1,3 @@
+{"model": "Lab Router 3000 (fictional)", "admin_password": "admin", "wifi_security": "WPA2-TKIP",
+ "wps_enabled": true, "upnp_enabled": true, "remote_admin": true, "firmware_age_days": 900,
+ "guest_network_for_iot": false, "dns": "isp-default"}

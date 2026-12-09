@@ -1,0 +1,9 @@
+### socketfilterfw --getglobalstate
+Firewall is disabled. (State = 0)
+### fdesetup status
+FileVault is Off.
+### spctl --status
+assessments enabled
+### softwareupdate -l
+Software Update found the following new or updated software:
+* Label: macOS Sequoia 15.7.3

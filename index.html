@@ -149,6 +149,7 @@ footer{border-top:1px solid var(--border);padding:40px 0 60px;margin-top:20px}
       <a href="#level3">Advanced</a>
       <a href="#capstone">Capstone</a>
       <a href="practice.html">The Range</a>
+      <a href="labs.html">Code Labs</a>
       <button class="theme-btn" id="themeBtn" aria-label="Toggle theme">theme</button>
     </div>
   </div>
@@ -162,6 +163,7 @@ footer{border-top:1px solid var(--border);padding:40px 0 60px;margin-top:20px}
     <div class="cta-row">
       <a class="btn btn-primary" href="#start">Build the lab &amp; begin</a>
       <a class="btn btn-ghost" href="practice.html">Try The Range &rarr;</a>
+      <a class="btn btn-ghost" href="labs.html">Code Labs &rarr;</a>
     </div>
     <div class="stats">
       <div class="stat"><div class="n">32</div><div class="l">LESSONS</div></div>
@@ -218,6 +220,33 @@ footer{border-top:1px solid var(--border);padding:40px 0 60px;margin-top:20px}
         <span class="ln"><span class="c">$</span> nmap -sV localhost</span>
         <span class="ln"><span class="c">$</span> <span class="p">sqlmap</span> -u "http://localhost:3000/rest/products/search?q=1"</span>
         <span class="ln"><span class="m"># prove it. then patch it.</span></span>
+      </div>
+    </div>
+
+    <div style="height:28px"></div>
+
+    <div class="lab">
+      <div>
+        <h3>Code Labs: real code for every lesson</h3>
+        <p>Each lesson comes with a folder of real code you run on your own Mac: the <b>vulnerable</b> version to break, the <b>patched</b> version to study, and <b>tests</b> that prove the attack works on one and fails on the other. 33 labs, 106 tests, all aimed at 127.0.0.1.</p>
+        <div class="lab-stack">
+          <span class="chip">Python + Flask</span>
+          <span class="chip">pytest</span>
+          <span class="chip">C (buffer overflow)</span>
+          <span class="chip">curl</span>
+          <span class="chip">Burp Suite</span>
+          <span class="chip">VS Code diff</span>
+        </div>
+        <div style="height:20px"></div>
+        <a class="btn btn-primary" href="labs.html">Browse the Code Labs</a>
+      </div>
+      <div class="term" aria-hidden="true">
+        <div class="bar"><span class="dot" style="background:#f17d75"></span><span class="dot" style="background:#f0c250"></span><span class="dot" style="background:#52cc8c"></span></div>
+        <span class="ln"><span class="c">$</span> cd labs/2.2a-sqli &amp;&amp; python vulnerable.py</span>
+        <span class="ln"><span class="c">$</span> curl -d "username=admin' --&amp;password=x" 127.0.0.1:5000/login</span>
+        <span class="ln"><span class="m">logged in as admin (admin)</span></span>
+        <span class="ln"><span class="c">$</span> <span class="p">pytest</span> -v</span>
+        <span class="ln"><span class="m"># 106 passed. exploit lands, patch holds.</span></span>
       </div>
     </div>
   </div>

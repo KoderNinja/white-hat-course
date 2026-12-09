@@ -1,0 +1,12 @@
+{
+  "iam_policies": {
+    "app-role": {"Statement": [{"Effect": "Allow", "Action": "*", "Resource": "*"}]},
+    "ci-deployer": {"Statement": [{"Effect": "Allow", "Action": ["iam:PassRole", "lambda:*"], "Resource": "*"}]}
+  },
+  "buckets": {
+    "customer-uploads": {"Statement": [{"Effect": "Allow", "Principal": "*", "Action": "s3:GetObject", "Resource": "arn:aws:s3:::customer-uploads/*"}],
+                         "block_public_access": false, "encryption": null},
+    "logs": {"Statement": [], "block_public_access": true, "encryption": "aws:kms"}
+  },
+  "instances": {"web-1": {"imds_v2_required": false}}
+}
