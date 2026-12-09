@@ -135,6 +135,33 @@ footer{border-top:1px solid var(--border);padding:40px 0 60px;margin-top:20px}
 .foot{display:flex;justify-content:space-between;gap:20px;flex-wrap:wrap;align-items:center;color:var(--muted);font-family:var(--mono);font-size:12.5px}
 .foot a{color:var(--muted)}.foot a:hover{color:var(--accent)}
 .divider{height:1px;background:var(--border);margin:0 auto;max-width:1120px}
+/* progress */
+.prog{padding:26px 0 8px}
+.prog-box{background:var(--surface);border:1px solid var(--border);border-radius:var(--radius);padding:22px 24px;box-shadow:var(--shadow)}
+.prog-head{display:flex;align-items:baseline;justify-content:space-between;gap:12px;flex-wrap:wrap}
+.prog-head h2{font-size:22px}
+.prog-pct{font-family:var(--mono);font-size:14px;color:var(--muted)}
+.prog-bar{height:12px;border-radius:999px;background:var(--surface-2);border:1px solid var(--border);overflow:hidden;margin:14px 0 18px}
+.prog-bar i{display:block;height:100%;width:0;background:linear-gradient(90deg,var(--beginner),var(--intermediate),var(--advanced),var(--capstone));transition:width .5s}
+.prog-stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:12px}
+.prog-stat{border:1px solid var(--border);border-radius:10px;padding:12px 14px}
+.prog-stat .n{font-family:var(--display);font-size:24px;font-weight:600}
+.prog-stat .l{font-family:var(--mono);font-size:11.5px;color:var(--muted);text-transform:uppercase;letter-spacing:.06em}
+.prog-stat .mini{height:5px;border-radius:9px;background:var(--surface-2);margin-top:8px;overflow:hidden}
+.prog-stat .mini i{display:block;height:100%;background:var(--accent);width:0;transition:width .5s}
+.prog-foot{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;margin-top:16px;font-size:13.5px;color:var(--muted)}
+.prog-foot a{color:var(--accent)}
+.reset-btn{font-family:var(--mono);font-size:12px;background:none;border:1px solid var(--border);color:var(--muted);padding:7px 12px;border-radius:8px;cursor:pointer}
+.reset-btn.arm{border-color:var(--advanced);color:var(--advanced)}
+.card-cell{position:relative;display:flex}
+.card-cell>.card{flex:1}
+.done-toggle{position:absolute;top:16px;right:16px;z-index:2;font-family:var(--mono);font-size:11.5px;padding:5px 9px;border-radius:999px;border:1px solid var(--border);background:var(--surface);color:var(--muted);cursor:pointer}
+.done-toggle:hover{border-color:var(--c);color:var(--text)}
+.done-toggle[aria-pressed="true"]{background:var(--c);border-color:var(--c);color:#fff}
+.card-cell.is-done .card{border-color:color-mix(in srgb,var(--c) 60%,var(--border))}
+.card-cell.is-opened:not(.is-done) .done-toggle::before{content:"";display:inline-block;width:7px;height:7px;border-radius:50%;background:var(--c);margin-right:6px;vertical-align:1px}
+.card-cell .card-top{padding-right:120px}
+.card-extra{font-family:var(--mono);font-size:11.5px;color:var(--muted)}
 </style>
 </head>
 <body>
@@ -143,6 +170,7 @@ footer{border-top:1px solid var(--border);padding:40px 0 60px;margin-top:20px}
   <div class="wrap nav-inner">
     <a href="#top" class="brand"><span class="mark">#</span>Ethical&nbsp;Edge</a>
     <div class="nav-links">
+      <a href="#progress">Progress</a>
       <a href="#start">Start</a>
       <a href="#level1">Beginner</a>
       <a href="#level2">Web</a>
@@ -173,6 +201,25 @@ footer{border-top:1px solid var(--border);padding:40px 0 60px;margin-top:20px}
     </div>
   </div>
 </header>
+
+<section class="prog" id="progress" aria-labelledby="progTitle">
+  <div class="wrap">
+    <div class="prog-box">
+      <div class="prog-head"><h2 id="progTitle">Your progress</h2><span class="prog-pct" id="progPct">0% complete</span></div>
+      <div class="prog-bar" role="progressbar" aria-labelledby="progTitle" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0" id="progBar"><i></i></div>
+      <div class="prog-stats">
+        <div class="prog-stat"><div class="n" id="pLessons">0/33</div><div class="l">Lessons complete</div><div class="mini"><i id="mLessons"></i></div></div>
+        <div class="prog-stat"><div class="n" id="pRange">0/6</div><div class="l">Range levels beaten</div><div class="mini"><i id="mRange"></i></div></div>
+        <div class="prog-stat"><div class="n" id="pLabs">0/33</div><div class="l">Code labs done</div><div class="mini"><i id="mLabs"></i></div></div>
+        <div class="prog-stat"><div class="n" id="pQuiz">0</div><div class="l">Quiz answers checked</div></div>
+      </div>
+      <div class="prog-foot">
+        <span id="progNext">Saved in this browser automatically.</span>
+        <button class="reset-btn" id="resetBtn" type="button">Reset progress</button>
+      </div>
+    </div>
+  </div>
+</section>
 
 <section id="start">
   <div class="wrap">
@@ -576,6 +623,72 @@ footer{border-top:1px solid var(--border);padding:40px 0 60px;margin-top:20px}
     try{localStorage.setItem('wh-theme',next);}catch(e){}
     label();
   });
+})();
+</script>
+<script src="assets/progress.js"></script>
+<script>
+(function(){
+  var P = window.EEProgress; if (!P) return;
+  var cells = [];
+  [].forEach.call(document.querySelectorAll('.grid > a.card'), function(card){
+    var no = card.querySelector('.lesson-no'); if (!no) return;
+    var id = no.textContent.trim();
+    var cell = document.createElement('div'); cell.className = 'card-cell';
+    card.parentNode.insertBefore(cell, card); cell.appendChild(card);
+    var b = document.createElement('button'); b.type = 'button'; b.className = 'done-toggle';
+    b.addEventListener('click', function(){ P.setLessonDone(id, !P.lesson(id).done); });
+    cell.appendChild(b);
+    card.addEventListener('click', function(){ P.openLesson(id); });
+    cells.push({id:id, cell:cell, btn:b, title:card.querySelector('h3').textContent});
+  });
+  var labsTotal = 33;
+  fetch('labs/manifest.json').then(function(r){return r.json();}).then(function(m){ labsTotal = m.length; render(); }).catch(function(){});
+  function pct(a,b){ return b ? Math.round(a / b * 100) : 0; }
+  function render(){
+    var s = P.state(), done = 0, next = null, quiz = 0;
+    cells.forEach(function(c){
+      var l = s.lessons[c.id] || {};
+      c.cell.classList.toggle('is-done', !!l.done);
+      c.cell.classList.toggle('is-opened', !!l.opened);
+      c.btn.setAttribute('aria-pressed', l.done ? 'true' : 'false');
+      c.btn.textContent = l.done ? '✓ Done' : (l.opened ? 'In progress' : 'Mark done');
+      c.btn.setAttribute('aria-label', (l.done ? 'Unmark ' : 'Mark done: ') + c.id + ' ' + c.title);
+      if (l.done) done++; else if (!next) next = c;
+    });
+    for (var q in s.quizzes) quiz += (s.quizzes[q].seen || []).length;
+    var labs = Object.keys(s.labs).length, r = P.range();
+    var total = cells.length + r.total + labsTotal, got = done + r.beaten + labs;
+    var p = pct(got, total);
+    document.querySelector('#progBar i').style.width = p + '%';
+    document.getElementById('progBar').setAttribute('aria-valuenow', p);
+    document.getElementById('progPct').textContent = p + '% complete';
+    document.getElementById('pLessons').textContent = done + '/' + cells.length;
+    document.getElementById('pRange').textContent = r.beaten + '/' + r.total;
+    document.getElementById('pLabs').textContent = labs + '/' + labsTotal;
+    document.getElementById('pQuiz').textContent = quiz;
+    document.getElementById('mLessons').style.width = pct(done, cells.length) + '%';
+    document.getElementById('mRange').style.width = pct(r.beaten, r.total) + '%';
+    document.getElementById('mLabs').style.width = pct(labs, labsTotal) + '%';
+    var nx = document.getElementById('progNext');
+    nx.textContent = '';
+    if (next){
+      nx.appendChild(document.createTextNode('Up next: '));
+      var a = document.createElement('a'); a.href = next.cell.querySelector('a.card').getAttribute('href');
+      a.textContent = next.id + ' ' + next.title; a.addEventListener('click', function(){ P.openLesson(next.id); });
+      nx.appendChild(a);
+      nx.appendChild(document.createTextNode(' · saved in this browser'));
+    } else nx.textContent = 'Every lesson done. Legend.';
+  }
+  var rb = document.getElementById('resetBtn'), armed = null;
+  rb.addEventListener('click', function(){
+    if (!armed){ rb.classList.add('arm'); rb.textContent = 'Click again to erase everything'; armed = setTimeout(function(){ armed = null; rb.classList.remove('arm'); rb.textContent = 'Reset progress'; }, 4000); return; }
+    clearTimeout(armed); armed = null; P.reset(); rb.classList.remove('arm'); rb.textContent = 'Progress reset';
+    setTimeout(function(){ rb.textContent = 'Reset progress'; }, 2000);
+  });
+  P.onChange(render);
+  window.addEventListener('storage', render);
+  window.addEventListener('pageshow', render);
+  render();
 })();
 </script>
 </body>

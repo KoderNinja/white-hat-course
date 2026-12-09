@@ -28,6 +28,9 @@ main .wrap{max-width:1180px}
 .run{margin:14px 0}
 .run pre{margin:6px 0 0}
 .copy{float:right;font-size:12px;padding:4px 10px;margin:-2px 0 0 8px}
+.lab-list .chk{margin-left:auto;color:#3fa66b;font-weight:700}
+.lab-done{margin:16px 0 0}
+.lab-done[aria-pressed="true"]{background:#3fa66b;border-color:#3fa66b;color:#fff}
 .filehint{font-size:13px;color:var(--muted);margin:10px 0 0}
 </style>
 </head>
@@ -48,7 +51,7 @@ main .wrap{max-width:1180px}
     <div class="eyebrow">// Code Labs · every lesson</div>
     <h1>Real code to break, fix, and prove.</h1>
     <p class="standfirst">Every lesson has a lab folder: a <b>vulnerable</b> version, the <b>patched</b> version, and <b>tests</b> that prove the attack lands on one and bounces off the other. Read it here, then run it on your Mac.</p>
-    <div class="meta"><span>🧪 33 labs</span><span>✅ 106 automated tests</span><span>🔒 Runs on 127.0.0.1 only</span></div>
+    <div class="meta"><span>🧪 33 labs</span><span>✅ 106 automated tests</span><span>🔒 Runs on 127.0.0.1 only</span><span id="labsDoneMeta">🏁 0/33 done</span></div>
   </div>
 </header>
 
@@ -75,6 +78,7 @@ pytest -v          <span class="c"># 106 passed = every exploit works on vulnera
 </main>
 <footer><div>Code Labs · part of the <a href="index.html">Ethical Edge</a> course · <a href="https://github.com/KoderNinja/white-hat-course/tree/main/labs">all labs on GitHub</a></div></footer>
 <script src="assets/theme.js"></script>
+<script src="assets/progress.js"></script>
 <script>
 (function(){
   var REPO = 'https://github.com/KoderNinja/white-hat-course/tree/main/labs/';
@@ -111,6 +115,15 @@ pytest -v          <span class="c"># 106 passed = every exploit works on vulnera
       .catch(function(){ pre.textContent = 'Could not load this file here. Open it on GitHub instead.'; });
   }
 
+  function markList(){
+    [].forEach.call(list.querySelectorAll('button'), function(b){
+      var c = b.querySelector('.chk'); var d = window.EEProgress.labDone(b.dataset.id);
+      c.textContent = d ? '✓' : ''; b.setAttribute('aria-label', b.textContent.replace('✓','') + (d ? ' (done)' : ''));
+    });
+    var n = labs.filter(function(l){ return window.EEProgress.labDone(l.id); }).length;
+    var m = document.getElementById('labsDoneMeta'); if (m) m.textContent = '🏁 ' + n + '/' + labs.length + ' done';
+  }
+
   function open(lab, push){
     [].forEach.call(list.querySelectorAll('button'), function(b){ b.setAttribute('aria-current', b.dataset.id === lab.id ? 'true' : 'false'); });
     viewer.innerHTML = '';
@@ -133,6 +146,11 @@ pytest -v          <span class="c"># 106 passed = every exploit works on vulnera
     viewer.appendChild(tabs);
     viewer.appendChild(el('pre', {'class':'code'}));
     viewer.appendChild(el('p', {'class':'filehint'}, 'Tip: open vulnerable and patched side by side in VS Code (code --diff vulnerable.py patched.py) to see exactly what the fix changed.'));
+    var P = window.EEProgress;
+    var db = el('button', {type:'button', 'class':'btn btn-pri lab-done'});
+    function paint(){ var d = P.labDone(lab.id); db.textContent = d ? '✓ Lab done (undo)' : 'Mark this lab done'; db.setAttribute('aria-pressed', d ? 'true' : 'false'); }
+    db.addEventListener('click', function(){ P.setLabDone(lab.id, !P.labDone(lab.id)); paint(); markList(); });
+    paint(); viewer.appendChild(db);
     showFile(lab, lab.files[0], tabs);
     if (push) history.replaceState(null, '', '#' + lab.id);
   }
@@ -145,10 +163,12 @@ pytest -v          <span class="c"># 106 passed = every exploit works on vulnera
       var b = el('button', {'data-id': lab.id});
       b.appendChild(el('span', {'class':'no'}, lab.lesson));
       b.appendChild(el('span', null, lab.title));
+      b.appendChild(el('span', {'class':'chk', 'aria-hidden':'true'}, ''));
       b.addEventListener('click', function(){ open(lab, true); });
       list.appendChild(b);
     });
     var want = decodeURIComponent(location.hash.slice(1));
+    markList();
     var start = labs.filter(function(l){ return l.id === want || l.lesson === want; })[0] || labs[7] || labs[0];
     open(start, false);
   }).catch(function(){
