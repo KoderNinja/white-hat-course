@@ -1,0 +1,125 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Password-Cracking Payloads · Ethical Edge</title>
+<meta name="description" content="The real hashcat masks, rules and john commands attackers run — against hashes you generate yourself, with real output, then the storage and policy fixes that make cracking pointless.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Chakra+Petch:wght@500;600;700&family=IBM+Plex+Mono:wght@400;500;600&family=IBM+Plex+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="assets/report.css">
+</head>
+<body data-lesson="P.4">
+<nav>
+  <div class="nav-in">
+    <a href="index.html" class="brand"><span class="mark">#</span>Ethical&nbsp;Edge</a>
+    <div class="nav-links">
+      <a href="index.html">← Course</a>
+      <a href="practice.html">The Range</a>
+      <a href="labs.html">Code Labs</a>
+      <button class="theme-btn" id="themeBtn" aria-label="Toggle theme">theme</button>
+    </div>
+  </div>
+</nav>
+
+<header class="hero">
+  <div class="wrap">
+    <div class="eyebrow">// Payload Playbook · P.4 · the actual strings</div>
+    <h1>Cracking: masks, rules, and why bcrypt wins</h1>
+    <p class="standfirst">When an attacker steals a database, they get <em>hashes</em>, not passwords. Turning one into the other is cracking. These are the real <code>hashcat</code> and <code>john</code> commands — masks, rule syntax, attack modes — run against hashes you make yourself, so you feel exactly why a slow hash plus a long password beats them.</p>
+    <div class="meta"><span>⏱ ~30 min</span><span>🧪 Hands-on: crack hashes you generate</span><span>🛡 Storage + policy fix</span></div>
+  </div>
+</header>
+
+<main>
+<div class="wrap">
+
+<div class="warn"><span>⚖️</span><div><b>Crack only your own hashes.</b> Everything below runs against hashes <em>you generate on your own machine</em>. Cracking hashes you obtained from someone else's system is illegal, full stop. This is about understanding storage choices so you make the right ones.</div></div>
+
+<div class="callout"><span>🧪</span><div><b>Companion lab:</b> <a href="labs.html#1.3-password-storage">lab 1.3 (password storage)</a> has the vulnerable-vs-patched hashing code and a test that proves fast hashes fall and bcrypt holds. This lesson is the terminal side of the same story.</div></div>
+
+<h2>Install (Mac)</h2>
+<pre>brew install hashcat john-jumbo</pre>
+
+<h2>Make a target hash (so it's legal and yours)</h2>
+<p>First, feel the difference between a <em>fast</em> hash (what breached sites used, badly) and a <em>slow</em> one (what they should use).</p>
+<pre><span class="c"># a fast MD5 hash of the password "autumn2024"</span>
+echo -n "autumn2024" | md5sum
+<span class="c"># → 9f0c2b... save that into hashes.txt</span></pre>
+
+<h2>hashcat attack modes — the three you'll use</h2>
+<p><code>hashcat -m MODE -a ATTACK hashes.txt ...</code>. <code>-m</code> is the hash type (0 = MD5, 100 = SHA1, 3200 = bcrypt). <code>-a</code> is <em>how</em> you guess:</p>
+
+<p class="label">1 · Dictionary (-a 0) — try a wordlist</p>
+<pre>hashcat -m 0 -a 0 hashes.txt rockyou.txt
+<span class="c"># rockyou.txt = 14M real passwords from an old breach, the standard wordlist</span></pre>
+<p>Most human passwords are in that list or close to it. This cracks the easy majority in seconds.</p>
+
+<p class="label">2 · Dictionary + rules (-a 0 -r) — the real workhorse</p>
+<pre>hashcat -m 0 -a 0 hashes.txt rockyou.txt -r rules/best64.rule</pre>
+<p>Rules mutate each wordlist entry the way humans actually modify passwords. The rule <em>syntax</em> is a tiny language:</p>
+<table class="t">
+  <tr><th>Rule</th><th>Does to <code>autumn</code></th></tr>
+  <tr><td><code>c</code></td><td>Capitalize → <code>Autumn</code></td></tr>
+  <tr><td><code>$2$0$2$4</code></td><td>Append chars → <code>autumn2024</code></td></tr>
+  <tr><td><code>sa@ so0</code></td><td>Leetspeak substitute → <code>autumn</code> → <code>@utumn</code> / <code>0</code> for o</td></tr>
+  <tr><td><code>r</code></td><td>Reverse → <code>nmutua</code></td></tr>
+</table>
+<p>So <code>password</code> + the right rule becomes <code>P@ssw0rd!</code> — which is exactly why that "strong-looking" pattern is weak: the cracker generates it automatically. <code>best64.rule</code> bundles the 64 most productive mutations; that one line catches a huge share of "complex" passwords.</p>
+
+<p class="label">3 · Mask (-a 3) — brute force a known pattern</p>
+<pre>hashcat -m 0 -a 3 hashes.txt '?u?l?l?l?l?l?d?d?d?d'
+<span class="c"># ?u uppercase ?l lowercase ?d digit — this pattern = "Autumn2024"</span></pre>
+<p>Masks brute-force a <em>shape</em>. <code>?u?l?l?l?l?l?d?d?d?d</code> tries every "Capital + 5 letters + 4 digits" — which is precisely the "complexity rule" pattern most policies force people into. The custom charset syntax (<code>-1 ?l?d ?1?1?1?1</code>) lets you brute a defined alphabet. This is where you <em>feel</em> length: add two characters to the mask and the runtime explodes.</p>
+
+<h2>john — same job, one command</h2>
+<pre>john --format=raw-md5 hashes.txt                  <span class="c"># auto: wordlist + rules</span>
+john --format=raw-md5 --wordlist=rockyou.txt --rules hashes.txt
+john --show --format=raw-md5 hashes.txt           <span class="c"># print what cracked</span></pre>
+<p>John the Ripper and hashcat are the two standard tools; the <em>concepts</em> (wordlist, rules, mask, hash type) carry across both.</p>
+
+<h2>Now feel the defense — crack a bcrypt hash</h2>
+<p>Generate a bcrypt hash of a short password and point the same attack at it:</p>
+<pre>python3 -c 'import bcrypt;print(bcrypt.hashpw(b"autumn2024",bcrypt.gensalt()).decode())'
+<span class="c"># → $2b$12$....  put it in bc.txt</span>
+hashcat -m 3200 -a 0 bc.txt rockyou.txt</pre>
+<p>Watch the <strong>hashes-per-second</strong> rate. MD5 cracks at <em>billions</em> per second on a laptop; bcrypt at <em>a few thousand</em>. The same wordlist that broke MD5 instantly now takes effectively forever. That gap — deliberately slow hashing — is the entire defense.</p>
+
+<h2>Fix it (make the cracked password worthless)</h2>
+<ul>
+  <li><strong>Store with a slow, salted hash:</strong> bcrypt, scrypt, or Argon2id. Never MD5/SHA1/SHA256 for passwords. The salt (unique per user) kills precomputed <em>rainbow tables</em>; the slowness kills brute force. This is the single highest-value line of code in the lesson.</li>
+  <li><strong>Length beats complexity.</strong> The mask demo shows why: a 16-char passphrase defeats masks and rules far better than <code>P@ssw0rd!</code> does. Encourage passphrases and a password manager.</li>
+  <li><strong>Block known-breached passwords</strong> at signup (check against the <a href="https://haveibeenpwned.com/Passwords" target="_blank" rel="noopener">HIBP</a> list). If it's in <code>rockyou.txt</code>, don't allow it.</li>
+  <li><strong>MFA</strong> so a cracked password alone isn't enough — the real backstop (ties to the <a href="field-report.html">ShinyHunters field report</a>, where MFA fatigue was the way in).</li>
+  <li><strong>Detect offline cracking's cause:</strong> you can't see someone crack a stolen hash (it's on their machine). So the detection is upstream — catch the breach that leaked the hashes, and assume any leaked fast-hashed password is already cracked.</li>
+</ul>
+
+<h2>Real-world scenario</h2>
+<p>A company is breached and 2 million SHA1 password hashes leak. Because SHA1 is fast and unsalted, attackers run <code>hashcat -m 100 -a 0 dump.txt rockyou.txt -r best64.rule</code> and crack 60% within a day — then try those email/password pairs on other sites (credential stuffing, back to <a href="ddos.html">2.9</a>). Had the company used bcrypt, the same breach leaks hashes that are economically worthless to crack. Same stolen file, completely different outcome, decided by one storage choice made years earlier.</p>
+
+<h2>Quick check</h2>
+<details class="q"><summary>1. Why is MD5 a terrible choice for storing passwords even though it's a "hash"?</summary><p>It's <em>fast</em> — billions of guesses per second on a laptop — and usually unsalted. Password hashes should be deliberately slow and salted (bcrypt/scrypt/Argon2) so brute force and rainbow tables become impractical.</p></details>
+<details class="q"><summary>2. What does a rule like <code>best64.rule</code> do, and why does it beat "complex" passwords?</summary><p>It applies common human mutations (capitalize, append year, leetspeak) to each wordlist entry. "Complex" passwords like <code>P@ssw0rd!</code> are exactly these predictable mutations, so the rule generates them automatically.</p></details>
+<details class="q"><summary>3. Why does adding two characters to a mask matter so much more than adding complexity?</summary><p>Each extra character multiplies the search space by the charset size, so brute-force time grows exponentially with length. Complexity rules only reshuffle a short space; length makes the space itself enormous.</p></details>
+<details class="q"><summary>Challenge</summary><p>Hash the same password with MD5 and with bcrypt, run the identical dictionary+rules attack at both, and record the hashes/sec and time-to-crack for each. Write one sentence explaining the number gap to a non-technical teammate.</p></details>
+
+<h2>Sources</h2>
+<ul class="src">
+  <li><a href="https://hashcat.net/wiki/doku.php?id=rule_based_attack" target="_blank" rel="noopener">hashcat — rule-based attack reference</a></li>
+  <li><a href="https://hashcat.net/wiki/doku.php?id=mask_attack" target="_blank" rel="noopener">hashcat — mask attack reference</a></li>
+  <li><a href="https://cheatsheetseries.owasp.org/cheatsheets/Password_Storage_Cheat_Sheet.html" target="_blank" rel="noopener">OWASP — Password Storage Cheat Sheet</a></li>
+</ul>
+
+<div class="backlinks">
+  <a href="payloads-recon.html">← P.3 Recon payloads</a>
+  <a href="index.html#payloads">Back to the Payload Playbook →</a>
+</div>
+
+</div>
+</main>
+<footer><div>Payload Playbook P.4 · part of the <a href="index.html">Ethical Edge</a> course.</div></footer>
+<script src="assets/theme.js"></script>
+<script src="assets/progress.js"></script>
+</body>
+</html>

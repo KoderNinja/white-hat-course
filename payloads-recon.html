@@ -1,0 +1,119 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Recon & Enumeration Payloads · Ethical Edge</title>
+<meta name="description" content="The real nmap flags, NSE scripts and directory-fuzzing commands attackers run first — fired at a legal practice target and your own localhost, with real output, then what defenders see.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Chakra+Petch:wght@500;600;700&family=IBM+Plex+Mono:wght@400;500;600&family=IBM+Plex+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="assets/report.css">
+</head>
+<body data-lesson="P.3">
+<nav>
+  <div class="nav-in">
+    <a href="index.html" class="brand"><span class="mark">#</span>Ethical&nbsp;Edge</a>
+    <div class="nav-links">
+      <a href="index.html">← Course</a>
+      <a href="practice.html">The Range</a>
+      <a href="labs.html">Code Labs</a>
+      <button class="theme-btn" id="themeBtn" aria-label="Toggle theme">theme</button>
+    </div>
+  </div>
+</nav>
+
+<header class="hero">
+  <div class="wrap">
+    <div class="eyebrow">// Payload Playbook · P.3 · the actual strings</div>
+    <h1>Recon: the commands attackers run first</h1>
+    <p class="standfirst">Before any exploit, there's recon — figuring out what's even there. These are the exact <code>nmap</code>, NSE and directory-fuzzing commands that start almost every engagement, run against a target that <em>invites</em> scanning and against your own localhost, with the real output and what each flag buys you.</p>
+    <div class="meta"><span>⏱ ~30 min</span><span>🧪 Hands-on: scanme.nmap.org + localhost</span><span>🛡 Detection + fix</span></div>
+  </div>
+</header>
+
+<main>
+<div class="wrap">
+
+<div class="warn"><span>⚖️</span><div><b>Scan only what you're allowed to.</b> Port-scanning a host you don't own can itself be treated as unauthorized access in some places, and will light up any monitored network. Two safe targets only: <strong><code>scanme.nmap.org</code></strong> (the Nmap project runs it expressly for people to practice on — a few scans, don't hammer it) and <strong>your own machine / lab VMs</strong>. Nothing else.</div></div>
+
+<h2>Install (Mac)</h2>
+<pre>brew install nmap ffuf gobuster</pre>
+
+<h2>nmap — the first command of almost every engagement</h2>
+<p class="label">The default scan everyone runs</p>
+<pre>nmap -sV -sC scanme.nmap.org</pre>
+<p>That one line is the backbone of recon. Read it:</p>
+<table class="t">
+  <tr><th>Flag</th><th>What it does</th></tr>
+  <tr><td><code>-sV</code></td><td><strong>Version detection.</strong> Not just "port 22 open" but "OpenSSH 6.6.1" — the version is what you look up for known bugs.</td></tr>
+  <tr><td><code>-sC</code></td><td><strong>Default scripts.</strong> Runs the "safe" set of NSE scripts (banners, certs, common misconfigs) against whatever it finds.</td></tr>
+  <tr><td><code>-p-</code></td><td>Scan <em>all</em> 65,535 ports, not just the top 1,000. Slower, but attackers hide services on odd ports.</td></tr>
+  <tr><td><code>-Pn</code></td><td>Skip the ping check — treat the host as up. Needed when a firewall drops pings.</td></tr>
+  <tr><td><code>-oA scan</code></td><td>Save output in all formats. Real engagements keep everything for the report.</td></tr>
+</table>
+<p>The output tells you the attack surface: every open port, the software behind it, and its version. Everything that follows is chosen from this list.</p>
+
+<h2>NSE — the scripts that do the enumerating</h2>
+<p>The Nmap Scripting Engine is a library of ~600 scripts. These are the ones you'll actually reach for, by category:</p>
+<pre>nmap --script vuln scanme.nmap.org          <span class="c"># check for known vulnerabilities</span>
+nmap --script http-enum -p80 scanme.nmap.org <span class="c"># find interesting web paths</span>
+nmap --script "smb-*" -p445 192.168.1.10     <span class="c"># enumerate Windows file sharing (on your OWN lab host)</span>
+nmap --script ssl-enum-ciphers -p443 TARGET  <span class="c"># grade a TLS config</span></pre>
+<p>The pattern — <code>--script CATEGORY</code> or <code>--script name-*</code> — is the whole interface. <code>nmap --script-help "smb-*"</code> tells you what any of them does before you run it. A defender reads these exact script names in their IDS logs and knows precisely what was being probed.</p>
+
+<h2>Directory fuzzing — finding the pages nobody linked</h2>
+<p>Web servers are full of paths that aren't linked anywhere: <code>/admin</code>, <code>/backup.zip</code>, <code>/.git</code>, <code>/api/v1</code>. Attackers find them by trying a wordlist of likely names and watching which ones don't 404. Spin up a local target first so you're fuzzing yourself:</p>
+<pre>mkdir site &amp;&amp; cd site &amp;&amp; mkdir admin &amp;&amp; echo secret > admin/index.html
+python3 -m http.server 8000      <span class="c"># your own throwaway web server</span></pre>
+<p class="label">ffuf — the fast fuzzer</p>
+<pre>ffuf -u http://127.0.0.1:8000/FUZZ -w /opt/homebrew/share/wordlists/common.txt
+<span class="c"># FUZZ is the placeholder; ffuf swaps each wordlist line into it
+# → admin  [Status: 200]   &lt;- the directory you hid</span></pre>
+<p class="label">gobuster — the other common one, same idea</p>
+<pre>gobuster dir -u http://127.0.0.1:8000 -w wordlist.txt -x php,txt,zip
+<span class="c"># -x also tries each word with these extensions: backup.zip, config.php ...</span></pre>
+<p>The wordlist <em>is</em> the payload here. <a href="https://github.com/danielmiessler/SecLists" target="_blank" rel="noopener">SecLists</a> is the standard collection — directory names, parameters, subdomains — and the quality of your wordlist decides what you find. Add status-code filters (<code>-mc 200,301,403</code>) to cut the noise.</p>
+
+<h2>Detect it (recon is loud)</h2>
+<p>Unlike a quiet exploit, recon is <em>noisy</em> by nature — it touches many ports and paths fast. Watch your own local server's log while you fuzz it:</p>
+<pre>python3 -m http.server 8000 2>&amp;1 | grep -E " 404 | 403 "
+<span class="c"># a flood of 404s from one IP in seconds = someone's fuzzing you</span></pre>
+<p>On a network, this is exactly what an <strong>IDS</strong> (Snort/Suricata) and server logs flag: hundreds of connection attempts across many ports (a port scan), or hundreds of 404s per second from one source (directory fuzzing). The NSE script names show up verbatim in HTTP logs.</p>
+
+<h2>Fix it (shrink and watch the surface)</h2>
+<ul>
+  <li><strong>Close what you don't serve.</strong> Every open port is an invitation. The best answer to a scan is "there's nothing interesting here." Firewall everything except the ports a box actually needs.</li>
+  <li><strong>Don't leak versions.</strong> Strip or fake <code>Server:</code> and banner strings so <code>-sV</code> gets less. (It's defense in depth, not a real fix — patch the software regardless.)</li>
+  <li><strong>Rate-limit and alert.</strong> A burst of 404s or a port sweep should trip a rule (ties straight back to <a href="ddos.html">2.9, rate limiting</a>) and auto-block or alert.</li>
+  <li><strong>Don't ship the secret paths.</strong> No <code>/.git</code>, no <code>backup.zip</code> in webroot, no <code>/admin</code> reachable from the internet. Fuzzing only finds what's there — see <a href="labs.html#2.7-misconfig-secrets">lab 2.7, misconfig &amp; exposed secrets</a>.</li>
+</ul>
+
+<h2>Real-world scenario</h2>
+<p>Day one of a web app test. You run <code>nmap -sV -sC -p-</code> and find, besides the obvious 443, a forgotten dev server on port 8080 running an old framework version. <code>ffuf</code> against it turns up <code>/.git/</code> — the whole source repo, exposed. You've gone from "a website" to "their source code and an outdated framework with public CVEs" in fifteen minutes, without touching an exploit yet. Recon <em>is</em> the attack's foundation; the report's first finding is usually something recon alone revealed.</p>
+
+<h2>Quick check</h2>
+<details class="q"><summary>1. Why do attackers care about the <em>version</em> a service reports, not just that it's open?</summary><p>Known vulnerabilities are tied to specific versions. "OpenSSH 6.6.1" or "Apache 2.4.49" can be looked up against public CVE databases; "port open" alone can't. That's what <code>-sV</code> is for.</p></details>
+<details class="q"><summary>2. In <code>ffuf -u http://host/FUZZ -w list.txt</code>, what is <code>FUZZ</code>?</summary><p>A placeholder. ffuf substitutes each line of the wordlist into the <code>FUZZ</code> spot and sends a request, so the wordlist is effectively the payload. You then filter by status code to see which guesses existed.</p></details>
+<details class="q"><summary>3. Why is recon easy to detect compared to a single exploit?</summary><p>It's high-volume by nature: scanning many ports or trying thousands of paths generates a burst of traffic from one source — an obvious pattern (port sweep, 404 flood) that IDS and server logs flag easily.</p></details>
+<details class="q"><summary>Challenge</summary><p>Fuzz your own <code>python3 -m http.server</code> with a small wordlist, then add a rate-limit/alert in front of it (reuse the flask-limiter idea from 2.9) so that the 50th request in a minute from one IP gets a <code>429</code>. Show the fuzz run before and after.</p></details>
+
+<h2>Sources</h2>
+<ul class="src">
+  <li><a href="https://nmap.org/book/man-nse.html" target="_blank" rel="noopener">Nmap — the Scripting Engine (NSE) reference</a></li>
+  <li><a href="http://scanme.nmap.org/" target="_blank" rel="noopener">scanme.nmap.org — the project's legal practice target</a></li>
+  <li><a href="https://github.com/danielmiessler/SecLists" target="_blank" rel="noopener">SecLists — standard wordlists for fuzzing</a></li>
+</ul>
+
+<div class="backlinks">
+  <a href="payloads-injection.html">← P.2 Injection payloads</a>
+  <a href="payloads-cracking.html">Next: password-cracking payloads →</a>
+</div>
+
+</div>
+</main>
+<footer><div>Payload Playbook P.3 · part of the <a href="index.html">Ethical Edge</a> course.</div></footer>
+<script src="assets/theme.js"></script>
+<script src="assets/progress.js"></script>
+</body>
+</html>
