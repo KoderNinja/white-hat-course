@@ -16,6 +16,14 @@
    WORDLIST   = path to a wordlist, e.g. ~/wordlists/rockyou.txt
    HASHFILE   = the file holding the hash(es) you're cracking, e.g. hashes.txt
 
+ WORKED EXAMPLE SETUP (placeholders filled in):
+   TARGET   -> 127.0.0.1  (lab web app)  /  192.168.64.10  (lab VM)  /  scanme.nmap.org
+   YOUR-IP  -> 127.0.0.1      PORT -> 4444
+   WORDLIST -> ~/wordlists/rockyou.txt    HASHFILE -> hashes.txt    DOMAIN -> lab.local
+ Where the domain goes in a URL: the part right after http://, before the next / or :
+   template:  curl "http://TARGET:5000/login?..."
+   example:   curl "http://127.0.0.1:5000/login?..."
+
 
 ===================================================================
  INSTALL THE TOOLS
