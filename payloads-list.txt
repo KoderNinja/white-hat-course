@@ -12,6 +12,41 @@ PLACEHOLDERS — swap the CAPS word for your own value:
   HASHFILE   = the file holding the hash(es) you're cracking, e.g. hashes.txt
 
 
+# ══ INSTALL THE TOOLS ═════════════════════════════════════════════
+
+# ---- macOS (Apple Silicon or Intel) ----
+# 1) Homebrew (the package manager) — skip if you already have `brew`:
+/bin/bash -c "$(curl -fsSL https://raw.githubusercontent.com/Homebrew/install/HEAD/install.sh)"
+# 2) All the tools at once:
+brew install nmap ffuf gobuster netcat hashcat john-jumbo python@3.12 git
+# 3) Python bcrypt (for the bcrypt cracking demo):
+pip3 install bcrypt
+# 4) Wordlists (not bundled with the tools) — grab rockyou + a dir list:
+mkdir -p ~/wordlists
+curl -fsSL -o ~/wordlists/rockyou.txt https://raw.githubusercontent.com/zacheller/rockyou/master/rockyou.txt
+curl -fsSL -o ~/wordlists/common.txt https://raw.githubusercontent.com/danielmiessler/SecLists/master/Discovery/Web-Content/common.txt
+# (Or just run setup-macos.sh in the repo — it does all of the above and runs the labs.)
+
+# ---- Windows (run PowerShell as Administrator) ----
+# winget ships with Windows 10/11. If you prefer Chocolatey, swap in the choco lines.
+winget install Insecure.Nmap            # nmap + ncat (your listener on Windows)
+winget install Python.Python.3.12       # python3 + pip
+winget install Git.Git                  # git
+# hashcat / john / ffuf / gobuster: easiest via Chocolatey —
+#   install choco once:
+Set-ExecutionPolicy Bypass -Scope Process -Force; iex ((New-Object Net.WebClient).DownloadString('https://community.chocolatey.org/install.ps1'))
+#   then:
+choco install -y hashcat john ffuf gobuster
+pip install bcrypt
+# Wordlists on Windows:
+mkdir $HOME\wordlists
+curl.exe -L -o $HOME\wordlists\rockyou.txt https://raw.githubusercontent.com/zacheller/rockyou/master/rockyou.txt
+curl.exe -L -o $HOME\wordlists\common.txt https://raw.githubusercontent.com/danielmiessler/SecLists/master/Discovery/Web-Content/common.txt
+# RSAT (only if you want the Get-ADUser / AD recon commands):
+Add-WindowsCapability -Online -Name Rsat.ActiveDirectory.DS-LDS.Tools~~~~0.0.1.0
+# Built in already: PowerShell, whoami, systeminfo, ipconfig, nltest, vssadmin, wevtutil.
+
+
 # ── REVERSE SHELLS (P.1) ──────────────────────────────────────────
 # A reverse shell makes a target connect back to you so you can type commands on it.
 # Step 1: start a listener on YOUR box. Step 2: run a payload on the target.
