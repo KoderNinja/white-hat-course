@@ -4,7 +4,7 @@ services:
   - type: web
     name: ethical-edge
     runtime: static
-    buildCommand: "echo no build step - static site"
+    buildCommand: "python3 scripts/build_download.py || echo zip build skipped, site falls back to the GitHub archive"
     staticPublishPath: .
     pullRequestPreviewsEnabled: false
     routes:
