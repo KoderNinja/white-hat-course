@@ -670,6 +670,7 @@
     "RT.1",
     "RT.2",
     "1.1",
+    "1.2",
     "1.3",
     "1.5",
     "2.2a",
@@ -723,6 +724,7 @@
     "3.9",
     "3.10",
     "3.11",
+    "RT.5",
     "RT.6",
     "RT.8",
     "C.1",
@@ -740,6 +742,7 @@
    "blurb": "For developers and bug hunters: every web vulnerability from SQLi to SSRF, API attacks, injection payloads by hand, and how to report and fix what you find.",
    "lessons": [
     "0.1",
+    "RT.2",
     "1.1",
     "1.5",
     "2.2a",
@@ -758,6 +761,7 @@
     "3.10",
     "P.3",
     "P.2",
+    "RT.9",
     "C.1"
    ],
    "who": "Developers, and anyone who wants to hunt bugs for bounties.",
