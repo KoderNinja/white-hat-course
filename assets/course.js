@@ -125,6 +125,19 @@
    "doc": "https://claude.ai/artifact/FLdTFZVqe4WRJFcMNBjFRv"
   },
   {
+   "id": "1.4+",
+   "section": "level1",
+   "title": "Real Malware Casebook",
+   "blurb": "WannaCry, NotPetya, Mirai, Emotet, Stuxnet, LockBit, Pegasus and more: what each did, how it was caught. Then write YARA rules for them.",
+   "tags": [
+    "case studies",
+    "YARA",
+    "Sigma",
+    "IOCs"
+   ],
+   "page": "malware-casebook.html"
+  },
+  {
    "id": "1.5",
    "section": "level1",
    "title": "Network Sniffing & MITM",
@@ -648,6 +661,7 @@
     "1.2+",
     "1.3",
     "1.4",
+    "1.4+",
     "1.5",
     "1.6",
     "2.2a",
@@ -714,6 +728,7 @@
     "1.2",
     "1.2+",
     "1.4",
+    "1.4+",
     "1.5",
     "1.6",
     "2.7",
@@ -778,6 +793,7 @@
     "0.1",
     "1.1",
     "1.4",
+    "1.4+",
     "1.2+",
     "1.5",
     "1.6",
