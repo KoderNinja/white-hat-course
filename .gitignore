@@ -12,3 +12,4 @@ labs/**/layer.json
 labs/**/report.md
 labs/3.2-buffer-overflow/vulnerable
 labs/3.2-buffer-overflow/patched
+downloads/
