@@ -1,0 +1,129 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Rules of Engagement & the Law · Ethical Edge</title>
+<meta name="description" content="Scoping, rules of engagement, the authorization letter and the laws that turn the same keystrokes into either a paid service or a felony. The paperwork that makes you a white hat.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Chakra+Petch:wght@500;600;700&family=IBM+Plex+Mono:wght@400;500;600&family=IBM+Plex+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="assets/report.css">
+</head>
+<body data-lesson="RT.2">
+<nav>
+  <div class="nav-in">
+    <a href="index.html" class="brand"><span class="mark">#</span>Ethical&nbsp;Edge</a>
+    <div class="nav-links">
+      <a href="index.html">← Course</a>
+      <a href="practice.html">The Range</a>
+      <a href="labs.html">Code Labs</a>
+      <button class="theme-btn" id="themeBtn" aria-label="Toggle theme">theme</button>
+    </div>
+  </div>
+</nav>
+
+<header class="hero">
+  <div class="wrap">
+    <div class="eyebrow">// Red Team RT.2 · Intermediate · authorization</div>
+    <h1>Rules of engagement, scope, and the law</h1>
+    <p class="standfirst">This is the most important lesson in the track and the one people skip. The exact same commands are a professional service with a signed authorization letter and a federal crime without one. Here's how real engagements are scoped and authorized — and how to practice the whole discipline on your own lab.</p>
+    <div class="meta"><span>⏱ ~25 min</span><span>📝 Hands-on: write a real ROE + authorization doc</span><span>⚖️ Legal foundations</span></div>
+  </div>
+</header>
+
+<main>
+<div class="wrap">
+
+<h2>What it is</h2>
+<p>Authorization is the single thing that separates a red teamer from a criminal. The skills are identical; the paperwork is the difference. Before any real engagement, two things exist in writing: a <strong>scope</strong> (what you may touch and how) and an <strong>authorization</strong> (proof the owner said yes, signed by someone who can actually say yes). Practicing the process now — even on your own lab — builds the reflex that keeps you out of prison later.</p>
+
+<div class="warn"><span>⚖️</span><div><b>The core laws.</b> In the US, the <a href="https://www.justice.gov/criminal/criminal-ccips" target="_blank" rel="noopener">Computer Fraud and Abuse Act (CFAA)</a> makes accessing a computer "without authorization or exceeding authorized access" a crime. The UK has the <strong>Computer Misuse Act 1990</strong>; the EU has the <strong>Directive on attacks against information systems</strong>; most countries have an equivalent. None of them care how skilled or well-intentioned you are. They care whether the owner authorized it, in writing, and whether you stayed inside what they authorized. This isn't legal advice — when you do paid work, a real lawyer writes and reviews these documents.</div></div>
+
+<h2>The documents of a real engagement</h2>
+<table class="t">
+  <tr><th>Document</th><th>What it nails down</th></tr>
+  <tr><td><strong>Statement of Work (SOW)</strong></td><td>Objective, timeline, cost, and what "done" means. The commercial contract.</td></tr>
+  <tr><td><strong>Scope</strong></td><td>Exact IP ranges, domains, apps, and accounts that are <em>in</em> — and an explicit <em>out</em> list. Cloud assets, third-party SaaS and anything you don't own usually need the provider's permission too.</td></tr>
+  <tr><td><strong>Rules of Engagement (ROE)</strong></td><td>Allowed techniques, hours, social-engineering limits, data-handling rules, and hard "never do this" lines (no DoS, no destroying data, no touching production health/safety systems).</td></tr>
+  <tr><td><strong>Authorization letter</strong></td><td>Signed by someone with authority over the systems, naming the testers and dates. This is your "get out of jail" — literally the document you show if law enforcement or a sysadmin stops you mid-engagement.</td></tr>
+  <tr><td><strong>Deconfliction + emergency contacts</strong></td><td>A 24/7 contact so that if the blue team sees you and panics, someone can confirm "that's the authorized test, stand down" — and so you can call if you break something.</td></tr>
+</table>
+
+<h2>Scoping decisions that actually matter</h2>
+<ul>
+  <li><strong>In-scope vs out-of-scope, written as data.</strong> Vague scope is how testers accidentally commit crimes. "The company's systems" is not a scope. <code>10.0.5.0/24</code> and <code>app.example.com</code> is.</li>
+  <li><strong>Black box / grey box / white box.</strong> How much you're told up front. Red teams often go grey or black to stay realistic; white box (full access to code and docs) finds more bugs faster but is less like a real adversary.</li>
+  <li><strong>Announced vs unannounced.</strong> Does the blue team know a test is coming? Unannounced tests the real detection-and-response; announced is safer and often how a first engagement runs.</li>
+  <li><strong>Social engineering limits.</strong> Phishing staff? Calling the help desk? Physical entry? Each needs explicit sign-off, and you never collect real credentials you don't need or mock individuals publicly.</li>
+  <li><strong>Data handling.</strong> If you reach sensitive data, you prove access (a screenshot, a hash, a single record) — you do not exfiltrate the whole database. How evidence is stored, encrypted, and destroyed goes in the ROE.</li>
+</ul>
+
+<h2>Hands-on · Scope and authorize your own lab</h2>
+<p>You own your lab, so you're both client and tester — which is exactly why it's the perfect place to practice the ritual. Create a scope file and an authorization letter, and get in the habit of starting every lab session by re-reading them.</p>
+<pre>mkdir -p ~/redteam/engagement-001 &amp;&amp; cd ~/redteam/engagement-001
+
+cat &gt; scope.txt &lt;&lt;'EOF'
+IN SCOPE
+  127.0.0.1            (local Docker targets: Juice Shop, DVWA)
+  192.168.64.0/24      (UTM lab subnet only)
+  lab.local            (my own test domain)
+OUT OF SCOPE
+  everything else. home router, ISP gear, any public host,
+  any machine or account I do not personally own.
+OBJECTIVE
+  reach the "payments" container's database on the lab subnet
+EOF
+
+cat &gt; authorization.md &lt;&lt;'EOF'
+# Authorization to Test — Lab Engagement 001
+I, the owner of this lab network and all hosts listed in scope.txt,
+authorize testing of ONLY those hosts, by me, between today and +14 days.
+No other systems are in scope. Signed: <your name>, <date>.
+EOF
+cat scope.txt authorization.md</pre>
+<p>Now make a tiny guard you run before every session, so "am I in scope?" is a check, not a vibe:</p>
+<pre>cat &gt; inscope.sh &lt;&lt;'EOF'
+#!/usr/bin/env bash
+# usage: ./inscope.sh 192.168.64.23   -> prints IN or OUT
+t="$1"
+grep -qE '^(127\.0\.0\.1|192\.168\.64\.|lab\.local)' &lt;&lt;&lt;"$t" \
+  &amp;&amp; echo "IN SCOPE: $t" || echo "OUT OF SCOPE — STOP: $t"
+EOF
+chmod +x inscope.sh
+./inscope.sh 192.168.64.23      <span class="c"># IN SCOPE</span>
+./inscope.sh 8.8.8.8            <span class="c"># OUT OF SCOPE — STOP</span></pre>
+<div class="callout"><span>🧭</span><div><b>Make the ritual automatic.</b> Real teams keep scope in a file their tools read, so a typo'd IP can't send a scan at a stranger. Starting your lab sessions the same way builds the muscle memory that keeps you lawful when the stakes are real.</div></div>
+
+<h2>If something goes wrong</h2>
+<p>Even authorized tests break things. The professional move is written into the ROE before you start: stop immediately, call the emergency contact, document exactly what happened, and don't try to "quietly fix it" by poking further. A tester who breaks a system and reports it honestly keeps the client's trust. One who hides it loses the contract and maybe the company.</p>
+
+<h2>Real-world scenario</h2>
+<p>You're three days into an unannounced engagement. At 2 a.m. the client's on-call engineer sees a login from a weird host and starts an incident — exactly the response you're there to test. Because the ROE set up deconfliction, the incident lead texts the one named contact: "is red team active against jumphost-2?" Answer: "yes, that's us, stand down and log it as a test." No pager storm, no wiped server, no 3 a.m. call to the FBI. The next week's report praises the blue team: they detected you in under an hour. That whole clean outcome exists because of a one-page document signed before anyone typed a command.</p>
+
+<h2>Quick check</h2>
+<details class="q"><summary>1. What legally separates a red teamer from a criminal?</summary><p>Written authorization from someone with authority over the systems, and staying within the scope and rules it defines. Same keystrokes, the paperwork is the difference.</p></details>
+<details class="q"><summary>2. Why is "the company's network" a dangerous scope?</summary><p>It's ambiguous. Scope must be exact assets (IP ranges, domains, accounts) with an explicit out-of-scope list, or you risk testing systems the client doesn't own or didn't authorize.</p></details>
+<details class="q"><summary>3. You reach a database full of real customer records. What do you do?</summary><p>Prove access with minimal evidence (one record, a count, a screenshot) and stop. You never exfiltrate the full dataset — that's beyond what proving the finding requires and is a liability.</p></details>
+<details class="q"><summary>Challenge</summary><p>Write a 6-line ROE for a pretend web-app engagement: allowed hours, two techniques explicitly banned, how you'll handle any real data you stumble on, and the deconfliction contact. Keep it to things you could actually hold yourself to.</p></details>
+
+<h2>Sources</h2>
+<ul class="src">
+  <li><a href="https://www.justice.gov/criminal/criminal-ccips" target="_blank" rel="noopener">US DOJ: Computer Crime (CFAA)</a> · <a href="https://www.legislation.gov.uk/ukpga/1990/18/contents" target="_blank" rel="noopener">UK Computer Misuse Act 1990</a></li>
+  <li><a href="https://penteststandard.org/" target="_blank" rel="noopener">Penetration Testing Execution Standard (PTES): pre-engagement</a></li>
+  <li><a href="https://github.com/juliocesarfort/public-pentesting-reports" target="_blank" rel="noopener">Public pentest/red-team reports (see their scoping sections)</a></li>
+</ul>
+
+<div class="backlinks">
+  <a href="redteam-mindset.html">← Red vs blue vs purple</a>
+  <a href="redteam-osint.html">Next: OSINT & target profiling →</a>
+</div>
+
+</div>
+</main>
+<footer><div>Red Team RT.2 · part of the <a href="index.html">Ethical Edge</a> course.</div></footer>
+<script src="assets/theme.js"></script>
+<script src="assets/progress.js"></script>
+<script src="assets/course.js"></script>
+</body>
+</html>

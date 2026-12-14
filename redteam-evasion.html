@@ -1,0 +1,114 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Evasion & OPSEC (Defender-Aware) · Ethical Edge</title>
+<meta name="description" content="How operators try to stay quiet — living off the land, OPSEC, and why loud tools get caught — explained at a conceptual, defender-aware level so you can hunt for each technique instead of hide with it.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Chakra+Petch:wght@500;600;700&family=IBM+Plex+Mono:wght@400;500;600&family=IBM+Plex+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="assets/report.css">
+</head>
+<body data-lesson="RT.6">
+<nav>
+  <div class="nav-in">
+    <a href="index.html" class="brand"><span class="mark">#</span>Ethical&nbsp;Edge</a>
+    <div class="nav-links">
+      <a href="index.html">← Course</a>
+      <a href="practice.html">The Range</a>
+      <a href="labs.html">Code Labs</a>
+      <button class="theme-btn" id="themeBtn" aria-label="Toggle theme">theme</button>
+    </div>
+  </div>
+</nav>
+
+<header class="hero">
+  <div class="wrap">
+    <div class="eyebrow">// Red Team RT.6 · Advanced · OPSEC</div>
+    <h1>Evasion and OPSEC, from the defender's chair</h1>
+    <p class="standfirst">Staying undetected is the hardest and most abused part of red teaming — so we teach it the only responsible way: conceptually, and from the hunter's point of view. You'll understand <em>why</em> quiet techniques are quiet, which means you'll know exactly what telemetry gives each one away. No AV-bypass code here; this lesson makes you a better defender.</p>
+    <div class="meta"><span>⏱ ~30 min</span><span>🔎 Hands-on: generate telemetry & hunt it</span><span>🛡 Fully defense-led</span></div>
+  </div>
+</header>
+
+<main>
+<div class="wrap">
+
+<div class="warn"><span>⚠️</span><div><b>What this lesson deliberately does not include.</b> No working malware, no AV/EDR-bypass tooling, no obfuscators, no "how to defeat product X". Those cross from education into handing someone a weapon. Instead we cover the <em>concepts</em> operators rely on and spend most of the lesson on the flip side — the exact evidence each concept leaves behind — so you can build detections. If you want the real evasion mechanics of named crews, read <a href="threat-groups.html">3.11</a>, which keeps it investigator-framed for the same reason.</div></div>
+
+<h2>What it is</h2>
+<p>Once an operator is inside, the game becomes staying inside without tripping the defenses: endpoint detection and response (EDR), antivirus, logging, and human threat hunters. "Evasion" (ATT&amp;CK tactic TA0005, Defense Evasion) is the umbrella for how they try. The honest truth modern red teams teach is that <strong>evasion is temporary</strong> — a well-instrumented, well-staffed blue team will eventually see you. The operator's goal isn't invisibility, it's buying enough quiet time to reach the objective. And every quiet technique is quiet for a reason you can turn into a detection.</p>
+
+<h2>Living off the land (LOLBins)</h2>
+<p>The core evasion idea is simple: <strong>don't bring tools, use the ones already there.</strong> If you download a hacking tool, antivirus can recognize it. If you use <code>powershell</code>, <code>certutil</code>, <code>curl</code>, <code>wmic</code>, <code>schtasks</code> — binaries that ship with the OS and run constantly for legitimate reasons — your activity hides in a sea of normal admin work. These are "living-off-the-land binaries", catalogued publicly at <a href="https://lolbas-project.github.io/" target="_blank" rel="noopener">LOLBAS</a> (Windows) and <a href="https://gtfobins.github.io/" target="_blank" rel="noopener">GTFOBins</a> (Unix).</p>
+<p>The defender's counter is not "block these tools" — you can't, they're essential — but <strong>watch how they're used.</strong> <code>certutil</code> downloading a file, <code>powershell</code> with an encoded command, a Office app spawning <code>cmd.exe</code>: each is a normal binary doing an abnormal thing.</p>
+<table class="t">
+  <tr><th>Evasion concept</th><th>Why it's quiet</th><th>What it leaves for the hunter</th></tr>
+  <tr><td><strong>LOLBins</strong></td><td>Uses trusted, signed OS tools instead of flagged malware</td><td>Anomalous <em>parent→child</em> process trees and command-line arguments</td></tr>
+  <tr><td><strong>In-memory execution</strong></td><td>Avoids writing a file to disk that AV can scan</td><td>Unusual memory regions, script-block logs, EDR userland hooks</td></tr>
+  <tr><td><strong>Timing / low-and-slow</strong></td><td>Spreads actions out so nothing spikes</td><td>Correlated low-level events over days; beacon rhythm (RT.5)</td></tr>
+  <tr><td><strong>Credential reuse</strong></td><td>Logs in with valid stolen creds — looks like a real user</td><td>Impossible-travel, odd hours, first-time host-to-host logons</td></tr>
+  <tr><td><strong>Log tampering</strong></td><td>Clears traces after acting</td><td>The <em>gap</em> itself — a cleared log is a screaming alert if you ship logs off-box</td></tr>
+</table>
+<div class="callout"><span>🔎</span><div><b>The defender's trump card:</b> get the logs off the endpoint in real time. Everything an operator does to clean up — clearing event logs, deleting files, killing the agent — only works on logs that stay local. Forward them to a SIEM and tampering becomes one of the loudest signals there is.</div></div>
+
+<h2>OPSEC: the discipline, not the magic</h2>
+<p>Operational security is just the habit of not leaving avoidable evidence: infrastructure that can't be traced back, not reusing an identifier across engagements, cleaning up artifacts, and — most of all — <em>knowing what each action costs you in detection</em> before you do it. The famous intrusions that got attributed almost always fell to an OPSEC slip: a reused handle, a personal login from attack infrastructure, a time-zone tell. You saw real examples in <a href="threat-groups.html">3.11</a>. The lesson for a white hat is the mirror image: the same slips are what your detections and threat-intel should be hunting for.</p>
+
+<h2>Hands-on · Be the hunter, not the ghost</h2>
+<p>You don't practice evasion by hiding — you practice it by generating benign telemetry on your own machine and learning to spot the pattern. Use <a href="https://github.com/redcanaryco/atomic-red-team" target="_blank" rel="noopener">Atomic Red Team</a>, which runs single, safe, reversible ATT&amp;CK technique tests so you can see what each looks like in logs.</p>
+<pre><span class="c"># a harmless "living off the land" action on YOUR mac — then find it</span>
+<span class="c"># 1. do the thing (benign): download a file with a trusted binary</span>
+curl -s -o /tmp/benign.txt https://example.com/   <span class="c"># curl = a LOLBin-style download</span>
+
+<span class="c"># 2. now hunt it: which processes made outbound connections, and who spawned them?</span>
+sudo fs_usage -w -f network curl 2&gt;/dev/null | head   <span class="c"># macOS: watch file/network syscalls</span>
+ps -o pid,ppid,command -ax | grep -i curl              <span class="c"># the parent→child tree</span>
+
+<span class="c"># 3. on Linux, enable auditd and watch process execs for a hunting feel:</span>
+<span class="c">#    sudo auditctl -a exit,always -F arch=b64 -S execve</span>
+<span class="c">#    sudo ausearch -sc execve -ts recent</span></pre>
+<p>For the full experience, install Atomic Red Team in a lab VM and run a technique like T1059 (command execution), then open the host's logs and find the event it produced. Do that for ten techniques and you'll never look at a process tree the same way again.</p>
+<pre><span class="c"># in a lab VM only — install the Atomic test harness (PowerShell example)</span>
+<span class="c"># IEX (IWR 'https://.../install-atomicredteam.ps1'); Install-AtomicRedTeam</span>
+<span class="c"># Invoke-AtomicTest T1059.001 -CheckPrereqs   # then: find it in the logs</span></pre>
+
+<h2>Defense · make evasion expensive</h2>
+<ul>
+  <li><strong>Centralized logging first.</strong> Script-block logging, process-creation events with command lines (Sysmon on Windows, auditd/EDR on Unix), shipped off-box immediately.</li>
+  <li><strong>Behavioral detections, not signatures.</strong> Alert on "Office app spawned a shell", "encoded PowerShell", "<code>certutil</code> downloaded a file" — the anomalous use of normal tools.</li>
+  <li><strong>Baseline normal.</strong> You can only spot "weird" if you know "usual": which processes talk to the network, who logs into what, when.</li>
+  <li><strong>Threat hunting.</strong> Assume something slipped through and go looking — the hunt that finds the quiet beacon (RT.5) is the same muscle.</li>
+  <li><strong>Reduce the playground.</strong> Application allow-listing and removing unneeded LOLBins shrink what an operator can live off of.</li>
+</ul>
+
+<h2>Real-world scenario</h2>
+<p>An operator on your engagement is doing everything "right": no dropped tools, all actions through built-in binaries, a slow beacon, cleaning up as they go. They're invisible to the client's antivirus for two weeks. But the client forwards Sysmon and PowerShell logs to a SIEM, and a hunter runs a simple query: "show me every time a Microsoft Office process was the parent of a command interpreter." It returns one hit — the moment the initial payload ran, days ago, preserved off-box where the operator's cleanup couldn't reach it. From that one event the whole chain unravels. The report's lesson isn't "buy better AV"; it's "your logging already caught this, you just needed the query." That's the defender-aware payoff of understanding evasion: you know the one place to look.</p>
+
+<h2>Quick check</h2>
+<details class="q"><summary>1. Why do operators "live off the land" instead of bringing their own tools?</summary><p>Downloaded tools can be recognized by antivirus. Built-in, signed OS binaries (powershell, certutil, curl) run constantly for legitimate reasons, so malicious use hides among normal admin activity.</p></details>
+<details class="q"><summary>2. If you can't block LOLBins, how do you catch their abuse?</summary><p>Watch <em>how</em> they're used: anomalous parent→child process trees, odd command-line arguments, and context like an Office app spawning a shell. It's behavioral detection, not signatures.</p></details>
+<details class="q"><summary>3. Why does clearing logs often backfire on an attacker?</summary><p>If logs are forwarded off the endpoint in real time, the local clear can't remove them — and the gap itself becomes a high-confidence alert that something is wrong.</p></details>
+<details class="q"><summary>Challenge</summary><p>Run three benign LOLBin-style actions on your own machine, then write the detection logic (in words) you'd use to catch each: what event, what field, what makes it "abnormal" versus the normal use of that same tool.</p></details>
+
+<h2>Sources</h2>
+<ul class="src">
+  <li><a href="https://lolbas-project.github.io/" target="_blank" rel="noopener">LOLBAS (Windows)</a> · <a href="https://gtfobins.github.io/" target="_blank" rel="noopener">GTFOBins (Unix)</a></li>
+  <li><a href="https://github.com/redcanaryco/atomic-red-team" target="_blank" rel="noopener">Atomic Red Team — safe per-technique tests</a> · <a href="https://attack.mitre.org/tactics/TA0005/" target="_blank" rel="noopener">ATT&amp;CK: Defense Evasion</a></li>
+  <li><a href="https://github.com/SwiftOnSecurity/sysmon-config" target="_blank" rel="noopener">Sysmon config for process/telemetry logging</a></li>
+</ul>
+
+<div class="backlinks">
+  <a href="redteam-c2.html">← Command & control</a>
+  <a href="redteam-attack-path.html">Next: Chaining the attack path →</a>
+</div>
+
+</div>
+</main>
+<footer><div>Red Team RT.6 · part of the <a href="index.html">Ethical Edge</a> course.</div></footer>
+<script src="assets/theme.js"></script>
+<script src="assets/progress.js"></script>
+<script src="assets/course.js"></script>
+</body>
+</html>
