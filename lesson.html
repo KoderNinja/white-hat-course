@@ -22,7 +22,7 @@
 .path li:first-child{border-top:0}
 .path a{display:flex;gap:12px;align-items:baseline;padding:9px 14px;text-decoration:none;color:var(--text);font-size:14px}
 .path a:hover{background:var(--surface-2)}
-.path .no{font-family:var(--mono);font-size:12px;color:var(--muted);min-width:42px}
+.path .no{font-family:var(--mono);font-size:12px;color:var(--muted);min-width:70px}
 .path .ck{margin-left:auto;font-family:var(--mono);font-size:12px;color:var(--ok)}
 .path .here a{background:var(--accent-soft);font-weight:600}
 .path .sec{font-family:var(--mono);font-size:11px;letter-spacing:.8px;text-transform:uppercase;color:var(--muted);padding:12px 14px 6px;background:var(--surface-2)}
@@ -75,7 +75,7 @@ details.all summary{cursor:pointer;font-family:var(--mono);font-size:13px;color:
 </ol>
 
 <details class="all">
-  <summary>Show the full course path</summary>
+  <summary>Show your path</summary>
   <ul class="path" id="path"></ul>
 </details>
 
@@ -119,14 +119,11 @@ details.all summary{cursor:pointer;font-family:var(--mono);font-size:13px;color:
   }
 
   function renderPath(){
-    var s = window.EEProgress ? window.EEProgress.state() : {lessons:{}}, h = '';
-    C.sections.forEach(function(sec){
-      if (!sec.lessons.length) return;
-      h += '<li class="sec">' + C.esc(sec.label) + '</li>';
-      sec.lessons.forEach(function(x){
-        var done = (s.lessons[x.id] || {}).done;
-        h += '<li' + (x.id === l.id ? ' class="here"' : '') + '><a href="' + C.esc(C.url(x)) + '"><span class="no">' + C.esc(x.id) + '</span>' + C.esc(x.title) + (done ? '<span class="ck">✓ done</span>' : '') + '</a></li>';
-      });
+    var s = window.EEProgress ? window.EEProgress.state() : {lessons:{}}, p = C.pathFor(l.id), h = '';
+    h += '<li class="sec">' + C.esc(p.id === 'all' ? 'Full course' : p.label + ' path') + ' · <a href="index.html#paths" style="display:inline;padding:0;color:inherit">switch</a></li>';
+    p.list.forEach(function(x, i){
+      var done = C.isDone(x, s);
+      h += '<li' + (x.id === l.id ? ' class="here"' : '') + '><a href="' + C.esc(C.url(x)) + '"><span class="no">' + (i + 1) + '. ' + C.esc(x.id) + '</span>' + C.esc(x.title) + (done ? '<span class="ck">✓ done</span>' : '') + '</a></li>';
     });
     $('path').innerHTML = h;
   }
