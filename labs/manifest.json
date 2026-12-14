@@ -63,6 +63,19 @@
   ]
  },
  {
+  "id": "1.4plus-malware-casebook",
+  "lesson": "1.4plus",
+  "level": "1",
+  "title": "Hunt real malware families by their public indicators",
+  "files": [
+   "README.md",
+   "casebook.py",
+   "casebook.yar",
+   "specimens.py",
+   "test_casebook.py"
+  ]
+ },
+ {
   "id": "1.5-sniffing-cookies",
   "lesson": "1.5",
   "level": "1",
