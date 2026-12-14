@@ -176,6 +176,7 @@ footer{border-top:1px solid var(--border);padding:40px 0 60px;margin-top:20px}
       <a href="#level2">Web</a>
       <a href="#level3">Advanced</a>
       <a href="#payloads">Payloads</a>
+      <a href="#redteam">Red Team</a>
       <a href="#capstone">Capstone</a>
       <a href="practice.html">The Range</a>
       <a href="labs.html">Code Labs</a>
@@ -195,7 +196,7 @@ footer{border-top:1px solid var(--border);padding:40px 0 60px;margin-top:20px}
       <a class="btn btn-ghost" href="labs.html">Code Labs &rarr;</a>
     </div>
     <div class="stats">
-      <div class="stat"><div class="n">36</div><div class="l">LESSONS</div></div>
+      <div class="stat"><div class="n">46</div><div class="l">LESSONS</div></div>
       <div class="stat"><div class="n">3</div><div class="l">DIFFICULTY LEVELS</div></div>
       <div class="stat"><div class="n">100%</div><div class="l">HANDS-ON</div></div>
       <div class="stat"><div class="n">0</div><div class="l">ILLEGAL TARGETS</div></div>
@@ -586,6 +587,82 @@ footer{border-top:1px solid var(--border);padding:40px 0 60px;margin-top:20px}
         <h3>Password-Cracking Payloads</h3>
         <p>Real hashcat masks and rules, and john, run against hashes you generate yourself — until you feel exactly why bcrypt plus length wins.</p>
         <div class="tags"><span class="tag">hashcat</span><span class="tag">rules</span><span class="tag">masks</span><span class="tag">bcrypt</span></div>
+        <span class="go">Open lesson</span>
+      </a>
+    </div>
+  </div>
+</section>
+
+<!-- RED TEAM TRACK -->
+<section id="redteam" class="level" style="--c:var(--advanced)">
+  <div class="wrap">
+    <div class="level-head">
+      <span class="level-badge">Track</span>
+      <h2>The Red Team Track</h2>
+    </div>
+    <p class="level-sub">Become an operator. This track turns everything above into a full, authorized engagement: scope it legally, OSINT the target, get a foothold, run C2, chain privilege to the domain to the goal, then write the report and build the detections. Evasion is covered conceptually and defender-aware — you learn to hunt each technique, not hide with it. Runs end to end against your own legal lab.</p>
+    <div class="grid">
+      <a class="card" href="redteam-mindset.html">
+        <div class="card-top"><span class="lesson-no">RT.1</span> <span class="tag" style="border-color:var(--accent);color:var(--accent)">new</span></div>
+        <h3>Red, Blue &amp; Purple Teams</h3>
+        <p>What red teaming really is versus a pentest, and the operator mindset — objective over noise, assume you're watched, log everything.</p>
+        <div class="tags"><span class="tag">red vs blue</span><span class="tag">ATT&amp;CK</span><span class="tag">emulation</span></div>
+        <span class="go">Open lesson</span>
+      </a>
+      <a class="card" href="redteam-roe.html">
+        <div class="card-top"><span class="lesson-no">RT.2</span> <span class="tag" style="border-color:var(--accent);color:var(--accent)">new</span></div>
+        <h3>Rules of Engagement &amp; the Law</h3>
+        <p>Scoping, authorization letters and the laws (CFAA, Computer Misuse Act) that make the same keystrokes a service or a crime.</p>
+        <div class="tags"><span class="tag">scope</span><span class="tag">authorization</span><span class="tag">CFAA</span></div>
+        <span class="go">Open lesson</span>
+      </a>
+      <a class="card" href="redteam-osint.html">
+        <div class="card-top"><span class="lesson-no">RT.3</span> <span class="tag" style="border-color:var(--accent);color:var(--accent)">new</span></div>
+        <h3>OSINT &amp; Target Profiling</h3>
+        <p>Map the attack surface, tech stack and people before touching anything — practiced on the safest target there is, you.</p>
+        <div class="tags"><span class="tag">OSINT</span><span class="tag">crt.sh</span><span class="tag">amass</span></div>
+        <span class="go">Open lesson</span>
+      </a>
+      <a class="card" href="redteam-initial-access.html">
+        <div class="card-top"><span class="lesson-no">RT.4</span> <span class="tag" style="border-color:var(--accent);color:var(--accent)">new</span></div>
+        <h3>Initial Access &amp; Phishing Sims</h3>
+        <p>Get the first foothold with an authorized Gophish campaign against lab mailboxes you own, then build the defenses that stop it.</p>
+        <div class="tags"><span class="tag">Gophish</span><span class="tag">phishing</span><span class="tag">MFA</span></div>
+        <span class="go">Open lesson</span>
+      </a>
+      <a class="card" href="redteam-c2.html">
+        <div class="card-top"><span class="lesson-no">RT.5</span> <span class="tag" style="border-color:var(--accent);color:var(--accent)">new</span></div>
+        <h3>Command &amp; Control (C2)</h3>
+        <p>Beacons, implants and redirectors — run an open-source C2 in the lab, then flip the chair and catch the beacon as a defender.</p>
+        <div class="tags"><span class="tag">Sliver</span><span class="tag">beacon</span><span class="tag">RITA</span></div>
+        <span class="go">Open lesson</span>
+      </a>
+      <a class="card" href="redteam-evasion.html">
+        <div class="card-top"><span class="lesson-no">RT.6</span> <span class="tag" style="border-color:var(--accent);color:var(--accent)">new</span></div>
+        <h3>Evasion &amp; OPSEC</h3>
+        <p>Why quiet techniques are quiet — living off the land, timing, OPSEC — taught defender-aware so you can hunt each one. No bypass code.</p>
+        <div class="tags"><span class="tag">LOLBins</span><span class="tag">OPSEC</span><span class="tag">detection</span></div>
+        <span class="go">Open lesson</span>
+      </a>
+      <a class="card" href="redteam-attack-path.html">
+        <div class="card-top"><span class="lesson-no">RT.7</span> <span class="tag" style="border-color:var(--accent);color:var(--accent)">new</span></div>
+        <h3>Chaining the Attack Path</h3>
+        <p>Foothold to privilege to the domain to the goal, as one logged engagement that reuses the Level 3 lessons instead of repeating them.</p>
+        <div class="tags"><span class="tag">kill chain</span><span class="tag">BloodHound</span><span class="tag">op-log</span></div>
+        <span class="go">Open lesson</span>
+      </a>
+      <a class="card" href="redteam-reporting.html">
+        <div class="card-top"><span class="lesson-no">RT.8</span> <span class="tag" style="border-color:var(--accent);color:var(--accent)">new</span></div>
+        <h3>Reporting &amp; Purple Teaming</h3>
+        <p>Turn the op-log into a real report, then replay each technique with the blue team and build a detection that fires next time.</p>
+        <div class="tags"><span class="tag">report</span><span class="tag">Sigma</span><span class="tag">purple team</span></div>
+        <span class="go">Open lesson</span>
+      </a>
+      <a class="card" href="redteam-certs-careers.html">
+        <div class="card-top"><span class="lesson-no">RT.9</span> <span class="tag" style="border-color:var(--accent);color:var(--accent)">new</span></div>
+        <h3>Certs &amp; Career Path</h3>
+        <p>OSCP, PNPT, CRTO, CPTS — what each actually proves, a sane order to take them, and the portfolio that gets you hired.</p>
+        <div class="tags"><span class="tag">OSCP</span><span class="tag">PNPT</span><span class="tag">CRTO</span></div>
         <span class="go">Open lesson</span>
       </a>
     </div>

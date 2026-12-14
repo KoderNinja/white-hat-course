@@ -1,0 +1,118 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Certs & Red Team Career Path · Ethical Edge</title>
+<meta name="description" content="Which certifications actually matter for red teaming (OSCP, PNPT, CRTO, CPTS and more), what each proves, a sane order to take them, and how to build a portfolio and get hired.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Chakra+Petch:wght@500;600;700&family=IBM+Plex+Mono:wght@400;500;600&family=IBM+Plex+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="assets/report.css">
+</head>
+<body data-lesson="RT.9">
+<nav>
+  <div class="nav-in">
+    <a href="index.html" class="brand"><span class="mark">#</span>Ethical&nbsp;Edge</a>
+    <div class="nav-links">
+      <a href="index.html">← Course</a>
+      <a href="practice.html">The Range</a>
+      <a href="labs.html">Code Labs</a>
+      <button class="theme-btn" id="themeBtn" aria-label="Toggle theme">theme</button>
+    </div>
+  </div>
+</nav>
+
+<header class="hero">
+  <div class="wrap">
+    <div class="eyebrow">// Red Team RT.9 · All levels · career</div>
+    <h1>Certs & the red team career path</h1>
+    <p class="standfirst">You've built the lab, run the chain, written the report. Now: how do you turn this into a job? Here's an honest map of the certifications that carry weight, what each actually proves, a sane order to take them, and the portfolio that gets you hired — without going broke collecting badges.</p>
+    <div class="meta"><span>⏱ ~25 min</span><span>🎯 Hands-on: build your 12-month plan</span><span>💼 Careers</span></div>
+  </div>
+</header>
+
+<main>
+<div class="wrap">
+
+<div class="callout"><b>🔗 Pairs with:</b> the bug-bounty and "where next" material in <a href="https://claude.ai/artifact/MfMPMpANGWJW6iBvbC9Y4b">Put It to Work (C.1)</a>. This lesson is the red-team-specific career ladder.</div>
+
+<h2>What it is</h2>
+<p>Certifications in this field are useful for two things: they force you to actually <em>learn by doing</em> (the good ones are brutal practical exams, not multiple-choice), and they get your résumé past HR filters. They are not a substitute for skill, and nobody good was ever hired on a badge alone. Pick ones that are hands-on, map to the job you want, and fit your budget — then let your portfolio do the real talking.</p>
+
+<h2>The certs that matter for offensive work</h2>
+<table class="t">
+  <tr><th>Cert</th><th>What it proves</th><th>Notes</th></tr>
+  <tr><td><strong>eJPT</strong> (INE)</td><td>Entry-level practical pentesting fundamentals</td><td>Cheap, friendly first exam. Good confidence builder.</td></tr>
+  <tr><td><strong>PNPT</strong> (TCM Security)</td><td>A full practical engagement <em>including an AD compromise and a written report</em></td><td>Great value, report-focused, very job-like. Loved for exactly the skills this track taught.</td></tr>
+  <tr><td><strong>CPTS</strong> (Hack The Box)</td><td>Broad, deep hands-on pentesting across a big exam network</td><td>Rigorous and modern; strong learning path behind it.</td></tr>
+  <tr><td><strong>OSCP</strong> (OffSec)</td><td>The classic 24-hour hands-on exam; the industry's best-known offensive cert</td><td>Still the résumé door-opener. Hard, time-pressured, "try harder." Expensive.</td></tr>
+  <tr><td><strong>CRTO</strong> (Zero-Point Security)</td><td><em>Red team operations</em> specifically: C2, AD, evasion concepts, OPSEC</td><td>The one that matches this track most closely. The red-team step after a pentest cert.</td></tr>
+  <tr><td><strong>OSEP / CRTP / others</strong></td><td>Advanced evasion, or AD-focused red teaming</td><td>Specializations once you know where you want to go.</td></tr>
+</table>
+<div class="callout"><span>💡</span><div><b>Don't collect badges.</b> Two well-chosen certs plus a visible portfolio beats five certs and nothing to show. Most employers want to see you can actually operate and <em>write it up</em> — which is why report-heavy certs (PNPT, CRTO) punch above their price.</div></div>
+
+<h2>A sane order (one honest path)</h2>
+<ol class="chain">
+  <li><b>Foundations</b> — finish this course's labs, do easy/medium <a href="https://www.hackthebox.com/" target="_blank" rel="noopener">Hack The Box</a> / <a href="https://tryhackme.com/" target="_blank" rel="noopener">TryHackMe</a> boxes. Optional: eJPT to build exam confidence.</li>
+  <li><b>Prove pentesting</b> — PNPT or CPTS. Report-writing included, which is the skill most people lack.</li>
+  <li><b>Open the door</b> — OSCP when you want the name recognition and can invest the time/money.</li>
+  <li><b>Go red team</b> — CRTO for real operator skills (C2, AD, OPSEC) — the direct continuation of RT.1–RT.8.</li>
+  <li><b>Specialize</b> — OSEP (evasion), CRTP/CRTE (AD) once you know your lane.</li>
+</ol>
+<p>This is <em>a</em> path, not <em>the</em> path. Plenty of great red teamers skipped OSCP, or came from blue-team or dev backgrounds. Money and time are real constraints — the free and cheap rungs (this course, HTB/THM, PNPT) get you remarkably far.</p>
+
+<h2>The portfolio that actually gets you hired</h2>
+<ul>
+  <li><strong>Write-ups.</strong> Blog your lab work and CTF solves (redact anything non-public). Demonstrated thinking beats a badge.</li>
+  <li><strong>A home lab you can talk about.</strong> The one you built in this course — AD, C2, detections. Be able to whiteboard an attack path end to end.</li>
+  <li><strong>CTFs and ranges.</strong> HTB Pro Labs, CTF competitions, <a href="https://overthewire.org/wargames/" target="_blank" rel="noopener">OverTheWire</a>. Public ranking is proof.</li>
+  <li><strong>Bug bounties</strong> (see C.1) for real-world, authorized, résumé-worthy finds.</li>
+  <li><strong>A sample report.</strong> Sanitize a lab engagement into a clean report (RT.8). Hiring managers rarely see candidates who can write — it's a differentiator.</li>
+  <li><strong>Community.</strong> Local DEF CON groups, BSides, conference talks. Most jobs come through people.</li>
+</ul>
+
+<h2>The roles</h2>
+<p>"Red teamer" is one destination among several that use these skills: <strong>penetration tester</strong> (consulting, broad), <strong>red team operator</strong> (internal or specialist, adversary emulation), <strong>purple teamer / detection engineer</strong> (building the detections — huge demand), <strong>security researcher / exploit dev</strong>, and <strong>application security engineer</strong>. Many people start as a pentester and move toward red team or detection as they find their lane. The defender-aware mindset this track pushed makes you valuable in all of them.</p>
+
+<h2>Hands-on · Build your 12-month plan</h2>
+<pre>cat &gt; my-redteam-plan.md &lt;&lt;'EOF'
+# My Red Team Plan
+Goal role: ______ (pentester / red team operator / detection eng)
+Months 1-3:  finish Ethical Edge labs + 15 HTB/THM boxes, start a blog
+Months 4-6:  PNPT (study + exam) — ship the report publicly (sanitized)
+Months 7-9:  OSCP prep OR CRTO, depending on budget/target role
+Months 10-12: 2 CTFs, 1 conference/BSides, apply to 10 roles
+Budget check: course=free, HTB/THM=cheap, PNPT=$, OSCP=$$$
+EOF
+cat my-redteam-plan.md</pre>
+
+<h2>Real-world scenario</h2>
+<p>Two candidates apply for a junior red team role. One has OSCP and nothing else to show. The other has PNPT, a blog with ten honest lab write-ups, a sanitized sample report, and a mid-table finish in a recent CTF. In the interview the second candidate whiteboards the exact chain from RT.7 — phish, privesc, AD path, lateral, objective — and explains what detection would have caught each step. They get the offer, because they didn't just pass an exam; they can <em>operate and communicate</em>. The cert opened the door; the portfolio and the defender-aware thinking closed the deal. Build both.</p>
+
+<h2>Quick check</h2>
+<details class="q"><summary>1. What are certs actually good for, and what are they not?</summary><p>Good for forcing hands-on learning and getting past HR filters. Not a substitute for demonstrable skill — nobody good is hired on a badge alone.</p></details>
+<details class="q"><summary>2. Which cert maps most directly to this red team track, and why?</summary><p>CRTO — it's specifically about red team operations: C2, Active Directory, evasion concepts and OPSEC, the exact material in RT.5–RT.8.</p></details>
+<details class="q"><summary>3. Why do report-heavy certs (PNPT, CRTO) punch above their price?</summary><p>Writing up an engagement is the skill most candidates lack and most employers need, so a cert that forces and proves it differentiates you more than another exam-only badge.</p></details>
+<details class="q"><summary>Challenge</summary><p>Fill in <code>my-redteam-plan.md</code> for real: your target role, a realistic 12-month sequence within your actual budget, and one portfolio artifact (a write-up or sanitized report) you'll publish in the next month.</p></details>
+
+<h2>Sources</h2>
+<ul class="src">
+  <li><a href="https://www.offsec.com/courses/pen-200/" target="_blank" rel="noopener">OffSec OSCP (PEN-200)</a> · <a href="https://certifications.tcm-sec.com/pnpt/" target="_blank" rel="noopener">TCM Security PNPT</a> · <a href="https://training.zeropointsecurity.co.uk/courses/red-team-ops" target="_blank" rel="noopener">Zero-Point Security CRTO</a></li>
+  <li><a href="https://www.hackthebox.com/" target="_blank" rel="noopener">Hack The Box</a> · <a href="https://tryhackme.com/" target="_blank" rel="noopener">TryHackMe</a> · <a href="https://overthewire.org/wargames/" target="_blank" rel="noopener">OverTheWire</a></li>
+  <li><a href="https://www.sans.org/cyberaces/" target="_blank" rel="noopener">Free foundational security training (SANS Cyber Aces)</a></li>
+</ul>
+
+<div class="backlinks">
+  <a href="redteam-reporting.html">← Reporting & purple teaming</a>
+  <a href="index.html">Back to the course →</a>
+</div>
+
+</div>
+</main>
+<footer><div>Red Team RT.9 · part of the <a href="index.html">Ethical Edge</a> course.</div></footer>
+<script src="assets/theme.js"></script>
+<script src="assets/progress.js"></script>
+<script src="assets/course.js"></script>
+</body>
+</html>

@@ -1,0 +1,130 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Reporting, Debriefs & Purple Teaming · Ethical Edge</title>
+<meta name="description" content="The report is the product. How to turn an engagement log into an attack narrative, prioritized findings and an executive summary — then run the purple-team replay that turns each technique into a detection.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Chakra+Petch:wght@500;600;700&family=IBM+Plex+Mono:wght@400;500;600&family=IBM+Plex+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="assets/report.css">
+</head>
+<body data-lesson="RT.8">
+<nav>
+  <div class="nav-in">
+    <a href="index.html" class="brand"><span class="mark">#</span>Ethical&nbsp;Edge</a>
+    <div class="nav-links">
+      <a href="index.html">← Course</a>
+      <a href="practice.html">The Range</a>
+      <a href="labs.html">Code Labs</a>
+      <button class="theme-btn" id="themeBtn" aria-label="Toggle theme">theme</button>
+    </div>
+  </div>
+</nav>
+
+<header class="hero">
+  <div class="wrap">
+    <div class="eyebrow">// Red Team RT.8 · Advanced · the deliverable</div>
+    <h1>Reporting, debriefs & purple teaming</h1>
+    <p class="standfirst">Nobody pays for the hacking. They pay for the report — the clear story of how you got in, what it means in business terms, and exactly what to fix. Then the best engagements end in a purple-team replay: red and blue in the same room turning every technique you used into a detection that fires next time.</p>
+    <div class="meta"><span>⏱ ~35 min</span><span>📝 Hands-on: write the report + build a detection</span><span>🤝 Purple-team replay</span></div>
+  </div>
+</header>
+
+<main>
+<div class="wrap">
+
+<div class="callout"><b>🔗 Pairs with:</b> the professional-engagement framing in <a href="https://claude.ai/artifact/MfMPMpANGWJW6iBvbC9Y4b">Put It to Work (C.1)</a>. This lesson is the red-team-specific craft of turning your RT.7 operator log into a deliverable and closing the purple loop.</div>
+
+<h2>What it is</h2>
+<p>The engagement isn't over when you reach the objective — it's over when the client can <em>act</em> on what you found. That means a written report plus a live debrief, and increasingly a <strong>purple-team session</strong>: you replay each attack step while the blue team watches their tooling, and together you build or fix a detection for every technique. A finding with no detection is a to-do; a technique you replayed and the blue team now catches is a problem permanently solved.</p>
+
+<h2>Anatomy of a red team report</h2>
+<table class="t">
+  <tr><th>Section</th><th>Audience</th><th>What goes in it</th></tr>
+  <tr><td><strong>Executive summary</strong></td><td>Leadership</td><td>In plain English: what was the goal, did you reach it, what's the business risk, top 3 fixes. No jargon.</td></tr>
+  <tr><td><strong>Attack narrative</strong></td><td>Technical + security</td><td>The story from your op-log: step by step, with timestamps, screenshots and the ATT&amp;CK ID for each move.</td></tr>
+  <tr><td><strong>Findings</strong></td><td>Engineers</td><td>Each weakness with severity, evidence, reproduction, and a concrete remediation. Prioritized.</td></tr>
+  <tr><td><strong>Detection gaps</strong></td><td>Blue team</td><td>Per technique: did they detect it, when, and what detection would have caught it earlier.</td></tr>
+  <tr><td><strong>Timeline</strong></td><td>Everyone</td><td>What you did vs. what they saw — the gap between the two is the headline.</td></tr>
+</table>
+<div class="callout"><span>📝</span><div><b>Severity isn't the exploit's coolness — it's business impact.</b> A boring reused password that reaches the payments database outranks a clever RCE on a box with nothing on it. Rate findings by what they let an attacker <em>reach</em>, and say so in money/operations terms leadership understands.</div></div>
+
+<h2>Hands-on 1 · Turn your op-log into a report</h2>
+<p>Take the <code>oplog.md</code> from RT.7 and reshape it. Start from the skeleton; one finding worked all the way through teaches the whole format.</p>
+<pre>cat &gt; report.md &lt;&lt;'EOF'
+# Red Team Report — Lab Engagement 001
+
+## Executive summary
+Objective: reach the payments database. Result: ACHIEVED in 4 hops,
+0 detections fired. Root cause: a sudo misconfig + reused service creds.
+Top fixes: (1) fix the sudo rule, (2) tier admin accounts, (3) alert on
+BloodHound-style AD enumeration.
+
+## Attack narrative (from op-log)
+1. Foothold on lab-web01 (T1566 phishing sim) — 14:02Z, screenshot A
+2. Beacon established (T1071) — 14:05Z
+3. Local privesc via writable sudo path (T1548) — 14:20Z, screenshot B
+4. AD enum + cred access (T1087/T1003) — 14:35Z, LOUD, undetected
+5. Lateral to lab-pay01 (T1021) — 14:50Z
+6. Objective proven: 1 record + row count (stopped) — 14:58Z
+
+## Findings
+### F-01 · HIGH · Writable sudo path enables local privesc
+Evidence: screenshot B. Repro: `sudo -l` shows NOPASSWD on a
+user-writable script. Fix: pin the script path + perms, remove NOPASSWD.
+
+## Detection gaps
+- Step 4 (AD enumeration) should have been trivial to catch and wasn't.
+  Recommended detection below.
+EOF</pre>
+
+<h2>Hands-on 2 · Close the loop — build a detection</h2>
+<p>This is what makes you purple. Pick the loudest technique you used (AD enumeration is a great one) and build a detection you can actually test by replaying the attack in the lab. <a href="https://github.com/SigmaHQ/sigma" target="_blank" rel="noopener">Sigma</a> is a vendor-neutral detection-rule format.</p>
+<pre>cat &gt; detect-adenum.yml &lt;&lt;'EOF'
+title: Suspicious AD enumeration (BloodHound-style)
+logsource:
+  product: windows
+  service: security
+detection:
+  selection:
+    EventID: 4662            # directory-object access
+  timeframe: 5m
+  condition: selection | count() by Account &gt; 100   # one account reading the directory en masse
+level: high
+EOF</pre>
+<p>Now <strong>replay</strong>: run the BloodHound collection in the lab again and confirm the rule's logic would fire on the events it produces. If it fires, you've converted a silent intrusion step into a detection the client keeps forever. Do that for two or three techniques and the report ships with working defenses attached, not just problems.</p>
+
+<h2>The debrief</h2>
+<p>The live debrief is where the value lands. Walk leadership through the executive summary and the timeline; walk the blue team through the attack narrative and sit with them while they check each step against their logs. The tone is collaborative, never gotcha — you're on the same side. The best debriefs end with the blue team saying "run step 4 again" so they can watch their new detection light up.</p>
+
+<h2>Real-world scenario</h2>
+<p>You reached the objective in a day and the SOC never alerted. A bad report would say "you got owned" and leave. Instead your report leads with a business-framed exec summary (the payments system was reachable via two fixable misconfigs), a timestamped narrative the engineers can follow, and a detection-gap table. At the purple session you replay the AD enumeration step live; the blue team watches nothing fire, you hand them the Sigma rule, they deploy it to their SIEM, you replay once more — and this time it alerts in seconds. The client's takeaway isn't "we failed." It's "we found two misconfigs and walked out with three new detections that work." That's the engagement that gets your team hired again.</p>
+
+<h2>Quick check</h2>
+<details class="q"><summary>1. Why is the report the real product of a red team engagement?</summary><p>The client can't act on "we got in." They act on the written narrative, prioritized findings with evidence and fixes, and the detection gaps. The report is what turns the exercise into improved security.</p></details>
+<details class="q"><summary>2. How should findings be prioritized?</summary><p>By business impact — what an attacker can reach and what that costs — not by how clever the technique was. A dull credential reuse that reaches payments outranks a flashy exploit on an empty box.</p></details>
+<details class="q"><summary>3. What makes an engagement "purple"?</summary><p>Replaying each attack technique with the blue team watching their tooling, then building and testing a detection for every one, so the engagement ends with new working defenses rather than just a list of problems.</p></details>
+<details class="q"><summary>Challenge</summary><p>Write a one-page report for a chain you ran in RT.7: exec summary, three-step narrative with ATT&amp;CK IDs, one finding with a fix, and one Sigma-style detection you replayed in the lab to confirm it fires.</p></details>
+
+<h2>Sources</h2>
+<ul class="src">
+  <li><a href="https://github.com/SigmaHQ/sigma" target="_blank" rel="noopener">Sigma — generic detection rule format</a> · <a href="https://github.com/redcanaryco/atomic-red-team" target="_blank" rel="noopener">Atomic Red Team (replay techniques to test detections)</a></li>
+  <li><a href="https://github.com/juliocesarfort/public-pentesting-reports" target="_blank" rel="noopener">Public pentest/red-team report samples</a></li>
+  <li><a href="https://attack.mitre.org/resources/adversary-emulation-plans/" target="_blank" rel="noopener">MITRE adversary emulation & purple-teaming resources</a></li>
+</ul>
+
+<div class="backlinks">
+  <a href="redteam-attack-path.html">← Chaining the attack path</a>
+  <a href="redteam-certs-careers.html">Next: Certs & career path →</a>
+</div>
+
+</div>
+</main>
+<footer><div>Red Team RT.8 · part of the <a href="index.html">Ethical Edge</a> course.</div></footer>
+<script src="assets/theme.js"></script>
+<script src="assets/progress.js"></script>
+<script src="assets/course.js"></script>
+</body>
+</html>

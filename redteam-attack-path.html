@@ -1,0 +1,114 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Chaining the Attack Path · Ethical Edge</title>
+<meta name="description" content="Tie recon, access, privilege escalation, Active Directory, lateral movement and persistence into one authorized engagement against your lab — the full kill chain as a single narrative, with operator notes.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Chakra+Petch:wght@500;600;700&family=IBM+Plex+Mono:wght@400;500;600&family=IBM+Plex+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="assets/report.css">
+</head>
+<body data-lesson="RT.7">
+<nav>
+  <div class="nav-in">
+    <a href="index.html" class="brand"><span class="mark">#</span>Ethical&nbsp;Edge</a>
+    <div class="nav-links">
+      <a href="index.html">← Course</a>
+      <a href="practice.html">The Range</a>
+      <a href="labs.html">Code Labs</a>
+      <button class="theme-btn" id="themeBtn" aria-label="Toggle theme">theme</button>
+    </div>
+  </div>
+</nav>
+
+<header class="hero">
+  <div class="wrap">
+    <div class="eyebrow">// Red Team RT.7 · Advanced · the kill chain</div>
+    <h1>Chaining it together: the full attack path</h1>
+    <p class="standfirst">Individual techniques aren't an engagement. The craft is <em>chaining</em> them — foothold to privilege to the domain to the goal — as one quiet, deliberate path, while logging every step. This lesson stitches the whole course into a single lab engagement and leans on the Level 3 lessons you've already done instead of repeating them.</p>
+    <div class="meta"><span>⏱ ~40 min</span><span>⛓ Hands-on: run the full chain in your lab</span><span>📓 Operator notes throughout</span></div>
+  </div>
+</header>
+
+<main>
+<div class="wrap">
+
+<div class="callout"><b>🔗 This lesson is the glue.</b> It reuses, not repeats: <a href="https://claude.ai/artifact/6gUdP3ZE5BECLGFLXEhfNt">Privilege Escalation (3.1)</a>, <a href="https://claude.ai/artifact/En33QmGBjkGEpUUqWWf8hE">Active Directory (3.3)</a>, and <a href="https://claude.ai/artifact/7QGwUe5RHTc3Gq3wJpoaKe">Lateral Movement &amp; Blue Team (3.7)</a>. Have those open — here we sequence them into one objective-driven run.</p></div>
+
+<h2>What it is</h2>
+<p>An attack path (or "kill chain") is the ordered sequence of moves that gets an adversary from "outside, nothing" to "objective achieved". The classic stages: <strong>recon → initial access → execution → privilege escalation → credential access → discovery → lateral movement → persistence → actions on objective</strong>. Real breaches rarely use a single flashy exploit; they <em>chain</em> a series of small, often unremarkable steps. The red teamer's skill is choosing the quietest viable next step at each stage and knowing when to stop.</p>
+
+<h2>The path, mapped to what you already know</h2>
+<ol class="chain">
+  <li><b>Recon.</b> OSINT (<a href="redteam-osint.html">RT.3</a>) then active scanning (<a href="payloads-recon.html">P.3</a>) to find the way in. <span class="src">ATT&amp;CK TA0043 / TA0007</span></li>
+  <li><b>Initial access + execution.</b> Phishing foothold (<a href="redteam-initial-access.html">RT.4</a>), caught on your listener. <span class="src">TA0001 / TA0002</span></li>
+  <li><b>C2.</b> Upgrade the foothold to a durable beacon (<a href="redteam-c2.html">RT.5</a>). <span class="src">TA0011</span></li>
+  <li><b>Privilege escalation.</b> Local user → root/admin with linPEAS and friends (<a href="https://claude.ai/artifact/6gUdP3ZE5BECLGFLXEhfNt">3.1</a>). <span class="src">TA0004</span></li>
+  <li><b>Credential access + discovery.</b> Harvest creds and map the lab AD (<a href="https://claude.ai/artifact/En33QmGBjkGEpUUqWWf8hE">3.3</a>, BloodHound). <span class="src">TA0006 / TA0007</span></li>
+  <li><b>Lateral movement.</b> Pivot to the next host toward the goal (<a href="https://claude.ai/artifact/7QGwUe5RHTc3Gq3wJpoaKe">3.7</a>). <span class="src">TA0008</span></li>
+  <li><b>Persistence.</b> A second way back in, in case the first dies (<a href="https://claude.ai/artifact/7QGwUe5RHTc3Gq3wJpoaKe">3.7</a>). <span class="src">TA0003</span></li>
+  <li><b>Actions on objective.</b> Reach the goal from your plan (RT.1), prove it minimally, stop. <span class="src">TA0040 / exfil-proof-only</span></li>
+</ol>
+
+<h2>Hands-on · Run one path end to end in the lab</h2>
+<p>Use the <code>emulation-plan.md</code> and <code>scope.txt</code> you built in RT.1–RT.2. The objective: from an unprivileged foothold, reach the "payments" data on a second lab VM. Keep an operator log as you go — it <em>is</em> the deliverable.</p>
+<pre><span class="c"># start your engagement log — every meaningful action, timestamped</span>
+cd ~/redteam/engagement-001
+log(){ echo "$(date -u +%FT%TZ) | $*" | tee -a oplog.md; }
+
+log "foothold on lab-web01 via RT.4 payload, beacon up (RT.5)"
+
+<span class="c"># discovery — what am I, what's around me (quiet, local)</span>
+id; hostname; ip a; log "enumerated local context on lab-web01"
+
+<span class="c"># privesc (3.1) — run the enumerator, find the one misconfig</span>
+./linpeas.sh | tee privesc-lab-web01.txt
+log "linPEAS found writable sudo path -> root on lab-web01"
+
+<span class="c"># credential access + AD discovery (3.3) — lab domain only</span>
+log "pulled cached creds; running BloodHound collector vs lab.local"
+
+<span class="c"># lateral movement (3.7) — pivot to the payments box</span>
+log "reused creds to reach lab-pay01 over the lab subnet"
+
+<span class="c"># objective — prove, do not loot</span>
+log "reached payments DB on lab-pay01; captured ONE record + row count as proof. STOP."</pre>
+<div class="callout"><span>📓</span><div><b>The log is the engagement.</b> Timestamp, host, action, result — nothing fancy. When you write the report in RT.8, this file becomes the attack narrative and the timeline. Operators who don't log can't deliver, and can't help the blue team reconstruct what happened.</div></div>
+
+<h2>Knowing when to stop</h2>
+<p>The discipline that separates a professional is stopping the moment the objective is <em>proven</em>. You don't need to dump the whole payments database to show you reached it — one record and a row count prove access without creating a liability. Going further risks real data, breaks the ROE, and adds nothing to the finding. "I could have, here's the proof, I stopped" is the professional outcome.</p>
+
+<h2>Every step is also a detection opportunity</h2>
+<p>As you run the chain, note — for RT.8 — what the blue team <em>could</em> have caught at each stage: the payload execution, the beacon, the privesc command, the BloodHound collection (very noisy against AD), the lateral logon. A single detection anywhere in the chain can end the whole intrusion. That's the hopeful truth of defense: the attacker has to get every step right and quiet; the defender only has to catch one.</p>
+
+<h2>Real-world scenario</h2>
+<p>Two weeks, objective: the finance file share. Your path ends up being unglamorous and that's the point — a phished password (no exploit needed), a beacon that blended with web traffic, a local privesc from a sloppy sudo rule, BloodHound showing a short path to a service account with share access, one lateral hop, done. No zero-days, no Hollywood. The report's attack narrative reads as eight ordinary steps, each individually "not that bad", chained into full compromise. And your detection notes show the client caught <em>none</em> of them — including the BloodHound run, which should have been deafening. The single most valuable recommendation isn't about any one step; it's "you need detection coverage across the chain, because any one of these eight would have stopped us."</p>
+
+<h2>Quick check</h2>
+<details class="q"><summary>1. Why do real breaches chain many small steps instead of one big exploit?</summary><p>Small, ordinary-looking actions (a phished password, a misconfig, a reused credential) are reliable and quiet. Chained together they achieve full compromise while each individual step avoids drawing attention.</p></details>
+<details class="q"><summary>2. Why is the operator log the real deliverable?</summary><p>The timestamped record of every action becomes the report's attack narrative and timeline, and lets the blue team reconstruct exactly what happened to build detections. No log, no credible deliverable.</p></details>
+<details class="q"><summary>3. You've reached the objective database. Why stop instead of dumping it?</summary><p>Proving access needs only minimal evidence (one record, a count). Exfiltrating everything exceeds the finding, breaks the ROE, and creates real risk to the client's data for no added value.</p></details>
+<details class="q"><summary>Challenge</summary><p>Run a full chain in your lab and produce an <code>oplog.md</code> with at least six timestamped steps. For each, add a one-line note: what detection would have caught it. That annotated log is your RT.8 starting material.</p></details>
+
+<h2>Sources</h2>
+<ul class="src">
+  <li><a href="https://attack.mitre.org/" target="_blank" rel="noopener">MITRE ATT&amp;CK tactics (the kill-chain stages)</a></li>
+  <li><a href="https://github.com/BloodHoundAD/BloodHound" target="_blank" rel="noopener">BloodHound — AD attack-path mapping</a></li>
+  <li><a href="https://www.lockheedmartin.com/en-us/capabilities/cyber/cyber-kill-chain.html" target="_blank" rel="noopener">Lockheed Martin Cyber Kill Chain (background)</a></li>
+</ul>
+
+<div class="backlinks">
+  <a href="redteam-evasion.html">← Evasion & OPSEC</a>
+  <a href="redteam-reporting.html">Next: Reporting, debriefs & purple teaming →</a>
+</div>
+
+</div>
+</main>
+<footer><div>Red Team RT.7 · part of the <a href="index.html">Ethical Edge</a> course.</div></footer>
+<script src="assets/theme.js"></script>
+<script src="assets/progress.js"></script>
+<script src="assets/course.js"></script>
+</body>
+</html>
