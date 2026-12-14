@@ -83,3 +83,12 @@
     P.onChange(render); render();
   });
 })();
+
+/* Lesson pages get step N of M + prev/next from assets/course.js. Load it if the page didn't. */
+(function(){
+  var me = document.currentScript && document.currentScript.src;
+  if (!me || window.EECourse || document.querySelector('script[src*="course.js"]')) return;
+  var s = document.createElement('script');
+  s.src = me.replace(/progress\.js(\?.*)?$/, 'course.js');
+  document.head.appendChild(s);
+})();
