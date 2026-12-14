@@ -125,6 +125,19 @@
    "doc": "https://claude.ai/artifact/FLdTFZVqe4WRJFcMNBjFRv"
   },
   {
+   "id": "1.4+",
+   "section": "level1",
+   "title": "Real Malware Casebook",
+   "blurb": "WannaCry, NotPetya, Mirai, Emotet, Stuxnet, LockBit, Pegasus and more: what each did, how it was caught. Then write YARA rules for them.",
+   "tags": [
+    "case studies",
+    "YARA",
+    "Sigma",
+    "IOCs"
+   ],
+   "page": "malware-casebook.html"
+  },
+  {
    "id": "1.5",
    "section": "level1",
    "title": "Network Sniffing & MITM",
@@ -634,6 +647,206 @@
    ],
    "doc": "https://claude.ai/artifact/6pxDt9nHrtr3kSxHRMrBjh"
   }
+ ],
+ "paths": [
+  {
+   "id": "start",
+   "label": "Start here",
+   "color": "--accent",
+   "blurb": "Never hacked anything? Begin here. Build the lab, learn the everyday attacks, try your first web exploits, then lock down your own home.",
+   "lessons": [
+    "0.1",
+    "1.1",
+    "1.2",
+    "1.2+",
+    "1.3",
+    "1.4",
+    "1.4+",
+    "1.5",
+    "1.6",
+    "2.2a",
+    "2.2b",
+    "2.4",
+    "C.2"
+   ],
+   "who": "Total beginners. No terminal or security experience needed.",
+   "outcome": "Set up a safe lab, explain the common attacks, land your first SQLi and XSS, and lock down your own home.",
+   "time": "~18 hrs",
+   "cert": "CompTIA Security+ groundwork"
+  },
+  {
+   "id": "redteam",
+   "label": "Red Team",
+   "color": "--advanced",
+   "blurb": "Think and work like a professional attacker: rules of engagement, recon, the web and AD attacks, the payloads, C2 and a full attack path, ending in a pentest report.",
+   "lessons": [
+    "0.1",
+    "RT.1",
+    "RT.2",
+    "1.1",
+    "1.2",
+    "1.3",
+    "1.5",
+    "2.2a",
+    "2.2b",
+    "2.2c",
+    "2.3",
+    "2.4",
+    "2.6",
+    "2.8",
+    "3.1",
+    "3.2",
+    "3.3",
+    "3.5",
+    "3.7",
+    "P.3",
+    "RT.3",
+    "RT.4",
+    "P.2",
+    "P.1",
+    "RT.5",
+    "RT.6",
+    "P.4",
+    "RT.7",
+    "RT.8",
+    "RT.9",
+    "C.1"
+   ],
+   "who": "People who want to be pentesters or red teamers. Do Start here first if the terminal is new to you.",
+   "outcome": "Run a scoped, authorized engagement end to end, from recon to foothold to domain to report.",
+   "time": "~45 hrs",
+   "cert": "OSCP, PNPT, CRTO"
+  },
+  {
+   "id": "blueteam",
+   "label": "Blue Team / Defender",
+   "color": "--capstone",
+   "blurb": "Catch it and stop it. Phishing, malware, spyware, misconfigs, DDoS, cloud, ransomware and supply-chain defense, then hunt the techniques real groups use.",
+   "lessons": [
+    "0.1",
+    "1.1",
+    "1.2",
+    "1.2+",
+    "1.4",
+    "1.4+",
+    "1.5",
+    "1.6",
+    "2.7",
+    "2.9",
+    "3.4",
+    "3.7",
+    "3.8",
+    "3.9",
+    "3.10",
+    "3.11",
+    "RT.5",
+    "RT.6",
+    "RT.8",
+    "C.1",
+    "C.2"
+   ],
+   "who": "Aspiring SOC analysts, sysadmins, and anyone who'd rather build the wall.",
+   "outcome": "Spot and harden against these attacks, and write a detection for each technique.",
+   "time": "~28 hrs",
+   "cert": "CompTIA CySA+, BTL1"
+  },
+  {
+   "id": "web",
+   "label": "Web App & Bug Bounty",
+   "color": "--intermediate",
+   "blurb": "For developers and bug hunters: every web vulnerability from SQLi to SSRF, API attacks, injection payloads by hand, and how to report and fix what you find.",
+   "lessons": [
+    "0.1",
+    "RT.2",
+    "1.1",
+    "1.5",
+    "2.2a",
+    "2.2b",
+    "2.2c",
+    "2.2d",
+    "2.2e",
+    "2.3",
+    "2.4",
+    "2.5",
+    "2.6",
+    "2.7",
+    "2.8",
+    "2.9",
+    "3.5",
+    "3.10",
+    "P.3",
+    "P.2",
+    "RT.9",
+    "C.1"
+   ],
+   "who": "Developers, and anyone who wants to hunt bugs for bounties.",
+   "outcome": "Find, prove, fix and report OWASP Top 10 style bugs in real code.",
+   "time": "~30 hrs",
+   "cert": "PortSwigger BSCP, OSWA"
+  },
+  {
+   "id": "ir",
+   "label": "Incident Response & Forensics",
+   "color": "#3b8fd6",
+   "blurb": "Something already happened. Read the logs, triage the malware, trace the C2 beacon and the persistence, recover from ransomware, then write it up.",
+   "lessons": [
+    "0.1",
+    "1.1",
+    "1.4",
+    "1.4+",
+    "1.2+",
+    "1.5",
+    "1.6",
+    "2.7",
+    "3.7",
+    "3.8",
+    "P.1",
+    "RT.5",
+    "RT.6",
+    "3.9",
+    "3.10",
+    "3.11",
+    "RT.8",
+    "C.1"
+   ],
+   "who": "Defenders who want to be the person called when something goes wrong.",
+   "outcome": "Triage an incident: logs, malware, C2, persistence, recovery, and a clean incident report.",
+   "time": "~25 hrs",
+   "cert": "GCIH, BTL1, CySA+"
+  },
+  {
+   "id": "privacy",
+   "label": "Privacy & Home Security",
+   "color": "--beginner",
+   "blurb": "No hacking career needed. Spot scams, kill weak passwords, find spyware, survive ransomware, then secure your home network and go private online.",
+   "lessons": [
+    "1.1",
+    "1.2",
+    "1.2+",
+    "1.3",
+    "1.4",
+    "1.5",
+    "1.6",
+    "3.9",
+    "C.2",
+    "C.3"
+   ],
+   "who": "Anyone. Families, non-techies, people who think they're being watched.",
+   "outcome": "Lock down your accounts, devices and home network, and spot a scam on sight.",
+   "time": "~10 hrs",
+   "cert": "No cert, just a safer life"
+  },
+  {
+   "id": "all",
+   "label": "Full course",
+   "color": "--muted",
+   "blurb": "Every lesson, start to finish, in order. The completionist route.",
+   "lessons": [],
+   "who": "Completionists.",
+   "outcome": "Finish every lesson, lab and track. The whole thing.",
+   "time": "~70 hrs",
+   "cert": "All of the above"
+  }
  ]
 }
 /*END-COURSE-DATA*/;
@@ -645,27 +858,51 @@
     l.step = i + 1; l.sec = secById[l.section]; l.sec.lessons.push(l); byId[l.id] = l;
   });
 
+  /* Learning paths: each is an ordered subset of lessons ("all" = every lesson). */
+  var PKEY = 'ee-path', pathById = {};
+  DATA.paths.forEach(function(p){
+    p.list = p.id === 'all' ? lessons.slice() : p.lessons.map(function(id){ return byId[id]; });
+    pathById[p.id] = p;
+  });
+  function getPath(id){ return pathById[id] || pathById.all; }
+  function currentPath(){
+    var m = /[?&]path=([\w-]+)/.exec(location.search);
+    if (m && pathById[m[1]]){ try{ localStorage.setItem(PKEY, m[1]); }catch(e){} return pathById[m[1]]; }
+    var v = null; try{ v = localStorage.getItem(PKEY); }catch(e){}
+    return getPath(v);
+  }
+  function setPath(id){ try{ localStorage.setItem(PKEY, getPath(id).id); }catch(e){} }
+  var pathListeners = [];
+  function fireAll(){ pathListeners.forEach(function(f){ try{ f(); }catch(e){} }); }
+  /* The path to walk for a lesson: your chosen path if it contains the lesson, else the full course. */
+  function pathFor(id){ var p = currentPath(); return p.list.indexOf(byId[id]) >= 0 ? p : pathById.all; }
+  function pos(p, id){ return p.list.indexOf(byId[id]); }
+
+  function cvar(c){ return c.indexOf('--') === 0 ? 'var(' + c + ')' : c; }
   function url(l){ return l.page || ('lesson.html?id=' + encodeURIComponent(l.id)); }
   function esc(s){ return String(s).replace(/[&<>"']/g, function(c){ return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]; }); }
   function prog(){ return window.EEProgress ? window.EEProgress.state() : {lessons:{}}; }
-  function doneCount(){
-    var s = prog(), n = 0;
-    lessons.forEach(function(l){ if ((s.lessons[l.id] || {}).done) n++; });
-    return n;
+  function isDone(l, s){ return !!((s || prog()).lessons[l.id] || {}).done; }
+  function doneCount(p){
+    var s = prog(); return (p || pathById.all).list.filter(function(l){ return isDone(l, s); }).length;
   }
-  /* First lesson not marked done, in course order. */
-  function nextUp(){
-    var s = prog();
-    for (var i = 0; i < lessons.length; i++) if (!(s.lessons[lessons[i].id] || {}).done) return lessons[i];
+  /* First lesson not marked done in the given path (optionally only those passing filter). */
+  function nextUp(p, filter){
+    var s = prog(), L = (p || pathById.all).list;
+    for (var i = 0; i < L.length; i++) if ((!filter || filter(L[i])) && !isDone(L[i], s)) return L[i];
     return null;
   }
 
   var C = window.EECourse = {
-    sections: DATA.sections, lessons: lessons, total: lessons.length,
+    sections: DATA.sections, lessons: lessons, total: lessons.length, paths: DATA.paths,
     get: function(id){ return byId[id] || null; },
-    prev: function(id){ var l = byId[id]; return l && l.step > 1 ? lessons[l.step - 2] : null; },
-    next: function(id){ var l = byId[id]; return l && l.step < lessons.length ? lessons[l.step] : null; },
-    url: url, esc: esc, nextUp: nextUp, doneCount: doneCount
+    path: getPath, currentPath: currentPath, setPath: function(id){ setPath(id); fireAll(); },
+    onPathChange: function(f){ pathListeners.push(f); },
+    pathFor: pathFor,
+    prev: function(id, p){ p = p || pathFor(id); var i = pos(p, id); return i > 0 ? p.list[i - 1] : null; },
+    next: function(id, p){ p = p || pathFor(id); var i = pos(p, id); return i >= 0 && i < p.list.length - 1 ? p.list[i + 1] : null; },
+    stepIn: function(id, p){ return pos(p || pathFor(id), id) + 1; },
+    url: url, esc: esc, cvar: cvar, nextUp: nextUp, doneCount: doneCount, isDone: isDone
   };
 
   var CSS = '' +
@@ -675,6 +912,7 @@
   '.ee-cbar .ee-sec{color:var(--c);border:1px solid color-mix(in srgb,var(--c) 45%,var(--border));border-radius:999px;padding:2px 9px}' +
   '.ee-cbar .ee-track{flex:1;min-width:120px;height:6px;border-radius:99px;background:var(--surface-2);overflow:hidden}' +
   '.ee-cbar .ee-track i{display:block;height:100%;background:var(--c);transition:width .3s}' +
+  '.ee-cbar .ee-off{padding-top:0;color:var(--muted);font-size:11.5px}.ee-cbar .ee-off a{text-decoration:underline}' +
   '.ee-cbar a{color:var(--muted);text-decoration:none}.ee-cbar a:hover{color:var(--text)}' +
   '.ee-pn{max-width:760px;margin:34px auto 10px;padding:0 22px;display:grid;grid-template-columns:1fr 1fr;gap:12px}' +
   '.ee-pn a{display:block;text-decoration:none;border:1px solid var(--border);background:var(--surface);border-radius:12px;padding:14px 16px;transition:.15s}' +
@@ -691,34 +929,35 @@
     if (!l || document.querySelector('.ee-cbar')) return;
     var st = document.createElement('style'); st.textContent = CSS; document.head.appendChild(st);
     var color = 'var(' + l.sec.color + ')';
-
     var bar = document.createElement('div');
     bar.className = 'ee-cbar'; bar.style.setProperty('--c', color);
-    bar.innerHTML = '<div class="ee-cbar-in"><span>Step <b>' + l.step + '</b> of ' + lessons.length + '</span>' +
-      '<span class="ee-sec">' + esc(l.sec.label) + '</span>' +
-      '<span class="ee-track" title="Course progress"><i></i></span><span class="ee-done"></span>' +
-      '<a href="index.html#' + l.section + '">All lessons ↗</a></div>';
     var nav = document.querySelector('body > nav');
     if (nav && nav.nextSibling) nav.parentNode.insertBefore(bar, nav.nextSibling); else document.body.insertBefore(bar, document.body.firstChild);
-
-    var p = C.prev(id), n = C.next(id);
     var pn = document.createElement('div'); pn.setAttribute('role', 'navigation');
     pn.className = 'ee-pn'; pn.setAttribute('aria-label', 'Lesson navigation'); pn.style.setProperty('--c', color);
-    var h = '';
-    if (p) h += '<a class="pv" href="' + esc(url(p)) + '"><span class="k">← Previous · ' + esc(p.id) + '</span><span class="t">' + esc(p.title) + '</span></a>';
-    if (n) h += '<a class="nx' + (p ? '' : ' solo') + '" href="' + esc(url(n)) + '"><span class="k">Next up · ' + esc(n.id) + ' →</span><span class="t">' + esc(n.title) + '</span></a>';
-    else h += '<a class="nx' + (p ? '' : ' solo') + '" href="index.html#download"><span class="k">Course complete →</span><span class="t">Back to the course</span></a>';
-    pn.innerHTML = h;
     var main = document.querySelector('main');
     if (main) main.parentNode.insertBefore(pn, main.nextSibling); else document.body.appendChild(pn);
 
-    function render(){
-      var d = doneCount();
-      bar.querySelector('.ee-track i').style.width = Math.round(d / lessons.length * 100) + '%';
-      bar.querySelector('.ee-done').textContent = d + '/' + lessons.length + ' done';
+    function build(){
+      var path = pathFor(id), chosen = currentPath(), off = path !== chosen;
+      var pname = path.id === 'all' ? 'Full course' : esc(path.label) + ' path';
+      bar.innerHTML = '<div class="ee-cbar-in"><span>' + pname + ' · Step <b>' + C.stepIn(id, path) + '</b> of ' + path.list.length + '</span>' +
+        '<span class="ee-sec">' + esc(l.sec.label) + '</span>' +
+        '<span class="ee-track" title="Path progress"><i></i></span><span class="ee-done"></span>' +
+        '<a href="index.html#paths">Switch path ↗</a></div>' +
+        (off ? '<div class="ee-cbar-in ee-off">This lesson isn\'t in your ' + esc(chosen.label) + ' path, so Next/Previous follow the full course. <a href="index.html?path=' + chosen.id + '#paths">Back to my path</a></div>' : '');
+      var p = C.prev(id, path), n = C.next(id, path), h = '';
+      if (p) h += '<a class="pv" href="' + esc(url(p)) + '"><span class="k">← Previous · ' + esc(p.id) + '</span><span class="t">' + esc(p.title) + '</span></a>';
+      if (n) h += '<a class="nx' + (p ? '' : ' solo') + '" href="' + esc(url(n)) + '"><span class="k">Next up · ' + esc(n.id) + ' →</span><span class="t">' + esc(n.title) + '</span></a>';
+      else h += '<a class="nx' + (p ? '' : ' solo') + '" href="index.html#paths"><span class="k">' + pname + ' complete →</span><span class="t">Pick your next path</span></a>';
+      pn.innerHTML = h;
+      var d = doneCount(path);
+      bar.querySelector('.ee-track i').style.width = Math.round(d / path.list.length * 100) + '%';
+      bar.querySelector('.ee-done').textContent = d + '/' + path.list.length + ' done';
     }
-    render();
-    if (window.EEProgress) window.EEProgress.onChange(render);
+    build();
+    if (window.EEProgress) window.EEProgress.onChange(build);
+    pathListeners.push(build);
   }
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', inject); else inject();
 })();
