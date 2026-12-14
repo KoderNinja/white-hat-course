@@ -162,6 +162,37 @@ footer{border-top:1px solid var(--border);padding:40px 0 60px;margin-top:20px}
 .card-cell.is-opened:not(.is-done) .done-toggle::before{content:"";display:inline-block;width:7px;height:7px;border-radius:50%;background:var(--c);margin-right:6px;vertical-align:1px}
 .card-cell .card-top{padding-right:120px}
 .card-extra{font-family:var(--mono);font-size:11.5px;color:var(--muted)}
+/* learning paths */
+.nav-links a{white-space:nowrap}
+.paths-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(320px,1fr));gap:18px}
+.path-card{--c:var(--accent);background:var(--surface);border:1px solid var(--border);border-top:3px solid var(--c);border-radius:var(--radius);padding:22px;box-shadow:var(--shadow);display:flex;flex-direction:column;gap:10px;position:relative}
+.path-card.is-current{border-color:var(--c);box-shadow:0 0 0 2px color-mix(in srgb,var(--c) 35%,transparent),var(--shadow)}
+.path-card h3{font-family:var(--display);font-size:21px}
+.path-card .pmeta{display:flex;flex-wrap:wrap;gap:6px;font-family:var(--mono);font-size:11.5px}
+.path-card .pmeta span{border:1px solid var(--border);border-radius:999px;padding:2px 9px;color:var(--muted)}
+.path-card .pmeta .cert{color:var(--c);border-color:color-mix(in srgb,var(--c) 45%,var(--border))}
+.path-card p{color:var(--muted);font-size:14.5px}
+.path-card dl{font-size:13.5px;display:grid;gap:6px}
+.path-card dt{font-family:var(--mono);font-size:11px;letter-spacing:.8px;text-transform:uppercase;color:var(--muted)}
+.path-card dd{margin:0 0 4px}
+.path-card .pbar{height:6px;border-radius:99px;background:var(--surface-2);overflow:hidden}
+.path-card .pbar i{display:block;height:100%;background:var(--c)}
+.path-card .pfoot{display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin-top:auto;padding-top:6px}
+.path-card .pfoot .btn{padding:10px 14px;font-size:13px}
+.path-card .pick{font-family:var(--mono);font-size:12px;color:var(--muted);background:none;border:1px solid var(--border);border-radius:8px;padding:9px 12px;cursor:pointer}
+.path-card .pick:hover{border-color:var(--c);color:var(--text)}
+.path-card .here{position:absolute;top:14px;right:16px;font-family:var(--mono);font-size:11px;color:var(--c)}
+.path-card details summary{cursor:pointer;font-family:var(--mono);font-size:12px;color:var(--muted)}
+.path-card ol{margin:8px 0 0 20px;font-size:13px;color:var(--muted)}
+.path-card ol li.done{color:var(--text)}
+.path-card ol li.done::marker{color:var(--c)}
+.card-cell.off-path{opacity:.42;transition:opacity .2s}
+.card-cell.off-path:hover{opacity:1}
+.path-filter{font-family:var(--mono);font-size:12px;color:var(--muted);margin:-18px 0 26px}
+.path-filter b{color:var(--text)}
+.dl-paths{display:flex;flex-wrap:wrap;gap:8px;margin-top:16px}
+.dl-paths a{font-family:var(--mono);font-size:12px;text-decoration:none;color:var(--text);border:1px solid var(--border);border-radius:8px;padding:7px 11px}
+.dl-paths a:hover{border-color:var(--accent)}
 /* course order: step numbers, per-section progress, download */
 .step-no{font-family:var(--mono);font-size:11px;color:var(--muted);margin-right:auto}
 .sec-prog{display:flex;flex-wrap:wrap;gap:8px;margin-top:16px}
@@ -186,8 +217,8 @@ footer{border-top:1px solid var(--border);padding:40px 0 60px;margin-top:20px}
   <div class="wrap nav-inner">
     <a href="#top" class="brand"><span class="mark">#</span>Ethical&nbsp;Edge</a>
     <div class="nav-links">
+      <a href="#paths">Paths</a>
       <a href="#progress">Progress</a>
-      <a href="#start">Start</a>
       <a href="#level1">Beginner</a>
       <a href="#level2">Web</a>
       <a href="#level3">Advanced</a>
@@ -238,6 +269,19 @@ footer{border-top:1px solid var(--border);padding:40px 0 60px;margin-top:20px}
     </div>
   </div>
 </section>
+
+<section id="paths">
+  <div class="wrap">
+    <div class="sec-head">
+      <div class="sec-tag">Choose where you're headed</div>
+      <h2>Pick your path</h2>
+      <p>Every path is an ordered run through the lessons that matter for that goal. Pick one and the step counter, Next/Previous buttons and "Continue" all follow it. Switch any time; your progress carries over because it's saved per lesson.</p>
+    </div>
+    <div class="paths-grid" id="pathsGrid"></div>
+  </div>
+</section>
+
+<div class="divider"></div>
 
 <section id="start">
   <div class="wrap">
@@ -678,6 +722,7 @@ footer{border-top:1px solid var(--border);padding:40px 0 60px;margin-top:20px}
         <p>Unzip it, then run <code>python3 -m http.server</code> inside the folder and open <code>localhost:8000</code> to browse it like the live site.</p>
         <a class="btn btn-primary" id="dlBtn" href="downloads/ethical-edge-course.zip" download>Download the course (.zip)</a>
         <p class="fine" id="dlNote">Built fresh on every deploy, so it always matches the site.</p>
+        <div class="dl-paths" id="dlPaths"></div>
       </div>
       <ul>
         <li>All on-site lessons (field report, DDoS, ransomware, supply chain, hacker groups, Payload Playbook)</li>
@@ -798,42 +843,103 @@ footer{border-top:1px solid var(--border);padding:40px 0 60px;margin-top:20px}
 })();
 </script>
 <script>
-/* Course order: step numbers on cards, hero "continue" button, per-section progress, download fallback. */
+/* Learning paths: path picker, path-aware step numbers / hero / up next, per-section progress, downloads. */
 (function(){
   var C = window.EECourse, P = window.EEProgress; if (!C) return;
+  var esc = C.esc;
+  function onPage(l){ return !!document.querySelector('#' + l.section + ' .lesson-no'); }
+  function live(p){ return p.list.filter(onPage); }
+
+  /* step label holder on each card */
+  var cardMap = {};
   [].forEach.call(document.querySelectorAll('.card .lesson-no'), function(no){
-    var l = C.get(no.textContent.trim()); if (!l) return;
-    var s = document.createElement('span'); s.className = 'step-no'; s.textContent = 'step ' + l.step;
+    var id = no.textContent.trim(), l = C.get(id); if (!l) return;
+    var s = document.createElement('span'); s.className = 'step-no';
     no.parentNode.insertBefore(s, no.nextSibling);
+    cardMap[id] = {step: s, cell: no.closest('.card-cell') || no.closest('.card')};
   });
   var cards = document.querySelectorAll('.grid .lesson-no').length;
   var stat = document.querySelector('.stats .stat .n'); if (stat && cards) stat.textContent = cards;
 
   var box = document.querySelector('.prog-box'), chips = document.createElement('div');
   chips.className = 'sec-prog'; if (box) box.appendChild(chips);
-  function onPage(l){ var c = document.querySelector('#' + l.section + ' .lesson-no'); return !!c; }
+  var grid = document.getElementById('pathsGrid');
+
+  /* "Showing your X path" note above each level grid */
+  var notes = [];
+  [].forEach.call(document.querySelectorAll('section.level .level-sub'), function(sub){
+    var n = document.createElement('div'); n.className = 'path-filter'; sub.parentNode.insertBefore(n, sub.nextSibling); notes.push(n);
+  });
+
+  function renderPaths(cur, st){
+    grid.innerHTML = C.paths.map(function(p){
+      var L = live(p), d = L.filter(function(l){ return C.isDone(l, st); }).length, nx = C.nextUp(p, onPage);
+      var go = nx ? (d ? 'Continue: ' + esc(nx.id) : 'Start: ' + esc(nx.id)) : 'Review';
+      var href = nx ? C.url(nx) : '#progress';
+      var list = L.map(function(l){ return '<li' + (C.isDone(l, st) ? ' class="done"' : '') + '><a href="' + esc(C.url(l)) + '" data-path="' + p.id + '">' + esc(l.id) + ' ' + esc(l.title) + '</a></li>'; }).join('');
+      return '<article class="path-card' + (p === cur ? ' is-current' : '') + '" style="--c:' + C.cvar(p.color) + '">' +
+        (p === cur ? '<span class="here">● your path</span>' : '') +
+        '<h3>' + esc(p.label) + '</h3>' +
+        '<div class="pmeta"><span>' + L.length + ' lessons</span><span>' + esc(p.time) + '</span><span class="cert">' + esc(p.cert) + '</span></div>' +
+        '<p>' + esc(p.blurb) + '</p>' +
+        '<dl><dt>Who it\'s for</dt><dd>' + esc(p.who) + '</dd><dt>You\'ll be able to</dt><dd>' + esc(p.outcome) + '</dd></dl>' +
+        '<div class="pbar" title="' + d + ' of ' + L.length + ' done"><i style="width:' + (L.length ? Math.round(d / L.length * 100) : 0) + '%"></i></div>' +
+        '<details><summary>' + d + '/' + L.length + ' done · see the lesson order</summary><ol>' + list + '</ol></details>' +
+        '<div class="pfoot"><a class="btn btn-primary" href="' + esc(href) + '" data-path="' + p.id + '">' + go + ' &rarr;</a>' +
+        (p === cur ? '' : '<button type="button" class="pick" data-path="' + p.id + '">Make this my path</button>') + '</div>' +
+        '</article>';
+    }).join('');
+  }
+  grid.addEventListener('click', function(e){
+    var t = e.target.closest('[data-path]'); if (!t) return;
+    C.setPath(t.getAttribute('data-path'));
+    if (t.tagName === 'BUTTON') render();
+  });
+
   function render(){
-    var st = P ? P.state() : {lessons:{}}, next = null, h = '';
-    C.lessons.forEach(function(l){ if (!next && onPage(l) && !(st.lessons[l.id] || {}).done) next = l; });
-    var go = document.getElementById('heroGo');
+    var st = P ? P.state() : {lessons:{}}, cur = C.currentPath(), L = live(cur), all = cur.id === 'all';
+    renderPaths(cur, st);
+    Object.keys(cardMap).forEach(function(id){
+      var c = cardMap[id], i = L.indexOf(C.get(id));
+      c.step.textContent = i >= 0 ? 'step ' + (i + 1) + (all ? '' : ' · ' + cur.label) : '';
+      if (c.cell) c.cell.classList.toggle('off-path', !all && i < 0);
+    });
+    notes.forEach(function(n){
+      n.innerHTML = all ? '' : 'Highlighting your <b>' + esc(cur.label) + '</b> path. Faded lessons aren\'t in it. <a href="#paths">Switch path</a>';
+    });
+    var next = C.nextUp(cur, onPage), go = document.getElementById('heroGo');
     if (go){
-      var any = C.doneCount() > 0;
-      if (next){ go.href = C.url(next); go.innerHTML = (any ? 'Continue: ' : 'Start lesson ') + C.esc(next.id) + (any ? ' ' + C.esc(next.title) : '') + ' &rarr;'; }
-      else { go.href = '#capstone'; go.textContent = 'Course complete. Review the capstones'; }
+      var any = L.some(function(l){ return C.isDone(l, st); });
+      if (next){ go.href = C.url(next); go.innerHTML = (any ? 'Continue: ' : 'Start lesson ') + esc(next.id) + (any ? ' ' + esc(next.title) : '') + ' &rarr;'; }
+      else { go.href = '#paths'; go.textContent = cur.label + ' complete. Pick another path'; }
     }
+    var nx = document.getElementById('progNext');
+    if (nx){
+      nx.innerHTML = next ? 'Up next ' + (all ? 'in the <b>full course</b>' : 'on your <b>' + esc(cur.label) + '</b> path') + ': <a href="' + esc(C.url(next)) + '">' + esc(next.id) + ' ' + esc(next.title) + '</a> · <a href="#paths">switch</a>'
+                          : 'You finished ' + (all ? 'the whole course' : 'the ' + esc(cur.label) + ' path') + '. <a href="#paths">Pick another</a>';
+    }
+    var h = '';
     C.sections.forEach(function(sec){
       var ls = sec.lessons.filter(onPage); if (!ls.length) return;
-      var d = ls.filter(function(l){ return (st.lessons[l.id] || {}).done; }).length;
-      h += '<a href="#' + sec.id + '" style="--c:var(' + sec.color + ')"' + (d === ls.length ? ' class="full"' : '') + '>' + C.esc(sec.label) +
+      var d = ls.filter(function(l){ return C.isDone(l, st); }).length;
+      h += '<a href="#' + sec.id + '" style="--c:var(' + sec.color + ')"' + (d === ls.length ? ' class="full"' : '') + '>' + esc(sec.label) +
         ' <i><b style="width:' + Math.round(d / ls.length * 100) + '%"></b></i> ' + d + '/' + ls.length + '</a>';
     });
     chips.innerHTML = h;
   }
-  render(); if (P){ P.onChange(render); } window.addEventListener('storage', render); window.addEventListener('pageshow', render);
+  render(); if (P) P.onChange(render); C.onPathChange(render);
+  window.addEventListener('storage', render); window.addEventListener('pageshow', render);
 
-  /* If the deploy-time zip isn't there (e.g. opened from disk), fall back to the GitHub archive. */
-  var dl = document.getElementById('dlBtn'), GH = 'https://github.com/KoderNinja/white-hat-course/archive/refs/heads/main.zip';
-  function fallback(){ dl.href = GH; document.getElementById('dlNote').textContent = 'Downloads the full course repo from GitHub (lesson pages, labs, setup script and the course index).'; }
+  /* Downloads: full zip + one per path. Deploy builds them; fall back to the GitHub archive if missing. */
+  var dl = document.getElementById('dlBtn'), dp = document.getElementById('dlPaths'), GH = 'https://github.com/KoderNinja/white-hat-course/archive/refs/heads/main.zip';
+  if (dp) dp.innerHTML = '<span class="fine" style="width:100%;margin:0">Or just one path:</span>' + C.paths.filter(function(p){ return p.id !== 'all'; }).map(function(p){
+    return '<a href="downloads/ethical-edge-' + p.id + '.zip" download>' + esc(p.label) + '</a>';
+  }).join('');
+  function fallback(){
+    dl.href = GH;
+    document.getElementById('dlNote').textContent = 'Downloads the full course repo from GitHub (lesson pages, labs, setup script and the course index).';
+    if (dp) dp.style.display = 'none';
+  }
   if (dl){
     if (location.protocol === 'file:') fallback();
     else fetch(dl.getAttribute('href'), {method:'HEAD'}).then(function(r){
