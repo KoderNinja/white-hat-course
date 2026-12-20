@@ -162,6 +162,53 @@ footer{border-top:1px solid var(--border);padding:40px 0 60px;margin-top:20px}
 .card-cell.is-opened:not(.is-done) .done-toggle::before{content:"";display:inline-block;width:7px;height:7px;border-radius:50%;background:var(--c);margin-right:6px;vertical-align:1px}
 .card-cell .card-top{padding-right:120px}
 .card-extra{font-family:var(--mono);font-size:11.5px;color:var(--muted)}
+/* learning paths */
+.nav-links a{white-space:nowrap}
+.paths-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(320px,1fr));gap:18px}
+.path-card{--c:var(--accent);background:var(--surface);border:1px solid var(--border);border-top:3px solid var(--c);border-radius:var(--radius);padding:22px;box-shadow:var(--shadow);display:flex;flex-direction:column;gap:10px;position:relative}
+.path-card.is-current{border-color:var(--c);box-shadow:0 0 0 2px color-mix(in srgb,var(--c) 35%,transparent),var(--shadow)}
+.path-card h3{font-family:var(--display);font-size:21px}
+.path-card .pmeta{display:flex;flex-wrap:wrap;gap:6px;font-family:var(--mono);font-size:11.5px}
+.path-card .pmeta span{border:1px solid var(--border);border-radius:999px;padding:2px 9px;color:var(--muted)}
+.path-card .pmeta .cert{color:var(--c);border-color:color-mix(in srgb,var(--c) 45%,var(--border))}
+.path-card p{color:var(--muted);font-size:14.5px}
+.path-card dl{font-size:13.5px;display:grid;gap:6px}
+.path-card dt{font-family:var(--mono);font-size:11px;letter-spacing:.8px;text-transform:uppercase;color:var(--muted)}
+.path-card dd{margin:0 0 4px}
+.path-card .pbar{height:6px;border-radius:99px;background:var(--surface-2);overflow:hidden}
+.path-card .pbar i{display:block;height:100%;background:var(--c)}
+.path-card .pfoot{display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin-top:auto;padding-top:6px}
+.path-card .pfoot .btn{padding:10px 14px;font-size:13px}
+.path-card .pick{font-family:var(--mono);font-size:12px;color:var(--muted);background:none;border:1px solid var(--border);border-radius:8px;padding:9px 12px;cursor:pointer}
+.path-card .pick:hover{border-color:var(--c);color:var(--text)}
+.path-card .here{position:absolute;top:14px;right:16px;font-family:var(--mono);font-size:11px;color:var(--c)}
+.path-card details summary{cursor:pointer;font-family:var(--mono);font-size:12px;color:var(--muted)}
+.path-card ol{margin:8px 0 0 20px;font-size:13px;color:var(--muted)}
+.path-card ol li.done{color:var(--text)}
+.path-card ol li.done::marker{color:var(--c)}
+.card-cell.off-path{opacity:.42;transition:opacity .2s}
+.card-cell.off-path:hover{opacity:1}
+.path-filter{font-family:var(--mono);font-size:12px;color:var(--muted);margin:-18px 0 26px}
+.path-filter b{color:var(--text)}
+.dl-paths{display:flex;flex-wrap:wrap;gap:8px;margin-top:16px}
+.dl-paths a{font-family:var(--mono);font-size:12px;text-decoration:none;color:var(--text);border:1px solid var(--border);border-radius:8px;padding:7px 11px}
+.dl-paths a:hover{border-color:var(--accent)}
+/* course order: step numbers, per-section progress, download */
+.step-no{font-family:var(--mono);font-size:11px;color:var(--muted);margin-right:auto}
+.sec-prog{display:flex;flex-wrap:wrap;gap:8px;margin-top:16px}
+.sec-prog a{--c:var(--accent);display:flex;align-items:center;gap:8px;text-decoration:none;font-family:var(--mono);font-size:12px;color:var(--muted);border:1px solid var(--border);border-radius:999px;padding:5px 11px;background:var(--surface)}
+.sec-prog a:hover{border-color:var(--c);color:var(--text)}
+.sec-prog a i{display:inline-block;width:46px;height:5px;border-radius:9px;background:var(--surface-2);overflow:hidden;position:relative}
+.sec-prog a i b{position:absolute;inset:0 auto 0 0;background:var(--c)}
+.sec-prog a.full{border-color:var(--c);color:var(--text)}
+.dl{display:grid;grid-template-columns:1.2fr 1fr;gap:28px;background:var(--surface);border:1px solid var(--border);border-radius:var(--radius);padding:34px;box-shadow:var(--shadow);align-items:start}
+.dl h3{font-family:var(--display);font-size:24px;margin-bottom:12px}
+.dl p{color:var(--muted);margin-bottom:16px}
+.dl ul{list-style:none;padding:0;margin:0;display:grid;gap:8px;font-size:14.5px}
+.dl li{padding-left:22px;position:relative}
+.dl li::before{content:"✓";position:absolute;left:0;color:var(--accent);font-weight:700}
+.dl .fine{font-size:13px;color:var(--muted);margin-top:14px}
+@media(max-width:820px){.dl{grid-template-columns:1fr;padding:24px}}
 </style>
 </head>
 <body>
@@ -170,15 +217,20 @@ footer{border-top:1px solid var(--border);padding:40px 0 60px;margin-top:20px}
   <div class="wrap nav-inner">
     <a href="#top" class="brand"><span class="mark">#</span>Ethical&nbsp;Edge</a>
     <div class="nav-links">
+      <a href="dashboard.html">Dashboard</a>
+      <a href="#platform">Learn</a>
+      <a href="#paths">Paths</a>
       <a href="#progress">Progress</a>
-      <a href="#start">Start</a>
       <a href="#level1">Beginner</a>
       <a href="#level2">Web</a>
       <a href="#level3">Advanced</a>
       <a href="#payloads">Payloads</a>
+      <a href="#redteam">Red Team</a>
       <a href="#capstone">Capstone</a>
-      <a href="practice.html">The Range</a>
+      <a href="cyber-range.html">Cyber Range</a>
+      <a href="terminal.html">Terminal</a>
       <a href="labs.html">Code Labs</a>
+      <a href="#download">Download</a>
       <button class="theme-btn" id="themeBtn" aria-label="Toggle theme">theme</button>
     </div>
   </div>
@@ -190,12 +242,13 @@ footer{border-top:1px solid var(--border);padding:40px 0 60px;margin-top:20px}
     <h1>Learn to break it,<br>then learn to <span class="hl">fix it</span>.</h1>
     <p class="lede">A hands-on course that takes you from the terminal to real penetration testing. Every attack is run step-by-step against a legal practice lab you build yourself, then patched in code. No theory-only chapters, no spectating.</p>
     <div class="cta-row">
-      <a class="btn btn-primary" href="#start">Build the lab &amp; begin</a>
-      <a class="btn btn-ghost" href="practice.html">Try The Range &rarr;</a>
-      <a class="btn btn-ghost" href="labs.html">Code Labs &rarr;</a>
+      <a class="btn btn-primary" href="dashboard.html">Open your dashboard &rarr;</a>
+      <a class="btn btn-ghost" id="heroGo" href="lesson.html?id=0.1">Start lesson 0.1 &rarr;</a>
+      <a class="btn btn-ghost" href="#download">Download everything &darr;</a>
+      <a class="btn btn-ghost" href="cyber-range.html">Try the Cyber Range &rarr;</a>
     </div>
     <div class="stats">
-      <div class="stat"><div class="n">37</div><div class="l">LESSONS</div></div>
+      <div class="stat"><div class="n">48</div><div class="l">LESSONS</div></div>
       <div class="stat"><div class="n">3</div><div class="l">DIFFICULTY LEVELS</div></div>
       <div class="stat"><div class="n">100%</div><div class="l">HANDS-ON</div></div>
       <div class="stat"><div class="n">0</div><div class="l">ILLEGAL TARGETS</div></div>
@@ -203,13 +256,42 @@ footer{border-top:1px solid var(--border);padding:40px 0 60px;margin-top:20px}
   </div>
 </header>
 
+<section id="platform" aria-labelledby="pfTitle">
+  <div class="wrap">
+    <style>
+    .pf-grid{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin-top:18px}
+    .pf-tools{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;margin-top:14px}
+    @media(max-width:720px){.pf-grid{grid-template-columns:1fr}.pf-tools{grid-template-columns:1fr 1fr}}
+    .pf-card{display:block;text-decoration:none;color:inherit;background:var(--surface);border:1px solid var(--border);border-radius:14px;padding:18px 20px;transition:transform .15s,border-color .15s}
+    .pf-card:hover{transform:translateY(-2px);border-color:var(--c,var(--accent))}
+    .pf-card .k{font-family:var(--mono);font-size:12px;letter-spacing:1px;text-transform:uppercase;color:var(--c,var(--accent))}
+    .pf-card h3{margin:6px 0 6px;font-size:20px}
+    .pf-card p{font-size:14.5px;color:var(--muted);margin:0}
+    .pf-tool{padding:14px 16px}.pf-tool h3{font-size:16px;margin:4px 0}
+    .pf-tool p{font-size:13px}
+    </style>
+    <h2 id="pfTitle">Two paths, one platform</h2>
+    <p class="lede" style="margin:0">Pick the path that fits you, or take the placement test and let it decide. Every path module has plain-language explanations, a hands-on exercise and a knowledge check, and your progress saves automatically.</p>
+    <div class="pf-grid">
+      <a class="pf-card" href="beginner.html" style="--c:var(--beginner)"><span class="k">Path A · Beginner</span><h3>Cybersecurity Foundations</h3><p>8 modules from zero: what security is, Linux and the terminal, networking, HTTP and DNS, Python, vulnerabilities, web security, first labs. No jargon assumed.</p></a>
+      <a class="pf-card" href="advanced.html" style="--c:var(--advanced)"><span class="k">Path B · Advanced</span><h3>Ethical Hacking &amp; Security Research</h3><p>12 modules: Linux admin, web apps, SQLi, XSS, auth &amp; sessions, SSRF, network assessments, privesc, binary exploitation, Active Directory, cloud, malware analysis.</p></a>
+    </div>
+    <div class="pf-tools">
+      <a class="pf-card pf-tool" href="terminal.html"><span class="k">⌨️ Terminal</span><h3>Simulated Linux shell</h3><p>18 guided challenges, safe in your browser.</p></a>
+      <a class="pf-card pf-tool" href="cyber-range.html"><span class="k">🎯 Cyber Range</span><h3>7 vulnerable mock apps</h3><p>Exploit, fix, pass automated tests.</p></a>
+      <a class="pf-card pf-tool" href="assessments.html"><span class="k">📝 Assessments</span><h3>Placement &amp; finals</h3><p>Every answer explained.</p></a>
+      <a class="pf-card pf-tool" href="capstone.html"><span class="k">💼 Capstone</span><h3>Simulated assessment</h3><p>Find, fix, verify, report.</p></a>
+    </div>
+  </div>
+</section>
+
 <section class="prog" id="progress" aria-labelledby="progTitle">
   <div class="wrap">
     <div class="prog-box">
       <div class="prog-head"><h2 id="progTitle">Your progress</h2><span class="prog-pct" id="progPct">0% complete</span></div>
       <div class="prog-bar" role="progressbar" aria-labelledby="progTitle" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0" id="progBar"><i></i></div>
       <div class="prog-stats">
-        <div class="prog-stat"><div class="n" id="pLessons">0/37</div><div class="l">Lessons complete</div><div class="mini"><i id="mLessons"></i></div></div>
+        <div class="prog-stat"><div class="n" id="pLessons">0/33</div><div class="l">Lessons complete</div><div class="mini"><i id="mLessons"></i></div></div>
         <div class="prog-stat"><div class="n" id="pRange">0/6</div><div class="l">Range levels beaten</div><div class="mini"><i id="mRange"></i></div></div>
         <div class="prog-stat"><div class="n" id="pLabs">0/33</div><div class="l">Code labs done</div><div class="mini"><i id="mLabs"></i></div></div>
         <div class="prog-stat"><div class="n" id="pQuiz">0</div><div class="l">Quiz answers checked</div></div>
@@ -221,6 +303,19 @@ footer{border-top:1px solid var(--border);padding:40px 0 60px;margin-top:20px}
     </div>
   </div>
 </section>
+
+<section id="paths">
+  <div class="wrap">
+    <div class="sec-head">
+      <div class="sec-tag">Choose where you're headed</div>
+      <h2>Pick your path</h2>
+      <p>Every path is an ordered run through the lessons that matter for that goal. Pick one and the step counter, Next/Previous buttons and "Continue" all follow it. Switch any time; your progress carries over because it's saved per lesson.</p>
+    </div>
+    <div class="paths-grid" id="pathsGrid"></div>
+  </div>
+</section>
+
+<div class="divider"></div>
 
 <section id="start">
   <div class="wrap">
@@ -244,6 +339,18 @@ footer{border-top:1px solid var(--border);padding:40px 0 60px;margin-top:20px}
 
     <div style="height:28px"></div>
 
+    <div class="grid" style="--c:var(--accent)">
+      <a class="card" href="lesson.html?id=0.1">
+        <div class="card-top"><span class="lesson-no">0.1</span> <span class="tag" style="border-color:var(--accent);color:var(--accent)">start here</span></div>
+        <h3>Build Your Practice Lab</h3>
+        <p>Set up Homebrew, Docker targets, Kali in UTM and VS Code on your Mac. Every later lesson attacks this lab, so do this first.</p>
+        <div class="tags"><span class="tag">Docker</span><span class="tag">Kali</span><span class="tag">UTM</span><span class="tag">Burp</span></div>
+        <span class="go">Open lesson</span>
+      </a>
+    </div>
+
+    <div style="height:28px"></div>
+
     <div class="lab">
       <div>
         <h3>Your legal practice lab</h3>
@@ -259,7 +366,7 @@ footer{border-top:1px solid var(--border);padding:40px 0 60px;margin-top:20px}
           <span class="chip">nmap</span>
         </div>
         <div style="height:20px"></div>
-        <a class="btn btn-primary" href="https://claude.ai/artifact/53XCbXscN8fFcTYkd3joaB">Open the lab setup guide</a>
+        <a class="btn btn-primary" href="lesson.html?id=0.1">Start lesson 0.1: build the lab</a>
       </div>
       <div class="term" aria-hidden="true">
         <div class="bar"><span class="dot" style="background:#f17d75"></span><span class="dot" style="background:#f0c250"></span><span class="dot" style="background:#52cc8c"></span></div>
@@ -276,7 +383,7 @@ footer{border-top:1px solid var(--border);padding:40px 0 60px;margin-top:20px}
     <div class="lab">
       <div>
         <h3>Code Labs: real code for every lesson</h3>
-        <p>Each lesson comes with a folder of real code you run on your own Mac: the <b>vulnerable</b> version to break, the <b>patched</b> version to study, and <b>tests</b> that prove the attack works on one and fails on the other. 33 labs, 106 tests, all aimed at 127.0.0.1.</p>
+        <p>Each lesson comes with a folder of real code you run on your own Mac: the <b>vulnerable</b> version to break, the <b>patched</b> version to study, and <b>tests</b> that prove the attack works on one and fails on the other. 34 labs, 111 tests, all aimed at 127.0.0.1.</p>
         <div class="lab-stack">
           <span class="chip">Python + Flask</span>
           <span class="chip">pytest</span>
@@ -294,7 +401,7 @@ footer{border-top:1px solid var(--border);padding:40px 0 60px;margin-top:20px}
         <span class="ln"><span class="c">$</span> curl -d "username=admin' --&amp;password=x" 127.0.0.1:5000/login</span>
         <span class="ln"><span class="m">logged in as admin (admin)</span></span>
         <span class="ln"><span class="c">$</span> <span class="p">pytest</span> -v</span>
-        <span class="ln"><span class="m"># 106 passed. exploit lands, patch holds.</span></span>
+        <span class="ln"><span class="m"># 111 passed. exploit lands, patch holds.</span></span>
       </div>
     </div>
   </div>
@@ -311,14 +418,14 @@ footer{border-top:1px solid var(--border);padding:40px 0 60px;margin-top:20px}
     </div>
     <p class="level-sub">Foundations and the everyday threats. Start here even if you've never opened a terminal — by the end you'll understand how systems get attacked and how to lock your own life down.</p>
     <div class="grid">
-      <a class="card" href="https://claude.ai/artifact/NBFaPJGMBtWmX54VNuCmds">
+      <a class="card" href="lesson.html?id=1.1">
         <div class="card-top"><span class="lesson-no">1.1</span></div>
         <h3>The Terminal &amp; How the Internet Works</h3>
         <p>The groundwork everything else stands on: the command line, and what actually happens when you load a page.</p>
         <div class="tags"><span class="tag">terminal</span><span class="tag">DNS</span><span class="tag">HTTP/S</span><span class="tag">curl</span></div>
         <span class="go">Open lesson</span>
       </a>
-      <a class="card" href="https://claude.ai/artifact/35C8zLMz5ML85YRxU5soeB">
+      <a class="card" href="lesson.html?id=1.2">
         <div class="card-top"><span class="lesson-no">1.2</span></div>
         <h3>Social Engineering &amp; Phishing</h3>
         <p>The attack that skips the firewall and goes for the person. Build a phishing page in the lab, then defeat it.</p>
@@ -332,28 +439,35 @@ footer{border-top:1px solid var(--border);padding:40px 0 60px;margin-top:20px}
         <div class="tags"><span class="tag">vishing</span><span class="tag">MFA</span><span class="tag">OAuth tokens</span><span class="tag">case study</span></div>
         <span class="go">Open lesson</span>
       </a>
-      <a class="card" href="https://claude.ai/artifact/WDe5DSV6nTYtvqVCcyrBoR">
+      <a class="card" href="lesson.html?id=1.3">
         <div class="card-top"><span class="lesson-no">1.3</span></div>
         <h3>Password Attacks</h3>
         <p>Crack hashes you made yourself and watch a weak one fall in seconds — then store them so it can't happen.</p>
         <div class="tags"><span class="tag">Hashcat</span><span class="tag">John</span><span class="tag">Hydra</span><span class="tag">bcrypt</span></div>
         <span class="go">Open lesson</span>
       </a>
-      <a class="card" href="https://claude.ai/artifact/FLdTFZVqe4WRJFcMNBjFRv">
+      <a class="card" href="lesson.html?id=1.4">
         <div class="card-top"><span class="lesson-no">1.4</span></div>
         <h3>Malware Basics</h3>
         <p>What malware really is, how analysts spot it, and how to keep it off your machine — without building any.</p>
         <div class="tags"><span class="tag">VirusTotal</span><span class="tag">strings</span><span class="tag">ClamAV</span><span class="tag">IOCs</span></div>
         <span class="go">Open lesson</span>
       </a>
-      <a class="card" href="https://claude.ai/artifact/GNnjJzQ1GQXn6Y9MdCtpoi">
+      <a class="card" href="malware-casebook.html">
+        <div class="card-top"><span class="lesson-no">1.4+</span> <span class="tag" style="border-color:var(--accent);color:var(--accent)">new</span></div>
+        <h3>Real Malware Casebook</h3>
+        <p>WannaCry, NotPetya, Mirai, Emotet, Stuxnet, LockBit, Pegasus and more: what each did, how it was caught. Then write YARA rules for them.</p>
+        <div class="tags"><span class="tag">case studies</span><span class="tag">YARA</span><span class="tag">Sigma</span><span class="tag">IOCs</span></div>
+        <span class="go">Open lesson</span>
+      </a>
+      <a class="card" href="lesson.html?id=1.5">
         <div class="card-top"><span class="lesson-no">1.5</span></div>
         <h3>Network Sniffing &amp; MITM</h3>
         <p>Read a password off the wire in Wireshark, sit in the middle of a connection, and see why HTTPS is the hero.</p>
         <div class="tags"><span class="tag">Wireshark</span><span class="tag">Bettercap</span><span class="tag">mitmproxy</span><span class="tag">TLS</span></div>
         <span class="go">Open lesson</span>
       </a>
-      <a class="card" href="https://claude.ai/artifact/QAhVu5B2oau8UwUg5Pc1CE">
+      <a class="card" href="lesson.html?id=1.6">
         <div class="card-top"><span class="lesson-no">1.6</span></div>
         <h3>Someone's in My Computer</h3>
         <p>How camera, mic and screen spying works — then, hands-on, how to detect it and harden your own devices.</p>
@@ -373,77 +487,77 @@ footer{border-top:1px solid var(--border);padding:40px 0 60px;margin-top:20px}
     </div>
     <p class="level-sub">The web application attacks that dominate real-world breaches, starting with the whole injection family. One idea runs through all of it: keep data and code separate.</p>
     <div class="grid">
-      <a class="card" href="https://claude.ai/artifact/AjZxppdyWSwYQM9gWwSiWW">
+      <a class="card" href="lesson.html?id=2.2a">
         <div class="card-top"><span class="lesson-no">2.2a</span></div>
         <h3>SQL Injection</h3>
         <p>Turn a login box into a key to the whole database, then shut it with parameterized queries.</p>
         <div class="tags"><span class="tag">sqlmap</span><span class="tag">Burp</span><span class="tag">prepared stmts</span></div>
         <span class="go">Open lesson</span>
       </a>
-      <a class="card" href="https://claude.ai/artifact/KLcjbQ4UctgJhSRVMjxxAX">
+      <a class="card" href="lesson.html?id=2.2b">
         <div class="card-top"><span class="lesson-no">2.2b</span></div>
         <h3>Cross-Site Scripting (XSS)</h3>
         <p>Make a page run your script in someone else's browser, then stop it with encoding and a CSP.</p>
         <div class="tags"><span class="tag">Burp</span><span class="tag">DOM</span><span class="tag">CSP</span></div>
         <span class="go">Open lesson</span>
       </a>
-      <a class="card" href="https://claude.ai/artifact/PNizCpxLFJpWnvwCeY479m">
+      <a class="card" href="lesson.html?id=2.2c">
         <div class="card-top"><span class="lesson-no">2.2c</span></div>
         <h3>Command Injection</h3>
         <p>Make a web app run your shell commands, then remove the shell from the equation entirely.</p>
         <div class="tags"><span class="tag">Burp</span><span class="tag">shell</span><span class="tag">allowlists</span></div>
         <span class="go">Open lesson</span>
       </a>
-      <a class="card" href="https://claude.ai/artifact/5kHkfSnHY3yM5B4V3gvBQR">
+      <a class="card" href="lesson.html?id=2.2d">
         <div class="card-top"><span class="lesson-no">2.2d</span></div>
         <h3>NoSQL &amp; LDAP Injection</h3>
         <p>The same injection idea where there's no SQL in sight — query operators and directory filters.</p>
         <div class="tags"><span class="tag">MongoDB</span><span class="tag">Burp</span><span class="tag">LDAP</span></div>
         <span class="go">Open lesson</span>
       </a>
-      <a class="card" href="https://claude.ai/artifact/Mz4DbKrMrxLcpP69N3BTVt">
+      <a class="card" href="lesson.html?id=2.2e">
         <div class="card-top"><span class="lesson-no">2.2e</span></div>
         <h3>Template Injection (SSTI)</h3>
         <p>Slip code into a server-side template and reach remote code execution, then sandbox it away.</p>
         <div class="tags"><span class="tag">Jinja2</span><span class="tag">Burp</span><span class="tag">RCE</span></div>
         <span class="go">Open lesson</span>
       </a>
-      <a class="card" href="https://claude.ai/artifact/KkmFZhN2jE5ztfRT5dYBvU">
+      <a class="card" href="lesson.html?id=2.3">
         <div class="card-top"><span class="lesson-no">2.3</span></div>
         <h3>Broken Auth &amp; Session Hijacking</h3>
         <p>Steal and forge sessions, bypass weak logins, then build auth that actually holds.</p>
         <div class="tags"><span class="tag">Burp</span><span class="tag">cookies</span><span class="tag">MFA</span></div>
         <span class="go">Open lesson</span>
       </a>
-      <a class="card" href="https://claude.ai/artifact/7R7sCiPtZDoaCoReVRH4Sg">
+      <a class="card" href="lesson.html?id=2.4">
         <div class="card-top"><span class="lesson-no">2.4</span></div>
         <h3>IDOR &amp; Broken Access Control</h3>
         <p>Change one number in a URL and read someone else's data. Fix: check authorization every time.</p>
         <div class="tags"><span class="tag">Burp</span><span class="tag">access control</span></div>
         <span class="go">Open lesson</span>
       </a>
-      <a class="card" href="https://claude.ai/artifact/LA1SwAyvrkDpcRnaGzBMTM">
+      <a class="card" href="lesson.html?id=2.5">
         <div class="card-top"><span class="lesson-no">2.5</span></div>
         <h3>CSRF</h3>
         <p>Make a victim's browser act for them without their knowledge, then block it with tokens and SameSite.</p>
         <div class="tags"><span class="tag">Burp</span><span class="tag">tokens</span><span class="tag">SameSite</span></div>
         <span class="go">Open lesson</span>
       </a>
-      <a class="card" href="https://claude.ai/artifact/YRZMz1gd1g39n7fxrXBv7A">
+      <a class="card" href="lesson.html?id=2.6">
         <div class="card-top"><span class="lesson-no">2.6</span></div>
         <h3>File Upload &amp; Path Traversal</h3>
         <p>Upload a web shell and climb out of the folder, then validate and sandbox uploads properly.</p>
         <div class="tags"><span class="tag">Burp</span><span class="tag">web shell</span><span class="tag">validation</span></div>
         <span class="go">Open lesson</span>
       </a>
-      <a class="card" href="https://claude.ai/artifact/4Ja4CmCeM4QuVdE5fr6VN3">
+      <a class="card" href="lesson.html?id=2.7">
         <div class="card-top"><span class="lesson-no">2.7</span></div>
         <h3>Security Misconfig &amp; Exposed Secrets</h3>
         <p>Find the default creds, open buckets, and leaked keys attackers always check first.</p>
         <div class="tags"><span class="tag">nmap</span><span class="tag">git</span><span class="tag">headers</span></div>
         <span class="go">Open lesson</span>
       </a>
-      <a class="card" href="https://claude.ai/artifact/H7XAEc636dNkYYck1pnX5M">
+      <a class="card" href="lesson.html?id=2.8">
         <div class="card-top"><span class="lesson-no">2.8</span></div>
         <h3>Server-Side Request Forgery</h3>
         <p>Make a server fetch things it shouldn't — including cloud metadata — then lock egress down.</p>
@@ -470,56 +584,56 @@ footer{border-top:1px solid var(--border);padding:40px 0 60px;margin-top:20px}
     </div>
     <p class="level-sub">Deeper systems work: escalating access, networks, the cloud, and the blue-team side. Harder material, kept hands-on, with honest notes on what's meant to be understood versus mastered.</p>
     <div class="grid">
-      <a class="card" href="https://claude.ai/artifact/6gUdP3ZE5BECLGFLXEhfNt">
+      <a class="card" href="lesson.html?id=3.1">
         <div class="card-top"><span class="lesson-no">3.1</span></div>
         <h3>Privilege Escalation</h3>
         <p>Turn a low-level foothold into full control on Linux and Windows, then close the paths you used.</p>
         <div class="tags"><span class="tag">linPEAS</span><span class="tag">sudo</span><span class="tag">SUID</span></div>
         <span class="go">Open lesson</span>
       </a>
-      <a class="card" href="https://claude.ai/artifact/XRdBsMzEkdyCDZDP7BgwgN">
+      <a class="card" href="lesson.html?id=3.2">
         <div class="card-top"><span class="lesson-no">3.2</span></div>
         <h3>Buffer Overflows</h3>
         <p>How memory corruption hands over control at the lowest level. The hardest one — aim to understand it.</p>
         <div class="tags"><span class="tag">gdb</span><span class="tag">C</span><span class="tag">memory</span></div>
         <span class="go">Open lesson</span>
       </a>
-      <a class="card" href="https://claude.ai/artifact/En33QmGBjkGEpUUqWWf8hE">
+      <a class="card" href="lesson.html?id=3.3">
         <div class="card-top"><span class="lesson-no">3.3</span></div>
         <h3>Active Directory</h3>
         <p>The corporate network's backbone, and how attackers move through it. Map it, abuse it, defend it.</p>
         <div class="tags"><span class="tag">BloodHound</span><span class="tag">Kerberos</span><span class="tag">AD</span></div>
         <span class="go">Open lesson</span>
       </a>
-      <a class="card" href="https://claude.ai/artifact/XV8etjVnyhYHgj9tBCNbN1">
+      <a class="card" href="lesson.html?id=3.4">
         <div class="card-top"><span class="lesson-no">3.4</span></div>
         <h3>Cloud Misconfiguration</h3>
         <p>The IAM, storage, and metadata mistakes behind most cloud breaches, in a safe sandbox account.</p>
         <div class="tags"><span class="tag">AWS</span><span class="tag">IAM</span><span class="tag">S3</span></div>
         <span class="go">Open lesson</span>
       </a>
-      <a class="card" href="https://claude.ai/artifact/6JmyU5qyJvGDxV8ZgYRm5w">
+      <a class="card" href="lesson.html?id=3.5">
         <div class="card-top"><span class="lesson-no">3.5</span></div>
         <h3>API Attacks</h3>
         <p>Where modern apps really live. Broken object-level auth, token flaws, and how to test an API properly.</p>
         <div class="tags"><span class="tag">Postman</span><span class="tag">Burp</span><span class="tag">JWT</span></div>
         <span class="go">Open lesson</span>
       </a>
-      <a class="card" href="https://claude.ai/artifact/C182tbBzgtyBXYvauPueZ5">
+      <a class="card" href="lesson.html?id=3.6">
         <div class="card-top"><span class="lesson-no">3.6</span></div>
         <h3>Wireless</h3>
         <p>How Wi-Fi attacks work and how to secure a network — strictly on your own equipment only.</p>
         <div class="tags"><span class="tag">aircrack-ng</span><span class="tag">WPA</span><span class="tag">own network</span></div>
         <span class="go">Open lesson</span>
       </a>
-      <a class="card" href="https://claude.ai/artifact/7QGwUe5RHTc3Gq3wJpoaKe">
+      <a class="card" href="lesson.html?id=3.7">
         <div class="card-top"><span class="lesson-no">3.7</span></div>
         <h3>Lateral Movement &amp; Blue Team</h3>
         <p>Pivoting and persistence from the attacker's side, and detecting all of it from the defender's.</p>
         <div class="tags"><span class="tag">pivoting</span><span class="tag">detection</span><span class="tag">SIEM</span></div>
         <span class="go">Open lesson</span>
       </a>
-      <a class="card" href="https://claude.ai/artifact/EbqQTHsabVuioK4drV1fKU">
+      <a class="card" href="lesson.html?id=3.8">
         <div class="card-top"><span class="lesson-no">3.8</span></div>
         <h3>Malware Analysis Sandbox</h3>
         <p>Safely dissect a sample to understand its behavior and pull the indicators defenders hunt with.</p>
@@ -599,6 +713,82 @@ footer{border-top:1px solid var(--border);padding:40px 0 60px;margin-top:20px}
   </div>
 </section>
 
+<!-- RED TEAM TRACK -->
+<section id="redteam" class="level" style="--c:var(--advanced)">
+  <div class="wrap">
+    <div class="level-head">
+      <span class="level-badge">Track</span>
+      <h2>The Red Team Track</h2>
+    </div>
+    <p class="level-sub">Become an operator. This track turns everything above into a full, authorized engagement: scope it legally, OSINT the target, get a foothold, run C2, chain privilege to the domain to the goal, then write the report and build the detections. Evasion is covered conceptually and defender-aware — you learn to hunt each technique, not hide with it. Runs end to end against your own legal lab.</p>
+    <div class="grid">
+      <a class="card" href="redteam-mindset.html">
+        <div class="card-top"><span class="lesson-no">RT.1</span> <span class="tag" style="border-color:var(--accent);color:var(--accent)">new</span></div>
+        <h3>Red, Blue &amp; Purple Teams</h3>
+        <p>What red teaming really is versus a pentest, and the operator mindset — objective over noise, assume you're watched, log everything.</p>
+        <div class="tags"><span class="tag">red vs blue</span><span class="tag">ATT&amp;CK</span><span class="tag">emulation</span></div>
+        <span class="go">Open lesson</span>
+      </a>
+      <a class="card" href="redteam-roe.html">
+        <div class="card-top"><span class="lesson-no">RT.2</span> <span class="tag" style="border-color:var(--accent);color:var(--accent)">new</span></div>
+        <h3>Rules of Engagement &amp; the Law</h3>
+        <p>Scoping, authorization letters and the laws (CFAA, Computer Misuse Act) that make the same keystrokes a service or a crime.</p>
+        <div class="tags"><span class="tag">scope</span><span class="tag">authorization</span><span class="tag">CFAA</span></div>
+        <span class="go">Open lesson</span>
+      </a>
+      <a class="card" href="redteam-osint.html">
+        <div class="card-top"><span class="lesson-no">RT.3</span> <span class="tag" style="border-color:var(--accent);color:var(--accent)">new</span></div>
+        <h3>OSINT &amp; Target Profiling</h3>
+        <p>Map the attack surface, tech stack and people before touching anything — practiced on the safest target there is, you.</p>
+        <div class="tags"><span class="tag">OSINT</span><span class="tag">crt.sh</span><span class="tag">amass</span></div>
+        <span class="go">Open lesson</span>
+      </a>
+      <a class="card" href="redteam-initial-access.html">
+        <div class="card-top"><span class="lesson-no">RT.4</span> <span class="tag" style="border-color:var(--accent);color:var(--accent)">new</span></div>
+        <h3>Initial Access &amp; Phishing Sims</h3>
+        <p>Get the first foothold with an authorized Gophish campaign against lab mailboxes you own, then build the defenses that stop it.</p>
+        <div class="tags"><span class="tag">Gophish</span><span class="tag">phishing</span><span class="tag">MFA</span></div>
+        <span class="go">Open lesson</span>
+      </a>
+      <a class="card" href="redteam-c2.html">
+        <div class="card-top"><span class="lesson-no">RT.5</span> <span class="tag" style="border-color:var(--accent);color:var(--accent)">new</span></div>
+        <h3>Command &amp; Control (C2)</h3>
+        <p>Beacons, implants and redirectors — run an open-source C2 in the lab, then flip the chair and catch the beacon as a defender.</p>
+        <div class="tags"><span class="tag">Sliver</span><span class="tag">beacon</span><span class="tag">RITA</span></div>
+        <span class="go">Open lesson</span>
+      </a>
+      <a class="card" href="redteam-evasion.html">
+        <div class="card-top"><span class="lesson-no">RT.6</span> <span class="tag" style="border-color:var(--accent);color:var(--accent)">new</span></div>
+        <h3>Evasion &amp; OPSEC</h3>
+        <p>Why quiet techniques are quiet — living off the land, timing, OPSEC — taught defender-aware so you can hunt each one. No bypass code.</p>
+        <div class="tags"><span class="tag">LOLBins</span><span class="tag">OPSEC</span><span class="tag">detection</span></div>
+        <span class="go">Open lesson</span>
+      </a>
+      <a class="card" href="redteam-attack-path.html">
+        <div class="card-top"><span class="lesson-no">RT.7</span> <span class="tag" style="border-color:var(--accent);color:var(--accent)">new</span></div>
+        <h3>Chaining the Attack Path</h3>
+        <p>Foothold to privilege to the domain to the goal, as one logged engagement that reuses the Level 3 lessons instead of repeating them.</p>
+        <div class="tags"><span class="tag">kill chain</span><span class="tag">BloodHound</span><span class="tag">op-log</span></div>
+        <span class="go">Open lesson</span>
+      </a>
+      <a class="card" href="redteam-reporting.html">
+        <div class="card-top"><span class="lesson-no">RT.8</span> <span class="tag" style="border-color:var(--accent);color:var(--accent)">new</span></div>
+        <h3>Reporting &amp; Purple Teaming</h3>
+        <p>Turn the op-log into a real report, then replay each technique with the blue team and build a detection that fires next time.</p>
+        <div class="tags"><span class="tag">report</span><span class="tag">Sigma</span><span class="tag">purple team</span></div>
+        <span class="go">Open lesson</span>
+      </a>
+      <a class="card" href="redteam-certs-careers.html">
+        <div class="card-top"><span class="lesson-no">RT.9</span> <span class="tag" style="border-color:var(--accent);color:var(--accent)">new</span></div>
+        <h3>Certs &amp; Career Path</h3>
+        <p>OSCP, PNPT, CRTO, CPTS — what each actually proves, a sane order to take them, and the portfolio that gets you hired.</p>
+        <div class="tags"><span class="tag">OSCP</span><span class="tag">PNPT</span><span class="tag">CRTO</span></div>
+        <span class="go">Open lesson</span>
+      </a>
+    </div>
+  </div>
+</section>
+
 <!-- CAPSTONE -->
 <section id="capstone" class="level" style="--c:var(--capstone)">
   <div class="wrap">
@@ -608,27 +798,55 @@ footer{border-top:1px solid var(--border);padding:40px 0 60px;margin-top:20px}
     </div>
     <p class="level-sub">Where the techniques become something you actually do — professionally and in your own life. Run a real engagement, lock down your home, and take back your privacy.</p>
     <div class="grid">
-      <a class="card" href="https://claude.ai/artifact/MfMPMpANGWJW6iBvbC9Y4b">
+      <a class="card" href="lesson.html?id=C.1">
         <div class="card-top"><span class="lesson-no">C.1</span></div>
         <h3>Put It to Work</h3>
         <p>Run a scoped pentest end-to-end, write the report that's the real deliverable, secure your own code, and find your way into bug bounties and a career.</p>
         <div class="tags"><span class="tag">engagement</span><span class="tag">reporting</span><span class="tag">bug bounties</span><span class="tag">careers</span></div>
         <span class="go">Open lesson</span>
       </a>
-      <a class="card" href="https://claude.ai/artifact/P7Y7BG8wLmb1zKi6uwmJso">
+      <a class="card" href="lesson.html?id=C.2">
         <div class="card-top"><span class="lesson-no">C.2</span></div>
         <h3>Protecting Your Home</h3>
         <p>Turn the whole course inward: map your network, lock the router, segment the smart gadgets, and bring the people in your home along.</p>
         <div class="tags"><span class="tag">router</span><span class="tag">segmentation</span><span class="tag">IoT</span><span class="tag">family</span></div>
         <span class="go">Open lesson</span>
       </a>
-      <a class="card" href="https://claude.ai/artifact/6pxDt9nHrtr3kSxHRMrBjh">
+      <a class="card" href="lesson.html?id=C.3">
         <div class="card-top"><span class="lesson-no">C.3</span></div>
         <h3>Going Fully Private</h3>
         <p>Set your own privacy dial: a threat model, a hardened browser, encrypted comms, honest takes on VPNs and Tor, and cleaning up your footprint.</p>
         <div class="tags"><span class="tag">threat model</span><span class="tag">browser</span><span class="tag">Signal</span><span class="tag">VPN/Tor</span></div>
         <span class="go">Open lesson</span>
       </a>
+    </div>
+  </div>
+</section>
+
+<div class="divider"></div>
+
+<!-- DOWNLOAD -->
+<section id="download">
+  <div class="wrap">
+    <div class="sec-head">
+      <div class="sec-tag">Take it offline</div>
+      <h2>Download everything</h2>
+      <p>One zip with the whole course: every on-site lesson page, all the code labs, the setup script, the payload reference, and an ordered index that links to every lesson doc.</p>
+    </div>
+    <div class="dl">
+      <div>
+        <h3>The full course, one click</h3>
+        <p>Unzip it, then run <code>python3 -m http.server</code> inside the folder and open <code>localhost:8000</code> to browse it like the live site.</p>
+        <a class="btn btn-primary" id="dlBtn" href="downloads/ethical-edge-course.zip" download>Download the course (.zip)</a>
+        <p class="fine" id="dlNote">Built fresh on every deploy, so it always matches the site.</p>
+        <div class="dl-paths" id="dlPaths"></div>
+      </div>
+      <ul>
+        <li>All on-site lessons (field report, DDoS, ransomware, supply chain, hacker groups, Payload Playbook)</li>
+        <li>The Range and Code Labs pages, plus every lab folder with vulnerable/patched code and tests</li>
+        <li><code>setup-macos.sh</code> one-shot installer and <code>PAYLOADS.md</code> reference</li>
+        <li><code>COURSE-INDEX.md</code> / <code>.html</code>: every lesson in order, with links to the lesson docs</li>
+      </ul>
     </div>
   </div>
 </section>
@@ -674,6 +892,7 @@ footer{border-top:1px solid var(--border);padding:40px 0 60px;margin-top:20px}
   });
 })();
 </script>
+<script src="assets/course.js"></script>
 <script src="assets/progress.js"></script>
 <script>
 (function(){
@@ -738,6 +957,113 @@ footer{border-top:1px solid var(--border);padding:40px 0 60px;margin-top:20px}
   window.addEventListener('storage', render);
   window.addEventListener('pageshow', render);
   render();
+})();
+</script>
+<script>
+/* Learning paths: path picker, path-aware step numbers / hero / up next, per-section progress, downloads. */
+(function(){
+  var C = window.EECourse, P = window.EEProgress; if (!C) return;
+  var esc = C.esc;
+  function onPage(l){ return !!document.querySelector('#' + l.section + ' .lesson-no'); }
+  function live(p){ return p.list.filter(onPage); }
+
+  /* step label holder on each card */
+  var cardMap = {};
+  [].forEach.call(document.querySelectorAll('.card .lesson-no'), function(no){
+    var id = no.textContent.trim(), l = C.get(id); if (!l) return;
+    var s = document.createElement('span'); s.className = 'step-no';
+    no.parentNode.insertBefore(s, no.nextSibling);
+    cardMap[id] = {step: s, cell: no.closest('.card-cell') || no.closest('.card')};
+  });
+  var cards = document.querySelectorAll('.grid .lesson-no').length;
+  var stat = document.querySelector('.stats .stat .n'); if (stat && cards) stat.textContent = cards;
+
+  var box = document.querySelector('.prog-box'), chips = document.createElement('div');
+  chips.className = 'sec-prog'; if (box) box.appendChild(chips);
+  var grid = document.getElementById('pathsGrid');
+
+  /* "Showing your X path" note above each level grid */
+  var notes = [];
+  [].forEach.call(document.querySelectorAll('section.level .level-sub'), function(sub){
+    var n = document.createElement('div'); n.className = 'path-filter'; sub.parentNode.insertBefore(n, sub.nextSibling); notes.push(n);
+  });
+
+  function renderPaths(cur, st){
+    grid.innerHTML = C.paths.map(function(p){
+      var L = live(p), d = L.filter(function(l){ return C.isDone(l, st); }).length, nx = C.nextUp(p, onPage);
+      var go = nx ? (d ? 'Continue: ' + esc(nx.id) : 'Start: ' + esc(nx.id)) : 'Review';
+      var href = nx ? C.url(nx) : '#progress';
+      var list = L.map(function(l){ return '<li' + (C.isDone(l, st) ? ' class="done"' : '') + '><a href="' + esc(C.url(l)) + '" data-path="' + p.id + '">' + esc(l.id) + ' ' + esc(l.title) + '</a></li>'; }).join('');
+      return '<article class="path-card' + (p === cur ? ' is-current' : '') + '" style="--c:' + C.cvar(p.color) + '">' +
+        (p === cur ? '<span class="here">● your path</span>' : '') +
+        '<h3>' + esc(p.label) + '</h3>' +
+        '<div class="pmeta"><span>' + L.length + ' lessons</span><span>' + esc(p.time) + '</span><span class="cert">' + esc(p.cert) + '</span></div>' +
+        '<p>' + esc(p.blurb) + '</p>' +
+        '<dl><dt>Who it\'s for</dt><dd>' + esc(p.who) + '</dd><dt>You\'ll be able to</dt><dd>' + esc(p.outcome) + '</dd></dl>' +
+        '<div class="pbar" title="' + d + ' of ' + L.length + ' done"><i style="width:' + (L.length ? Math.round(d / L.length * 100) : 0) + '%"></i></div>' +
+        '<details><summary>' + d + '/' + L.length + ' done · see the lesson order</summary><ol>' + list + '</ol></details>' +
+        '<div class="pfoot"><a class="btn btn-primary" href="' + esc(href) + '" data-path="' + p.id + '">' + go + ' &rarr;</a>' +
+        (p === cur ? '' : '<button type="button" class="pick" data-path="' + p.id + '">Make this my path</button>') + '</div>' +
+        '</article>';
+    }).join('');
+  }
+  grid.addEventListener('click', function(e){
+    var t = e.target.closest('[data-path]'); if (!t) return;
+    C.setPath(t.getAttribute('data-path'));
+    if (t.tagName === 'BUTTON') render();
+  });
+
+  function render(){
+    var st = P ? P.state() : {lessons:{}}, cur = C.currentPath(), L = live(cur), all = cur.id === 'all';
+    renderPaths(cur, st);
+    Object.keys(cardMap).forEach(function(id){
+      var c = cardMap[id], i = L.indexOf(C.get(id));
+      c.step.textContent = i >= 0 ? 'step ' + (i + 1) + (all ? '' : ' · ' + cur.label) : '';
+      if (c.cell) c.cell.classList.toggle('off-path', !all && i < 0);
+    });
+    notes.forEach(function(n){
+      n.innerHTML = all ? '' : 'Highlighting your <b>' + esc(cur.label) + '</b> path. Faded lessons aren\'t in it. <a href="#paths">Switch path</a>';
+    });
+    var next = C.nextUp(cur, onPage), go = document.getElementById('heroGo');
+    if (go){
+      var any = L.some(function(l){ return C.isDone(l, st); });
+      if (next){ go.href = C.url(next); go.innerHTML = (any ? 'Continue: ' : 'Start lesson ') + esc(next.id) + (any ? ' ' + esc(next.title) : '') + ' &rarr;'; }
+      else { go.href = '#paths'; go.textContent = cur.label + ' complete. Pick another path'; }
+    }
+    var nx = document.getElementById('progNext');
+    if (nx){
+      nx.innerHTML = next ? 'Up next ' + (all ? 'in the <b>full course</b>' : 'on your <b>' + esc(cur.label) + '</b> path') + ': <a href="' + esc(C.url(next)) + '">' + esc(next.id) + ' ' + esc(next.title) + '</a> · <a href="#paths">switch</a>'
+                          : 'You finished ' + (all ? 'the whole course' : 'the ' + esc(cur.label) + ' path') + '. <a href="#paths">Pick another</a>';
+    }
+    var h = '';
+    C.sections.forEach(function(sec){
+      var ls = sec.lessons.filter(onPage); if (!ls.length) return;
+      var d = ls.filter(function(l){ return C.isDone(l, st); }).length;
+      h += '<a href="#' + sec.id + '" style="--c:var(' + sec.color + ')"' + (d === ls.length ? ' class="full"' : '') + '>' + esc(sec.label) +
+        ' <i><b style="width:' + Math.round(d / ls.length * 100) + '%"></b></i> ' + d + '/' + ls.length + '</a>';
+    });
+    chips.innerHTML = h;
+  }
+  render(); if (P) P.onChange(render); C.onPathChange(render);
+  window.addEventListener('storage', render); window.addEventListener('pageshow', render);
+
+  /* Downloads: full zip + one per path. Deploy builds them; fall back to the GitHub archive if missing. */
+  var dl = document.getElementById('dlBtn'), dp = document.getElementById('dlPaths'), GH = 'https://github.com/KoderNinja/white-hat-course/archive/refs/heads/main.zip';
+  if (dp) dp.innerHTML = '<span class="fine" style="width:100%;margin:0">Or just one path:</span>' + C.paths.filter(function(p){ return p.id !== 'all'; }).map(function(p){
+    return '<a href="downloads/ethical-edge-' + p.id + '.zip" download>' + esc(p.label) + '</a>';
+  }).join('');
+  function fallback(){
+    dl.href = GH;
+    document.getElementById('dlNote').textContent = 'Downloads the full course repo from GitHub (lesson pages, labs, setup script and the course index).';
+    if (dp) dp.style.display = 'none';
+  }
+  if (dl){
+    if (location.protocol === 'file:') fallback();
+    else fetch(dl.getAttribute('href'), {method:'HEAD'}).then(function(r){
+      var t = r.headers.get('content-type') || '';
+      if (!r.ok || /html/.test(t)) fallback();
+    }).catch(fallback);
+  }
 })();
 </script>
 </body>

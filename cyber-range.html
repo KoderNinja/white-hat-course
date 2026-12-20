@@ -1,0 +1,261 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Cyber Range · Ethical Edge</title>
+<meta name="description" content="Seven intentionally vulnerable mock apps that run only in your browser. Exploit them, read the fix, and pass automated verification tests.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Chakra+Petch:wght@500;600;700&family=IBM+Plex+Mono:wght@400;500;600&family=IBM+Plex+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="assets/report.css">
+<link rel="stylesheet" href="assets/app.css">
+<style>
+.rlayout{display:grid;grid-template-columns:260px minmax(0,1fr);gap:18px;align-items:start}
+@media(max-width:900px){.rlayout{grid-template-columns:1fr}}
+.rside{position:sticky;top:70px}
+@media(max-width:900px){.rside{position:static}}
+.urlbar{display:flex;gap:8px;align-items:center}
+.urlbar .host{font-family:var(--mono);font-size:12.5px;color:var(--muted);white-space:nowrap}
+.urlbar select{width:auto}
+.modebar{display:flex;gap:6px;align-items:center;flex-wrap:wrap}
+.modebar label{font-family:var(--mono);font-size:12.5px;display:flex;gap:5px;align-items:center;border:1px solid var(--border);border-radius:8px;padding:5px 9px;cursor:pointer}
+.modebar input{width:auto}
+.xss-banner{border:1px solid var(--bad);background:color-mix(in srgb,var(--bad) 12%,var(--surface));border-radius:10px;padding:10px 12px;font-size:14px;margin:8px 0}
+.hist{font-family:var(--mono);font-size:12px;max-height:150px;overflow:auto}
+.hist div{padding:3px 0;border-bottom:1px dashed var(--border);cursor:pointer}
+.hist div:hover{color:var(--accent)}
+.hints li{margin-bottom:6px}
+.codecols{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+@media(max-width:760px){.codecols{grid-template-columns:1fr}}
+.codecols h4{font-family:var(--mono);font-size:12.5px;margin:0 0 4px}
+.codecols .bad{color:var(--bad)} .codecols .good{color:var(--ok)}
+</style>
+</head>
+<body data-app="range">
+<script src="assets/shell.js"></script>
+<main class="app">
+  <div class="kicker">Cyber Range · isolated, in-browser targets</div>
+  <h1>Cyber Range</h1>
+  <p class="sub">Seven intentionally vulnerable mock apps that exist only inside this browser tab. Send requests like you would with Burp Repeater, exploit the weakness, read the fix, then pass the automated tests. New here? Warm up with the <a href="practice.html">6 guided Range levels</a> first.</p>
+
+  <div class="rlayout">
+    <aside class="rside">
+      <div class="scen-list" id="scenList" aria-label="Scenarios"></div>
+      <div class="notice" style="margin-top:12px">🔒 Targets are JavaScript mock apps running only in your browser. The request box takes a <b>path</b>, never a host, so no real website can be reached. The SQL scenario runs real SQLite compiled to WebAssembly.</div>
+    </aside>
+
+    <section id="stage" aria-live="polite"></section>
+  </div>
+</main>
+<footer class="app-foot">Ethical Edge · Cyber Range · only test systems you own or are explicitly authorised to test</footer>
+
+<script src="assets/progress.js"></script>
+<script src="assets/vendor/sqljs/sql-wasm.js"></script>
+<script src="assets/range-engine.js"></script>
+<script>
+(function(){
+  var R = window.EERange, P = window.EEProgress, esc = window.EEShell.esc;
+  var cur = null, sess = null, mode = 'vulnerable', lastFrameWin = null, tab = 'brief', hintsShown = 0;
+  var m = /[?&]s=(\w+)/.exec(location.search);
+
+  function statusOf(id){ var s = P.scenario(id); return s.verified ? 'verified' : (s.exploited ? 'exploited' : ''); }
+  function renderList(){
+    document.getElementById('scenList').innerHTML = R.scenarios.map(function(s, i){
+      var st = statusOf(s.id);
+      return '<button class="scen-btn" type="button" data-id="' + s.id + '"' + (cur && cur.id === s.id ? ' aria-current="true"' : '') + '>' +
+        '<span class="pill ' + (st === 'verified' ? 'ok' : st === 'exploited' ? 'warn' : '') + '">' + (st === 'verified' ? '✓' : (i + 1)) + '</span>' +
+        '<span><span>' + esc(s.title) + '</span><br><span class="sd">' + esc(s.vuln) + ' · ' + s.difficulty + '</span></span></button>';
+    }).join('');
+    [].forEach.call(document.querySelectorAll('.scen-btn'), function(b){ b.addEventListener('click', function(){ open(b.getAttribute('data-id')); }); });
+  }
+
+  function open(id){
+    cur = R.get(id); mode = 'vulnerable'; hintsShown = 0; tab = 'brief';
+    try{ history.replaceState(null, '', '?s=' + id); }catch(e){}
+    if (cur.id === 'sqli' && !R.ready()){ renderList(); document.getElementById('stage').innerHTML = '<div class="panel"><h2 style="margin:0">' + esc(cur.title) + '</h2><p class="muted">Loading the SQLite database engine (WebAssembly)…</p></div>'; return; }
+    newSession(); renderList(); renderStage();
+  }
+  function newSession(){ sess = new R.Session(cur.id, mode); }
+
+  function renderStage(){
+    var s = cur, st = P.scenario(s.id);
+    var html = '<div class="panel">' +
+      '<div class="row" style="justify-content:space-between"><div><div class="kicker">' + esc(s.owasp) + '</div><h2 style="margin:0">' + esc(s.title) + '</h2></div>' +
+      '<div class="row"><span class="pill ' + (s.difficulty === 'beginner' ? 'beg' : s.difficulty === 'advanced' ? 'adv' : 'warn') + '">' + s.difficulty + '</span>' +
+      (st.verified ? '<span class="pill ok">✓ verified</span>' : st.exploited ? '<span class="pill warn">exploited · run tests</span>' : '') + '</div></div>' +
+      '<div class="tabs" role="tablist">' + [['brief', '1 · Brief'], ['guide', '2 · Guided steps'], ['learn', '3 · Why & fix']].map(function(t){
+        return '<button role="tab" data-t="' + t[0] + '" aria-selected="' + (tab === t[0]) + '">' + t[1] + '</button>'; }).join('') + '</div>' +
+      '<div class="tabpanel" data-p="brief"' + (tab === 'brief' ? '' : ' hidden') + '>' +
+        '<h3>Scenario</h3><p>' + esc(s.scenario) + '</p>' +
+        '<h3>Learning objectives</h3><ul>' + s.objectives.map(function(o){ return '<li>' + esc(o) + '</li>'; }).join('') + '</ul>' +
+        '<h3>Starting environment</h3><ul>' + s.environment.map(function(o){ return '<li>' + esc(o) + '</li>'; }).join('') + '</ul>' +
+        '<p class="small muted">Related: lesson <a href="lesson.html?id=' + encodeURIComponent(s.lesson) + '">' + esc(s.lesson) + '</a> · code lab <a href="labs.html#' + encodeURIComponent(s.lab) + '">' + esc(s.lab) + '</a></p></div>' +
+      '<div class="tabpanel" data-p="guide"' + (tab === 'guide' ? '' : ' hidden') + '>' +
+        '<h3>Guided instructions</h3><ol>' + s.steps.map(function(o){ return '<li>' + esc(o) + '</li>'; }).join('') + '</ol>' +
+        '<h3>Challenges</h3><div id="chalBox"></div>' +
+        '<h3>Hints</h3><ol class="hints" id="hintList"></ol><button class="btn btn-sm" type="button" id="hintBtn">Reveal a hint</button>' +
+        '<h3>Expected result</h3><p id="expected" class="muted">' + (st.exploited ? esc(s.expected) : 'Revealed once you exploit it (or reveal all hints).') + '</p></div>' +
+      '<div class="tabpanel" data-p="learn"' + (tab === 'learn' ? '' : ' hidden') + '>' +
+        '<h3>What went wrong</h3><p>' + esc(s.explanation) + '</p>' +
+        '<div class="codecols"><div><h4 class="bad">✗ Vulnerable</h4><pre>' + esc(s.vulnerableCode) + '</pre></div><div><h4 class="good">✓ Secure</h4><pre>' + esc(s.secureCode) + '</pre></div></div>' +
+        '<p class="small muted">Switch the target to <b>secure</b> below and resend your exploit to watch the fix hold.</p></div>' +
+      '</div>' +
+
+      '<div class="panel" style="margin-top:14px">' +
+        '<div class="row" style="justify-content:space-between"><h3 style="margin:0">Request builder</h3>' +
+        '<div class="modebar" role="radiogroup" aria-label="Target implementation"><span class="small muted">Target:</span>' +
+          '<label><input type="radio" name="mode" value="vulnerable"' + (mode === 'vulnerable' ? ' checked' : '') + '> vulnerable</label>' +
+          '<label><input type="radio" name="mode" value="secure"' + (mode === 'secure' ? ' checked' : '') + '> secure</label>' +
+          '<button class="btn btn-sm" type="button" id="resetInst">↺ fresh instance</button></div></div>' +
+        '<div class="req" style="margin-top:12px">' +
+          '<label for="method">Method</label><div class="urlbar"><select id="method"><option>GET</option><option>POST</option><option>PATCH</option><option>PUT</option><option>DELETE</option></select><span class="host">https://' + esc(s.host) + '</span><input id="url" type="text" spellcheck="false" autocomplete="off" aria-label="Path"></div>' +
+          '<label for="cookies">Cookies</label><div class="urlbar"><input id="cookies" type="text" spellcheck="false" placeholder="name=value; other=value"><button class="btn btn-sm" type="button" id="decodeBtn" title="Base64 decode/encode helper">b64</button></div>' +
+          '<label for="headers">Headers</label><textarea id="headers" spellcheck="false" placeholder="X-Example: value (one per line)" style="min-height:38px"></textarea>' +
+          '<label for="body">Body</label><textarea id="body" spellcheck="false" placeholder="key=value&amp;key2=value2   or   {&quot;json&quot;: true}"></textarea>' +
+        '</div>' +
+        '<div class="row" style="margin-top:10px"><button class="btn btn-pri" type="button" id="sendBtn">▶ Send</button><span class="small muted">Ctrl/⌘+Enter sends</span></div>' +
+        '<div id="b64box" hidden style="margin-top:10px"><div class="urlbar"><input id="b64in" type="text" placeholder="text to encode or Base64 to decode"><button class="btn btn-sm" type="button" id="b64dec">decode</button><button class="btn btn-sm" type="button" id="b64enc">encode</button></div><div class="mono small" id="b64out" style="margin-top:6px;word-break:break-all"></div></div>' +
+        '<div class="tabs" role="tablist" style="margin-top:16px"><button role="tab" data-v="raw" aria-selected="true">Raw response</button><button role="tab" data-v="render" aria-selected="false">Rendered (sandboxed)</button></div>' +
+        '<div id="xssBanner"></div>' +
+        '<pre class="resp" id="resp">Send a request to see the response.</pre>' +
+        '<iframe class="preview-frame" id="frame" title="Sandboxed preview of the response" sandbox="allow-scripts" hidden></iframe>' +
+        '<h4 class="small mono" style="margin:12px 0 4px">Request log (click to load)</h4><div class="hist" id="hist"><span class="muted">Nothing sent yet.</span></div>' +
+      '</div>' +
+
+      '<div class="panel" style="margin-top:14px">' +
+        '<div class="row" style="justify-content:space-between"><h3 style="margin:0">Automated verification</h3><button class="btn btn-pri" type="button" id="verifyBtn">Run tests</button></div>' +
+        '<p class="small muted" style="margin:6px 0 0">Replays your request log against a fresh vulnerable instance and the secure version, then runs functional and regression tests on the fix.</p>' +
+        '<div class="tests" id="tests"></div>' +
+      '</div>';
+    document.getElementById('stage').innerHTML = html;
+    wire();
+  }
+
+  function setReq(r){
+    document.getElementById('method').value = r.method || 'GET';
+    document.getElementById('url').value = r.url || '/';
+    document.getElementById('body').value = r.body || '';
+    document.getElementById('headers').value = r.headers || '';
+    if (r.cookies != null) document.getElementById('cookies').value = r.cookies;
+  }
+
+  function wire(){
+    [].forEach.call(document.querySelectorAll('[data-t]'), function(b){
+      b.addEventListener('click', function(){
+        tab = b.getAttribute('data-t');
+        [].forEach.call(document.querySelectorAll('[data-t]'), function(x){ x.setAttribute('aria-selected', x === b ? 'true' : 'false'); });
+        [].forEach.call(document.querySelectorAll('[data-p]'), function(p){ p.hidden = p.getAttribute('data-p') !== tab; });
+      });
+    });
+    [].forEach.call(document.querySelectorAll('input[name=mode]'), function(r){
+      r.addEventListener('change', function(){ mode = r.value; newSession(); renderHist(); window.EEShell.toast('Target switched to the ' + mode + ' implementation (fresh instance).'); });
+    });
+    document.getElementById('resetInst').addEventListener('click', function(){ newSession(); renderHist(); document.getElementById('resp').textContent = 'Fresh instance started.'; });
+    document.getElementById('sendBtn').addEventListener('click', send);
+    ['url', 'body', 'headers', 'cookies'].forEach(function(id){
+      document.getElementById(id).addEventListener('keydown', function(e){ if (e.key === 'Enter' && (e.ctrlKey || e.metaKey || id === 'url' || id === 'cookies')){ e.preventDefault(); send(); } });
+    });
+    document.getElementById('decodeBtn').addEventListener('click', function(){ var b = document.getElementById('b64box'); b.hidden = !b.hidden; });
+    document.getElementById('b64dec').addEventListener('click', function(){ var v = R.unb64(document.getElementById('b64in').value.trim()); document.getElementById('b64out').textContent = v == null ? 'not valid Base64' : v; });
+    document.getElementById('b64enc').addEventListener('click', function(){ document.getElementById('b64out').textContent = R.b64(document.getElementById('b64in').value); });
+    document.getElementById('hintBtn').addEventListener('click', function(){
+      if (hintsShown < cur.hints.length){ hintsShown++; P.setScenario(cur.id, 'hint'); }
+      renderHints();
+    });
+    [].forEach.call(document.querySelectorAll('[data-v]'), function(b){
+      b.addEventListener('click', function(){
+        [].forEach.call(document.querySelectorAll('[data-v]'), function(x){ x.setAttribute('aria-selected', x === b ? 'true' : 'false'); });
+        var render = b.getAttribute('data-v') === 'render';
+        document.getElementById('resp').hidden = render; document.getElementById('frame').hidden = !render;
+      });
+    });
+    document.getElementById('verifyBtn').addEventListener('click', runVerify);
+    setReq(cur.start); renderChals(); renderHints(); renderHist();
+  }
+
+  function renderHints(){
+    document.getElementById('hintList').innerHTML = cur.hints.slice(0, hintsShown).map(function(h){ return '<li>' + esc(h) + '</li>'; }).join('');
+    var b = document.getElementById('hintBtn'); b.disabled = hintsShown >= cur.hints.length; b.textContent = hintsShown >= cur.hints.length ? 'All hints shown' : 'Reveal a hint (' + hintsShown + '/' + cur.hints.length + ')';
+    if (hintsShown >= cur.hints.length) document.getElementById('expected').textContent = cur.expected;
+  }
+  function renderChals(){
+    document.getElementById('chalBox').innerHTML = cur.challenges.map(function(c){
+      var ok = !!sess.solved[c.id] || (c.id === 'flag' && P.scenario(cur.id).exploited);
+      return '<div class="chal' + (ok ? ' done' : '') + '"><span class="ck">' + (ok ? '✓' : '') + '</span><div class="ct">' + esc(c.text) + '</div></div>';
+    }).join('');
+  }
+  function renderHist(){
+    var h = document.getElementById('hist');
+    if (!sess.log.length){ h.innerHTML = '<span class="muted">Nothing sent yet (' + mode + ' target).</span>'; return; }
+    h.innerHTML = sess.log.map(function(l, i){ return '<div data-i="' + i + '">' + (i + 1) + '. ' + esc(l.method + ' ' + l.url) + '</div>'; }).join('');
+    [].forEach.call(h.querySelectorAll('div'), function(d){ d.addEventListener('click', function(){ setReq(sess.log[+d.getAttribute('data-i')]); }); });
+    h.scrollTop = h.scrollHeight;
+  }
+
+  function send(){
+    var raw = {method: document.getElementById('method').value, url: document.getElementById('url').value, body: document.getElementById('body').value, cookies: document.getElementById('cookies').value, headers: document.getElementById('headers').value};
+    if (raw.method === 'GET') raw.body = '';
+    var o = sess.send(raw), resp = document.getElementById('resp');
+    document.getElementById('xssBanner').innerHTML = '';
+    if (o.error){ resp.textContent = '✗ ' + o.error; return; }
+    var r = o.res, lines = [R.statusLine(r)];
+    for (var k in r.headers) lines.push(k + ': ' + r.headers[k]);
+    lines = lines.concat(R.setCookieLines(r));
+    resp.textContent = lines.join('\n') + '\n\n' + r.body;
+    /* cookie jar: merge Set-Cookie into the cookie box */
+    var jar = {}; document.getElementById('cookies').value.split(';').forEach(function(p){ var i = p.indexOf('='); if (i > 0) jar[p.slice(0, i).trim()] = p.slice(i + 1).trim(); });
+    var changed = false; for (var c in r.setCookies){ jar[c] = String(r.setCookies[c]).split(';')[0]; changed = true; }
+    if (changed) document.getElementById('cookies').value = Object.keys(jar).map(function(k){ return k + '=' + jar[k]; }).join('; ');
+    renderFrame(r);
+    if (mode === 'vulnerable' && o.exploited && !P.scenario(cur.id).exploited){
+      P.setScenario(cur.id, 'exploited', cur.title);
+      window.EEShell.toast('Exploit landed! Now run the verification tests.');
+      document.getElementById('expected').textContent = cur.expected;
+      renderList();
+    }
+    if (mode === 'secure' && o.exploited) window.EEShell.toast('Unexpected: exploit worked on the secure version.');
+    renderChals(); renderHist();
+  }
+
+  function renderFrame(r){
+    var f = document.getElementById('frame');
+    if (!/text\/html/.test(r.headers['Content-Type'] || '')){ f.srcdoc = '<pre style="font:12px monospace;white-space:pre-wrap">' + esc(r.body) + '</pre>'; return; }
+    var csp = r.headers['Content-Security-Policy'] ? r.headers['Content-Security-Policy'].replace(/;\s*frame-ancestors[^;]*/, '') + "; style-src 'unsafe-inline'" : "default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; img-src data:";
+    var prelude = '<meta http-equiv="Content-Security-Policy" content="' + esc(csp) + "; connect-src 'none'; form-action 'none'\">" +
+      '<script>(function(){function hit(k,v){parent.postMessage({eeXss:1,kind:k,detail:String(v).slice(0,120)},"*")}' +
+      'window.alert=function(v){hit("alert()",v)};window.prompt=function(v){hit("prompt()",v)};window.confirm=function(v){hit("confirm()",v)};})()<\/script>';
+    var body = r.body.replace(/<head>/i, '<head>' + prelude);
+    if (body === r.body) body = prelude + r.body;
+    f.srcdoc = body;
+    lastFrameWin = f.contentWindow;
+  }
+  window.addEventListener('message', function(e){
+    var f = document.getElementById('frame');
+    if (!f || e.source !== f.contentWindow || !e.data || e.data.eeXss !== 1) return;
+    document.getElementById('xssBanner').innerHTML = '<div class="xss-banner">⚠️ <b>Script executed in the sandbox:</b> ' + esc(e.data.kind) + ' with "' + esc(e.data.detail) + '". On a real site this would run with the victim\'s session. (Here it ran in an isolated frame with no access to this site.)</div>';
+  });
+
+  function runVerify(){
+    var out = document.getElementById('tests');
+    var vulnLog = sess && mode === 'vulnerable' ? sess.log : [];
+    if (!vulnLog.length){ out.innerHTML = '<div class="test fail"><span class="s">—</span><span>Send your exploit against the <b>vulnerable</b> target first; the tests replay that request log.</span></div>'; return; }
+    var v = R.verify(cur.id, vulnLog);
+    out.innerHTML = v.tests.map(function(t){ return '<div class="test ' + (t.pass ? 'pass' : 'fail') + '"><span class="s">' + (t.pass ? 'PASS' : 'FAIL') + '</span><span>' + esc(t.name) + '</span></div>'; }).join('') +
+      '<div class="notice" style="margin-top:8px">' + (v.passed ? '✅ <b>Scenario verified.</b> Your exploit works on the vulnerable app and the secure implementation stops it while still working for real users.' : '❌ Not verified yet. The first test needs a request log that actually exploits the vulnerable app.') + '</div>';
+    if (v.passed){ P.setScenario(cur.id, 'exploited', cur.title); P.setScenario(cur.id, 'verified', 'Range: ' + cur.title); renderList(); }
+  }
+
+  renderList();
+  var first = m && R.get(m[1]) ? m[1] : (R.scenarios.filter(function(s){ return !P.scenario(s.id).verified; })[0] || R.scenarios[0]).id;
+  open(first);
+  initSqlJs({locateFile: function(f){ return 'assets/vendor/sqljs/' + f; }}).then(function(SQL){
+    R.init(SQL);
+    if (cur && cur.id === 'sqli'){ newSession(); renderList(); renderStage(); }
+  }).catch(function(e){
+    if (cur && cur.id === 'sqli') document.getElementById('resp').textContent = 'Could not load SQLite (WebAssembly): ' + e.message;
+  });
+})();
+</script>
+</body>
+</html>

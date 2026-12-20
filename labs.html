@@ -41,6 +41,8 @@ main .wrap{max-width:1180px}
     <div class="nav-links">
       <a href="index.html">← Course</a>
       <a href="practice.html">The Range</a>
+      <a href="dashboard.html">Dashboard</a>
+      <a href="cyber-range.html">Cyber Range</a>
       <button class="theme-btn" id="themeBtn" aria-label="Toggle theme">theme</button>
     </div>
   </div>
@@ -51,7 +53,7 @@ main .wrap{max-width:1180px}
     <div class="eyebrow">// Code Labs · every lesson</div>
     <h1>Real code to break, fix, and prove.</h1>
     <p class="standfirst">Every lesson has a lab folder: a <b>vulnerable</b> version, the <b>patched</b> version, and <b>tests</b> that prove the attack lands on one and bounces off the other. Read it here, then run it on your Mac.</p>
-    <div class="meta"><span>🧪 33 labs</span><span>✅ 106 automated tests</span><span>🔒 Runs on 127.0.0.1 only</span><span id="labsDoneMeta">🏁 0/33 done</span></div>
+    <div class="meta"><span>🧪 34 labs</span><span>✅ 111 automated tests</span><span>🔒 Runs on 127.0.0.1 only</span><span id="labsDoneMeta">🏁 0/34 done</span></div>
   </div>
 </header>
 
@@ -63,7 +65,7 @@ main .wrap{max-width:1180px}
 cd white-hat-course/labs
 python3 -m venv .venv &amp;&amp; source .venv/bin/activate
 pip install -r requirements.txt
-pytest -v          <span class="c"># 106 passed = every exploit works on vulnerable, every patch holds</span></code></pre>
+pytest -v          <span class="c"># 111 passed = every exploit works on vulnerable, every patch holds</span></code></pre>
 <div class="warn"><b>Ground rule:</b> these run on your own machine only. Web labs bind to 127.0.0.1, and the tests talk to the apps in-process without opening a port. Defense-led topics (DDoS, ransomware, malware, threat groups) ship detectors and audit tools, never attack tooling.</div>
 
 <h2>Browse the labs</h2>
@@ -167,7 +169,7 @@ pytest -v          <span class="c"># 106 passed = every exploit works on vulnera
       b.addEventListener('click', function(){ open(lab, true); });
       list.appendChild(b);
     });
-    var want = decodeURIComponent(location.hash.slice(1));
+    var want = ''; try{ want = decodeURIComponent(location.hash.slice(1)); }catch(e){}
     markList();
     var start = labs.filter(function(l){ return l.id === want || l.lesson === want; })[0] || labs[7] || labs[0];
     open(start, false);

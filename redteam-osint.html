@@ -1,0 +1,133 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>OSINT & Target Profiling · Ethical Edge</title>
+<meta name="description" content="How red teamers map a target's attack surface and people before touching a single system, using open-source intelligence — practiced on your own domain and footprint.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Chakra+Petch:wght@500;600;700&family=IBM+Plex+Mono:wght@400;500;600&family=IBM+Plex+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="assets/report.css">
+</head>
+<body data-lesson="RT.3">
+<nav>
+  <div class="nav-in">
+    <a href="index.html" class="brand"><span class="mark">#</span>Ethical&nbsp;Edge</a>
+    <div class="nav-links">
+      <a href="index.html">← Course</a>
+      <a href="practice.html">The Range</a>
+      <a href="labs.html">Code Labs</a>
+      <button class="theme-btn" id="themeBtn" aria-label="Toggle theme">theme</button>
+    </div>
+  </div>
+</nav>
+
+<header class="hero">
+  <div class="wrap">
+    <div class="eyebrow">// Red Team RT.3 · Intermediate · recon</div>
+    <h1>OSINT: map the target before you touch it</h1>
+    <p class="standfirst">Real operators spend the first week of an engagement not attacking but <em>reading</em>: the public attack surface, the tech stack, the people, the leaked credentials. Open-source intelligence is passive, quiet, and legal — and it's where the whole attack path gets planned. We'll practice it on the safest target there is: you.</p>
+    <div class="meta"><span>⏱ ~30 min</span><span>🔍 Hands-on: profile your own domain & footprint</span><span>🛡 Defense: shrink your surface</span></div>
+  </div>
+</header>
+
+<main>
+<div class="wrap">
+
+<div class="callout"><b>🔗 Pairs with:</b> this is the passive half of recon. The active scanning half — nmap, ffuf, NSE — lives in <a href="payloads-recon.html">Recon &amp; Enumeration Payloads (P.3)</a>. OSINT comes first because it tells you <em>what</em> to scan.</div>
+
+<h2>What it is</h2>
+<p><strong>OSINT</strong> (open-source intelligence) is everything you can learn about a target from public sources without sending a single packet to their systems: DNS records, certificate logs, company filings, job ads, GitHub, LinkedIn, breach dumps, social media. It's ATT&amp;CK's "Reconnaissance" and "Resource Development" tactics. For a red team it answers the questions that shape the whole engagement: what's exposed, what tech do they run, who works there, and where's the soft entry point?</p>
+
+<div class="warn"><span>⚠️</span><div><b>Passive vs active is a legal line.</b> Reading public DNS and certificate logs is fine. The moment you send traffic <em>to the target's systems</em> — a port scan, a login attempt — you're active, and you need to be in scope and authorized (RT.2). In this lesson we stay passive, and we aim it at <em>your own</em> domain and accounts.</div></div>
+
+<h2>The four things you're building</h2>
+<table class="t">
+  <tr><th>Profile</th><th>What you collect</th><th>Why it matters</th></tr>
+  <tr><td><strong>Attack surface</strong></td><td>Subdomains, IPs, exposed services, cloud buckets</td><td>Every forgotten subdomain is a possible way in</td></tr>
+  <tr><td><strong>Tech stack</strong></td><td>Web server, frameworks, versions, email provider</td><td>Tells you which exploits and lures are even relevant</td></tr>
+  <tr><td><strong>People</strong></td><td>Names, roles, email format, who's in finance/IT</td><td>Phishing (RT.4) targets people, not servers</td></tr>
+  <tr><td><strong>Leaks</strong></td><td>Breached passwords, secrets in public repos</td><td>The easiest initial access is a password someone already lost</td></tr>
+</table>
+
+<h2>Hands-on 1 · Passive surface mapping of your own domain</h2>
+<p>If you own a domain, use it. If not, use <code>example.com</code> for the read-only lookups and your own GitHub for the repo part. None of these touch the target's servers — they query public third-party databases.</p>
+<pre><span class="c"># WHOIS + DNS: who registered it, where it points</span>
+whois example.com
+dig example.com ANY +noall +answer
+dig MX example.com +short          <span class="c"># mail provider = a phishing + spoofing clue</span>
+
+<span class="c"># Certificate transparency logs list every TLS cert ever issued —</span>
+<span class="c"># a free subdomain list, no packets to the target at all</span>
+curl -s "https://crt.sh/?q=%25.example.com&output=json" | \
+  python3 -c 'import sys,json;[print(r["name_value"]) for r in json.load(sys.stdin)]' | sort -u</pre>
+<p>That <code>crt.sh</code> query alone often reveals <code>dev.</code>, <code>vpn.</code>, <code>staging.</code> hosts nobody meant to expose. Tools like <a href="https://github.com/owasp-amass/amass" target="_blank" rel="noopener">amass</a> and <a href="https://github.com/laramies/theHarvester" target="_blank" rel="noopener">theHarvester</a> automate this across dozens of sources:</p>
+<pre>brew install amass
+amass enum -passive -d example.com        <span class="c"># passive mode = OSINT only, no direct probing</span>
+
+pipx install theHarvester
+theHarvester -d example.com -b crtsh,bing,duckduckgo   <span class="c"># emails, hosts, subdomains</span></pre>
+
+<h2>Hands-on 2 · Hunt your own leaks</h2>
+<p>The fastest initial access is often a credential someone already lost in a breach. Check your <em>own</em> email and your own repos — this is also just good personal hygiene.</p>
+<pre><span class="c"># Have your own accounts appeared in known breaches?</span>
+<span class="c"># Use haveibeenpwned.com in the browser, or its API with your own key.</span>
+
+<span class="c"># Secrets accidentally committed to your own public repos:</span>
+brew install trufflehog
+trufflehog github --repo=https://github.com/YOURNAME/some-old-repo   <span class="c"># finds live-looking keys</span>
+
+<span class="c"># Google dorking your own domain — what's publicly indexed that shouldn't be?</span>
+<span class="c"># In the browser:  site:example.com ext:pdf  |  site:example.com inurl:admin</span></pre>
+<div class="callout"><span>🔍</span><div><b>Job ads are intelligence.</b> "Hiring a senior engineer with Okta, CrowdStrike and AWS GovCloud experience" just told an attacker the target's identity provider, EDR, and cloud. Red teamers read careers pages. So should you, about your own company.</div></div>
+
+<h2>Turn it into a target profile</h2>
+<p>Dump everything into one structured file. This feeds RT.4 (who to phish), the active recon in P.3 (what to scan), and the final report (how exposed they were before you touched anything).</p>
+<pre>cat &gt; target-profile.md &lt;&lt;'EOF'
+# Target Profile — example.com (OSINT, passive only)
+Subdomains:  www, dev, vpn, staging           (from crt.sh/amass)
+Tech:        nginx, WordPress 6.x, M365 email  (headers, MX, builtwith)
+Email format: first.last@example.com           (from theHarvester)
+Key people:  finance lead, IT admin            (public, roles only)
+Leaks:       1 old creds in a 2019 breach (mine, now rotated)
+Soft spots:  staging subdomain, exposed PDF with internal names
+EOF</pre>
+
+<h2>Defense · shrink your own surface</h2>
+<ul>
+  <li><strong>Audit your subdomains</strong> with the same crt.sh query and kill the ones you forgot about. Forgotten staging boxes are a top initial-access route.</li>
+  <li><strong>Scan your repos for secrets</strong> (trufflehog, gitleaks — see <a href="supply-chain.html">3.10</a>) and rotate anything that leaks.</li>
+  <li><strong>Minimize what job ads and bios reveal</strong> about exact security products.</li>
+  <li><strong>Register for breach alerts</strong> for your domain so you learn about leaked creds before an attacker uses them.</li>
+</ul>
+
+<h2>Real-world scenario</h2>
+<p>You're tasked to break into a logistics firm, grey box, external only. Week one you send them zero packets. From certificate logs you find <code>legacy-portal.target.com</code>, a subdomain not linked anywhere. theHarvester gives you the <code>first.last@</code> email format and a dozen staff names from conference bios. A public GitHub repo belonging to a former contractor still has a config file with a database hostname in it. You cross-reference the staff against a breach-notification service and two have old passwords in public dumps. You haven't attacked anything yet, but you already have a target (the legacy portal), a credential to try, and a shortlist of people to phish. That's a week of reading turning into a one-move initial access — and every one of those exposures was something the client could have found and closed first.</p>
+
+<h2>Quick check</h2>
+<details class="q"><summary>1. What makes OSINT legally safe where a port scan isn't?</summary><p>OSINT queries public third-party sources (DNS, cert logs, search engines) and sends no traffic to the target's own systems. A port scan touches the target directly, so it needs scope and authorization.</p></details>
+<details class="q"><summary>2. Why do certificate transparency logs help an attacker?</summary><p>Every TLS certificate issued for a domain is logged publicly, so querying crt.sh reveals subdomains — including dev/staging/vpn hosts the owner never meant to expose — without probing the target at all.</p></details>
+<details class="q"><summary>3. Why do red teamers read a company's job postings?</summary><p>They often name the exact security and infrastructure products in use (identity provider, EDR, cloud), which tells an attacker what defenses to expect and what lures or exploits are relevant.</p></details>
+<details class="q"><summary>Challenge</summary><p>Run the crt.sh subdomain query and trufflehog against your own domain and repos. Write down the three most surprising things you found exposed, and close at least one of them.</p></details>
+
+<h2>Sources</h2>
+<ul class="src">
+  <li><a href="https://crt.sh/" target="_blank" rel="noopener">crt.sh certificate transparency search</a> · <a href="https://github.com/owasp-amass/amass" target="_blank" rel="noopener">OWASP Amass</a> · <a href="https://github.com/laramies/theHarvester" target="_blank" rel="noopener">theHarvester</a></li>
+  <li><a href="https://haveibeenpwned.com/" target="_blank" rel="noopener">Have I Been Pwned</a> · <a href="https://github.com/trufflesecurity/trufflehog" target="_blank" rel="noopener">TruffleHog</a></li>
+  <li><a href="https://osintframework.com/" target="_blank" rel="noopener">OSINT Framework (source catalog)</a></li>
+</ul>
+
+<div class="backlinks">
+  <a href="redteam-roe.html">← Rules of engagement</a>
+  <a href="redteam-initial-access.html">Next: Initial access & phishing →</a>
+</div>
+
+</div>
+</main>
+<footer><div>Red Team RT.3 · part of the <a href="index.html">Ethical Edge</a> course.</div></footer>
+<script src="assets/theme.js"></script>
+<script src="assets/progress.js"></script>
+<script src="assets/course.js"></script>
+</body>
+</html>

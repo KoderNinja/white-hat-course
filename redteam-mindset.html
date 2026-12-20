@@ -1,0 +1,124 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Red vs Blue vs Purple · Ethical Edge</title>
+<meta name="description" content="What red teaming actually is, how it differs from a pentest, and how to think like an adversary emulating a real threat actor instead of just running tools.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Chakra+Petch:wght@500;600;700&family=IBM+Plex+Mono:wght@400;500;600&family=IBM+Plex+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="assets/report.css">
+</head>
+<body data-lesson="RT.1">
+<nav>
+  <div class="nav-in">
+    <a href="index.html" class="brand"><span class="mark">#</span>Ethical&nbsp;Edge</a>
+    <div class="nav-links">
+      <a href="index.html">← Course</a>
+      <a href="practice.html">The Range</a>
+      <a href="labs.html">Code Labs</a>
+      <button class="theme-btn" id="themeBtn" aria-label="Toggle theme">theme</button>
+    </div>
+  </div>
+</nav>
+
+<header class="hero">
+  <div class="wrap">
+    <div class="eyebrow">// Red Team RT.1 · Intermediate · mindset</div>
+    <h1>Red, blue, purple: what a red teamer actually does</h1>
+    <p class="standfirst">A pentest asks "what's broken here?" A red team asks "can we act like a specific real-world adversary and reach the crown jewels without the defenders catching us — and what do they learn when we do?" This track turns the skills from the rest of the course into a full, authorized engagement. Lesson one is the map.</p>
+    <div class="meta"><span>⏱ ~25 min</span><span>🧭 Hands-on: build a threat-emulation plan</span><span>🤝 Purple-team framed</span></div>
+  </div>
+</header>
+
+<main>
+<div class="wrap">
+
+<div class="warn"><span>⚠️</span><div><b>Read RT.2 before you touch anything.</b> Every technique in this track is run only against the legal lab you build yourself. A red team without written authorization is just a crime with a nicer name. Scope and the authorization letter come next lesson — treat them as the prerequisite, not the paperwork.</div></div>
+
+<h2>What it is</h2>
+<p>"Red teaming" gets used loosely, so let's pin it down. A <strong>penetration test</strong> is breadth-first: find and prove as many vulnerabilities as possible in a defined target within a time box, then report them all. A <strong>red team engagement</strong> is objective-first and stealth-aware: you emulate a realistic adversary with a concrete goal ("read the CEO's email", "reach the payment database", "get domain admin"), and a big part of the point is to test whether the <em>defenders</em> — the blue team — detect and respond to you.</p>
+<p>So a red teamer isn't "a better pentester". It's a different job with a different success condition. A pentest succeeds by finding bugs. A red team succeeds by answering: <em>if a crew like FIN7 or a ransomware affiliate actually came for us, would we see them, and could we stop them before they reached the goal?</em></p>
+
+<h2>Red, blue, purple — and the rest</h2>
+<table class="t">
+  <tr><th>Team</th><th>Job</th><th>Success looks like</th></tr>
+  <tr><td><strong>Red</strong></td><td>Emulate a real adversary to reach an objective, ideally without being caught</td><td>Reached the goal <em>and</em> produced a clear story of every detection gap along the way</td></tr>
+  <tr><td><strong>Blue</strong></td><td>Build and run the defenses: logging, detection, hunting, incident response</td><td>Saw the red team early, understood the chain, responded correctly</td></tr>
+  <tr><td><strong>Purple</strong></td><td>Red + blue working <em>together</em>, often in the same room, replaying attacks to tune detections live</td><td>Every technique the red team used now has a detection the blue team built and tested</td></tr>
+  <tr><td><strong>White</strong></td><td>The engagement referees: they hold scope, deconfliction, and the "stop" button</td><td>Nobody went out of scope and real operations were never harmed</td></tr>
+</table>
+<div class="callout"><span>🤝</span><div><b>Purple is the goal, not a separate team.</b> The most valuable red teams are purple at heart: the report isn't a trophy, it's a to-do list the blue team can act on. We'll end this track (RT.8) by actually building a detection for a technique you used.</div></div>
+
+<h2>The operator mindset</h2>
+<p>Three habits separate an operator from someone who just runs tools:</p>
+<ul>
+  <li><strong>Objective over noise.</strong> You don't scan everything and fire every exploit. You take the quietest path that reaches the goal, because noise gets you caught — and getting caught is a <em>finding</em>, not a failure, but only if it's deliberate.</li>
+  <li><strong>Assume you're watched.</strong> Every command might land in a log, an EDR alert, a SIEM rule. You plan each action around "what does the defender see when I do this?" That question, asked honestly, is also exactly how you learn to defend.</li>
+  <li><strong>Write everything down.</strong> The engagement log — timestamp, host, command, result — is what becomes the report, the attack narrative, and the purple-team replay. No notes, no deliverable.</li>
+</ul>
+
+<h2>Threat-informed: emulate someone real</h2>
+<p>Good red teams don't invent a generic attacker. They pick a <strong>real threat actor</strong> that plausibly targets their client's industry and emulate <em>that group's</em> known techniques, mapped to <a href="https://attack.mitre.org" target="_blank" rel="noopener">MITRE ATT&amp;CK</a>. ATT&amp;CK is a shared dictionary of ~14 tactics (the "why": Initial Access, Persistence, Lateral Movement…) and hundreds of techniques (the "how": T1566 Phishing, T1021 Remote Services…). Pick a group, pull its techniques, and your engagement suddenly tests something concrete instead of "are we hackable in general".</p>
+<p>You've already met this idea in <a href="threat-groups.html">Inside Professional Hacker Groups (3.11)</a>. Here we use it to plan.</p>
+
+<h2>Hands-on · Build a one-page emulation plan</h2>
+<p>No attacking yet — this is the planning rep every engagement starts with. You'll produce a plan file you'll actually use across the rest of the track against your lab.</p>
+<ol>
+  <li>Open the <a href="https://attack.mitre.org/groups/" target="_blank" rel="noopener">ATT&amp;CK Groups list</a> and pick one whose profile fits a pretend target (say a mid-size SaaS company). Good starters: <strong>FIN7</strong>, <strong>Scattered Spider</strong>, <strong>APT29</strong>.</li>
+  <li>From that group's page, note 6–10 techniques it's known for, by ID and name.</li>
+  <li>Try the <a href="https://mitre-attack.github.io/attack-navigator/" target="_blank" rel="noopener">ATT&amp;CK Navigator</a>: create a new layer, search your group, and "select techniques" to highlight its known TTPs on the matrix. Export the layer as JSON.</li>
+  <li>Write the plan as a file. Map each technique to <em>where in your lab</em> you'll exercise it and which earlier lesson covers it:</li>
+</ol>
+<pre>cat &gt; emulation-plan.md &lt;&lt;'EOF'
+# Red Team Emulation Plan — Lab Engagement 001
+Emulating: FIN7 (financially motivated, phishing-led)
+Objective: reach the "payments" database on the lab network
+Rules: lab only (UTM Kali + Docker targets on 127.0.0.1 / lab subnet)
+
+| ATT&amp;CK | Technique            | Lab exercise                         | Lesson   |
+|--------|----------------------|--------------------------------------|----------|
+| T1566  | Phishing             | Gophish campaign to lab mailboxes    | RT.4     |
+| T1059  | Command execution    | reverse shell to my own listener     | P.1/RT.5 |
+| T1071  | C2 over HTTP(S)      | open-source C2 beacon in the lab     | RT.5     |
+| T1068  | Privilege escalation | linPEAS on the lab box               | 3.1      |
+| T1021  | Lateral movement     | pivot to second lab VM               | 3.7      |
+| T1003  | Credential dumping   | against lab AD only                  | 3.3      |
+| T1547  | Persistence          | scheduled task on lab box            | 3.7      |
+EOF
+cat emulation-plan.md</pre>
+<p>That table is your engagement, in miniature. The rest of the track fills it in, one technique at a time, and RT.8 turns it into a report plus a detection.</p>
+
+<h2>Why this matters for defenders</h2>
+<p>Mapping to ATT&amp;CK isn't red-team vanity — it's the exact handoff the blue team needs. When your report says "we used T1566 then T1071", the defenders can go straight to their telemetry and ask "do we have a detection for each of those?" A technique with no detection is the finding. That's the whole purple loop in one sentence.</p>
+
+<h2>Real-world scenario</h2>
+<p>A bank hires your team. Scope is the external perimeter and the goal is the wire-transfer system. You don't run a vuln scanner across the whole range — that's a pentest, and it'd light up their SOC in minutes with nothing to show for it. Instead you emulate a known bank-targeting crew: a tailored phishing lure to three finance staff (T1566), a signed-looking payload that beacons out over HTTPS every few minutes (T1071) to blend with normal web traffic, quiet local recon, then a single careful pivot toward the payment network. Two weeks in you reach a jump host one hop from the goal. You stop there, because the objective is proven and going further risks real money. The report's headline isn't "we won" — it's "your email gateway let the lure through, your EDR saw the beacon but nobody triaged the alert for 9 days, and here are the three detections that would have caught us on day one."</p>
+
+<h2>Quick check</h2>
+<details class="q"><summary>1. In one line, how does a red team engagement differ from a pentest?</summary><p>A pentest finds as many vulnerabilities as possible; a red team emulates a specific adversary toward one objective and tests whether the defenders detect and respond. Different success conditions.</p></details>
+<details class="q"><summary>2. Why pick a real threat actor to emulate instead of "a generic hacker"?</summary><p>It makes the test concrete and relevant to the client's actual risk, and it maps cleanly to ATT&amp;CK so the blue team can check whether each technique the group uses is one they can detect.</p></details>
+<details class="q"><summary>3. Why is getting caught sometimes a success?</summary><p>If detection was deliberate — you expected a control to fire and it did — you've proven the defense works. The failure is being caught by accident, or sailing through something that should have alerted and nobody noticing.</p></details>
+<details class="q"><summary>Challenge</summary><p>Finish your <code>emulation-plan.md</code> for a different industry (hospital, e-commerce). Pick a fitting ATT&amp;CK group, list its techniques, and for each write one sentence on what a defender would need in their logs to catch it.</p></details>
+
+<h2>Sources</h2>
+<ul class="src">
+  <li><a href="https://attack.mitre.org/" target="_blank" rel="noopener">MITRE ATT&amp;CK</a> · <a href="https://mitre-attack.github.io/attack-navigator/" target="_blank" rel="noopener">ATT&amp;CK Navigator</a></li>
+  <li><a href="https://github.com/redcanaryco/atomic-red-team" target="_blank" rel="noopener">Atomic Red Team: per-technique tests for purple teaming</a></li>
+  <li><a href="https://redteam.guide/" target="_blank" rel="noopener">Red Team Development and Operations (community guide)</a></li>
+</ul>
+
+<div class="backlinks">
+  <a href="index.html">← Course home</a>
+  <a href="redteam-roe.html">Next: Rules of engagement & the law →</a>
+</div>
+
+</div>
+</main>
+<footer><div>Red Team RT.1 · part of the <a href="index.html">Ethical Edge</a> course.</div></footer>
+<script src="assets/theme.js"></script>
+<script src="assets/progress.js"></script>
+<script src="assets/course.js"></script>
+</body>
+</html>
