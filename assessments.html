@@ -1,0 +1,105 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Assessments · Ethical Edge</title>
+<meta name="description" content="Placement test and final assessments for the Beginner and Advanced paths, with an explanation for every answer.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Chakra+Petch:wght@500;600;700&family=IBM+Plex+Mono:wght@400;500;600&family=IBM+Plex+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="assets/report.css">
+<link rel="stylesheet" href="assets/app.css">
+</head>
+<body data-app="assessments">
+<script src="assets/shell.js"></script>
+<main class="app">
+  <div class="kicker">Assessments</div>
+  <h1>Check what you know</h1>
+  <p class="sub">Every question explains why the right answer is right and why yours was not. Question types: multiple choice, true/false, identify the vulnerability, analyze code, interpret terminal output, and choose the fix.</p>
+
+  <div class="grid g3" id="cards"></div>
+
+  <section id="placement" style="scroll-margin-top:80px">
+    <h2>Placement assessment</h2>
+    <p class="muted">15 questions, 3 each on Linux, networking, programming, web technologies and security fundamentals. We use your score to recommend a starting level, and point you to any module worth a quick review.</p>
+    <div id="placementBox"><button class="btn btn-pri" type="button" data-start="placement">Start placement test</button></div>
+    <div id="placementResult"></div>
+  </section>
+
+  <section id="final-beginner" style="scroll-margin-top:80px">
+    <h2>Beginner final assessment</h2>
+    <p class="muted">12 questions across the Foundations path. Pass with 70% to unlock the Beginner capstone engagement.</p>
+    <div id="fbBox"><button class="btn btn-beg" type="button" data-start="final-beginner">Start Beginner final</button></div>
+  </section>
+
+  <section id="final-advanced" style="scroll-margin-top:80px">
+    <h2>Advanced final assessment</h2>
+    <p class="muted">14 harder questions across the Advanced path. Pass with 70% to unlock the Advanced capstone engagement.</p>
+    <div id="faBox"><button class="btn btn-adv" type="button" data-start="final-advanced">Start Advanced final</button></div>
+  </section>
+
+  <section id="module-checks" style="scroll-margin-top:80px">
+    <h2>Module knowledge checks</h2>
+    <p class="muted">Each module has its own check (70% to pass). Your best scores:</p>
+    <div class="grid g2" id="modChecks"></div>
+  </section>
+</main>
+<footer class="app-foot">Ethical Edge · assessments save your best score in this browser</footer>
+<script src="assets/progress.js"></script>
+<script src="assets/curriculum.js"></script>
+<script src="assets/platform.js"></script>
+<script src="assets/questions.js"></script>
+<script src="assets/quiz.js"></script>
+<script>
+(function(){
+  var P = window.EEProgress, C = window.EECurriculum, Q = window.EEQuestions, esc = window.EEShell.esc;
+  var BOX = {placement: 'placementBox', 'final-beginner': 'fbBox', 'final-advanced': 'faBox'};
+  var SETS = {placement: Q.placement, 'final-beginner': Q.finals.beginner, 'final-advanced': Q.finals.advanced};
+  var NAMES = {placement: 'Placement assessment', 'final-beginner': 'Beginner final', 'final-advanced': 'Advanced final'};
+
+  function cards(){
+    var A = P.state().assessments || {};
+    document.getElementById('cards').innerHTML = Object.keys(SETS).map(function(id){
+      var a = A[id];
+      return '<a class="panel" href="#' + id + '" style="text-decoration:none"><h3>' + NAMES[id] + '</h3><div class="muted small">' + SETS[id].length + ' questions</div>' +
+        '<div style="margin-top:10px">' + (a ? '<span class="pill ' + (a.best / a.total >= 0.7 ? 'ok' : 'warn') + '">best ' + a.best + '/' + a.total + ' · ' + a.attempts + ' attempt' + (a.attempts > 1 ? 's' : '') + '</span>' : '<span class="pill">not taken</span>') + '</div></a>';
+    }).join('');
+    var st = P.state();
+    document.getElementById('modChecks').innerHTML = ['beginner', 'advanced'].map(function(t){
+      return '<div class="panel"><h3>' + C.PATHS[t].label + ' modules</h3><ul class="list">' + C.PATHS[t].modules.map(function(m){
+        var c = ((st.modules || {})[m.id] || {}).check;
+        return '<li><span class="pill ' + (c ? (c.score / c.total >= 0.7 ? 'ok' : 'warn') : '') + '" style="min-width:52px;text-align:center">' + (c ? c.score + '/' + c.total : '—') + '</span><a href="' + t + '.html#' + m.id + '">' + m.id + ' · ' + esc(m.title) + '</a></li>'; }).join('') + '</ul></div>';
+    }).join('');
+  }
+
+  function placementResult(score, total, areas){
+    var rec = Q.recommend(score, total, areas), html = '<div class="panel accent" style="margin-top:14px"><h3>Your result: ' + score + '/' + total + ' (' + rec.pct + '%)</h3>';
+    html += '<div class="grid g2" style="margin:10px 0">' + Object.keys(areas).map(function(a){
+      var x = areas[a]; return '<div><div class="mini" style="display:flex;justify-content:space-between;font-size:13.5px"><span>' + esc(a) + '</span><span class="mono">' + x.score + '/' + x.total + '</span></div><div class="bar"><i style="width:' + Math.round(x.score / x.total * 100) + '%;background:' + (x.score / x.total >= 0.67 ? 'var(--ok)' : x.score / x.total >= 0.34 ? 'var(--intermediate)' : 'var(--bad)') + '"></i></div></div>'; }).join('') + '</div>';
+    html += '<p>We recommend the <b>' + (rec.level === 'advanced' ? 'Advanced path (Ethical Hacking & Security Research)' : 'Beginner path (Cybersecurity Foundations)') + '</b>. ' +
+      (rec.level === 'advanced' ? 'You have the foundations; there is no need to sit through beginner lessons.' : 'It builds the terminal, networking, web and coding basics the advanced material assumes.') + '</p>';
+    if (rec.weak.length) html += '<p class="small">Worth a quick review: ' + rec.review.map(function(id){ var m = C.findModule(id); return '<a href="beginner.html#' + id + '">' + id + ' ' + esc(m.title) + '</a>'; }).join(', ') + '.</p>';
+    html += '<div class="row"><button class="btn ' + (rec.level === 'advanced' ? 'btn-adv' : 'btn-beg') + '" type="button" data-go="' + rec.level + '">Start the ' + (rec.level === 'advanced' ? 'Advanced' : 'Beginner') + ' path</button>' +
+      '<button class="btn" type="button" data-go="' + (rec.level === 'advanced' ? 'beginner' : 'advanced') + '">Choose ' + (rec.level === 'advanced' ? 'Beginner' : 'Advanced') + ' instead</button></div></div>';
+    var el = document.getElementById('placementResult'); el.innerHTML = html;
+    [].forEach.call(el.querySelectorAll('[data-go]'), function(b){ b.addEventListener('click', function(){ var t = b.getAttribute('data-go'); P.setTrack(t); location.href = t + '.html'; }); });
+  }
+
+  [].forEach.call(document.querySelectorAll('[data-start]'), function(b){
+    b.addEventListener('click', function(){
+      var id = b.getAttribute('data-start'), box = document.getElementById(BOX[id]);
+      window.EEQuiz.render(box, SETS[id], {onDone: function(score, total, areas){
+        P.recordAssessment(id, score, total, id === 'placement' ? areas : null, NAMES[id] + ': ' + score + '/' + total);
+        if (id === 'placement') placementResult(score, total, areas);
+        else window.EEShell.toast(score / total >= 0.7 ? 'Passed! The capstone is unlocked.' : 'Score ' + score + '/' + total + '. Review the explanations and retake when ready.');
+      }});
+    });
+  });
+  var A = P.state().assessments || {};
+  if (A.placement && A.placement.areas) placementResult(A.placement.last, A.placement.total, A.placement.areas);
+  P.onChange(cards); cards();
+})();
+</script>
+</body>
+</html>

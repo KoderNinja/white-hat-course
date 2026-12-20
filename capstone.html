@@ -1,0 +1,203 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Professional Practice Capstone · Ethical Edge</title>
+<meta name="description" content="A simulated security assessment of a fictional organisation: review code and config, document findings, verify fixes and submit a scored report.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Chakra+Petch:wght@500;600;700&family=IBM+Plex+Mono:wght@400;500;600&family=IBM+Plex+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="assets/report.css">
+<link rel="stylesheet" href="assets/app.css">
+<style>
+.step{margin-top:14px}
+.step h3 .n{font-family:var(--mono);font-size:12px;color:var(--accent);margin-right:8px}
+.src{background:var(--term-bg);color:var(--term-fg);font-family:var(--mono);font-size:12.5px;border-radius:10px;padding:10px 0;overflow:auto;max-height:420px}
+.src div{white-space:pre;padding:0 14px}
+.src div.hl{background:rgba(245,183,73,.18);box-shadow:inset 3px 0 0 var(--accent)}
+.src span.ln{display:inline-block;width:30px;opacity:.4;user-select:none}
+.obs{border:1px solid var(--border);border-radius:12px;padding:12px 14px;margin-bottom:10px;background:var(--surface)}
+.obs.on{border-color:color-mix(in srgb,var(--accent) 60%,var(--border))}
+.obs .top{display:flex;gap:10px;align-items:flex-start}
+.obs .top input{margin-top:5px;width:auto}
+.obs .form{margin-top:10px;display:grid;gap:8px}
+.obs .form .two{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+@media(max-width:600px){.obs .form .two{grid-template-columns:1fr}}
+.obs label.r{display:flex;gap:8px;align-items:flex-start;font-size:14px;margin:4px 0}
+.obs label.r input{width:auto;margin-top:4px}
+.scorebar{display:grid;grid-template-columns:170px 1fr 60px;gap:10px;align-items:center;font-size:14px;margin:6px 0}
+.eng-pick{display:flex;gap:10px;flex-wrap:wrap}
+</style>
+</head>
+<body data-app="capstone">
+<script src="assets/shell.js"></script>
+<main class="app">
+  <div class="kicker">Professional practice · capstone</div>
+  <h1>Simulated security assessment</h1>
+  <p class="sub">Work like a consultant: read the brief, review the client's code and configuration, decide what is (and isn't) a real weakness, explain the impact, recommend fixes, verify them automatically, and submit a report. Organisations are fictional; everything runs in an isolated environment.</p>
+  <div class="eng-pick" id="engPick"></div>
+  <div id="cap"></div>
+  <p class="small muted" style="margin-top:20px">Want more? The <a href="lesson.html?id=C.1">Put it to work</a> lesson and the <a href="labs.html#C1-pentest-report">pentest report code lab</a> cover real-world reporting, and <a href="lesson.html?id=RT.9">Certs & career path</a> covers what comes next.</p>
+</main>
+<footer class="app-foot">Ethical Edge · capstone · fictional organisations, isolated environment</footer>
+<script src="assets/progress.js"></script>
+<script src="assets/curriculum.js"></script>
+<script src="assets/platform.js"></script>
+<script src="assets/vendor/sqljs/sql-wasm.js"></script>
+<script src="assets/range-engine.js"></script>
+<script src="assets/capstone.js"></script>
+<script>
+(function(){
+  var P = window.EEProgress, X = window.EEPlatform, K = window.EECapstone, R = window.EERange, esc = window.EEShell.esc;
+  var eng = null, draft = null, artTab = null, sqlReady = false;
+  var DKEY = 'ee-capstone-draft-';
+  function loadDraft(id){ try{ return JSON.parse(localStorage.getItem(DKEY + id)) || {selected: {}, verified: {}, summary: '', roe: false}; }catch(e){ return {selected: {}, verified: {}, summary: '', roe: false}; } }
+  function saveDraft(){ try{ localStorage.setItem(DKEY + eng.id, JSON.stringify(draft)); }catch(e){} }
+
+  function picker(){
+    var st = P.state();
+    document.getElementById('engPick').innerHTML = ['beginner', 'advanced'].map(function(t){
+      var e = K.E[t], open = X.capstoneUnlocked(st, t), best = ((st.capstone || {})[t] || {}).best;
+      return '<button class="choice" type="button" data-eng="' + t + '" style="--c:var(--' + t + ');flex:1;min-width:240px' + (eng && eng.id === t ? ';border-color:var(--' + t + ')' : '') + '">' +
+        '<span class="ct">' + (open ? '' : '🔒 ') + esc(e.org) + '</span><span class="cd">' + esc(e.level) + (best != null ? ' · best score ' + best + '/100' : '') + '</span></button>';
+    }).join('');
+    [].forEach.call(document.querySelectorAll('[data-eng]'), function(b){ b.addEventListener('click', function(){ open(b.getAttribute('data-eng')); }); });
+  }
+
+  function open(id){
+    var st = P.state();
+    eng = K.E[id]; picker();
+    try{ history.replaceState(null, '', '#' + id); }catch(e){}
+    if (!X.capstoneUnlocked(st, id)){
+      document.getElementById('cap').innerHTML = '<div class="lock" style="margin-top:14px"><span style="font-size:26px">🔒</span><div><b>' + esc(eng.org) + ' is locked.</b><br>' +
+        (id === 'beginner' ? 'Pass the <a href="assessments.html#final-beginner">Beginner final assessment</a> (70%+) or complete all 8 Beginner modules.' : 'Pass the <a href="assessments.html#final-advanced">Advanced final assessment</a> (70%+).') + '</div></div>';
+      return;
+    }
+    draft = loadDraft(id); artTab = Object.keys(eng.artifacts)[0];
+    render();
+  }
+
+  function srcHtml(name, hl){
+    return '<div class="src" id="src">' + eng.artifacts[name].map(function(l, i){ return '<div' + (hl === i + 1 ? ' class="hl" id="hlLine"' : '') + '><span class="ln">' + (i + 1) + '</span>' + esc(l || ' ') + '</div>'; }).join('') + '</div>';
+  }
+
+  function render(){
+    var h = '';
+    h += '<div class="panel step"><h3><span class="n">STEP 1</span>Receive the scenario</h3><p>' + esc(eng.brief) + '</p><h4 class="small mono" style="margin:10px 0 6px">Scope & rules of engagement</h4><ul>' + eng.scope.map(function(s){ return '<li>' + esc(s) + '</li>'; }).join('') + '</ul>' +
+      '<label class="row small"><input type="checkbox" id="roe" style="width:auto"' + (draft.roe ? ' checked' : '') + '> I have read the scope and will only work on the provided, isolated material.</label></div>';
+    h += '<div class="panel step"><h3><span class="n">STEP 2</span>Review the application and configuration</h3><div class="tabs" role="tablist">' + Object.keys(eng.artifacts).map(function(n){ return '<button role="tab" data-art="' + esc(n) + '" aria-selected="' + (n === artTab) + '">' + esc(n) + '</button>'; }).join('') + '</div><div id="srcBox">' + srcHtml(artTab) + '</div></div>';
+    h += '<div class="panel step"><h3><span class="n">STEPS 3–6</span>Identify weaknesses, document, explain impact, recommend remediation</h3><p class="small muted">The client\'s junior developer noted these observations. Some are real weaknesses, some are fine. Tick only the real ones, then classify, rate, explain the impact in your own words and choose a remediation. False positives cost accuracy points.</p><div id="obsList"></div></div>';
+    h += '<div class="panel step"><h3><span class="n">STEP 7</span>Verify the fixes</h3><p class="small muted">Runs each remediation you chose against mock services: Range scenarios replay the real exploit against the vulnerable or patched implementation; config fixes go through a linter; the SSRF fix runs against a bypass payload list.</p><button class="btn btn-pri" type="button" id="verifyAll">Run verification</button><div id="verifyOut" class="tests" style="margin-top:10px"></div></div>';
+    h += '<div class="panel step"><h3><span class="n">STEP 8</span>Submit the final report</h3><label class="small mono" for="summary">Executive summary (for a non-technical reader: overall risk, top issues, what to fix first)</label><textarea id="summary" style="min-height:110px;margin-top:6px">' + esc(draft.summary) + '</textarea>' +
+      '<div class="row" style="margin-top:10px"><button class="btn btn-pri" type="button" id="submitBtn">Submit report for scoring</button><button class="btn" type="button" id="dlBtn">Download report (.md)</button><button class="btn btn-sm" type="button" id="clearBtn">Clear draft</button></div><div id="result"></div></div>';
+    document.getElementById('cap').innerHTML = h;
+
+    document.getElementById('roe').addEventListener('change', function(e){ draft.roe = e.target.checked; saveDraft(); });
+    [].forEach.call(document.querySelectorAll('[data-art]'), function(b){ b.addEventListener('click', function(){ showArt(b.getAttribute('data-art')); }); });
+    document.getElementById('summary').addEventListener('input', function(e){ draft.summary = e.target.value; saveDraft(); });
+    document.getElementById('verifyAll').addEventListener('click', verifyAll);
+    document.getElementById('submitBtn').addEventListener('click', submit);
+    document.getElementById('dlBtn').addEventListener('click', download);
+    var armed = false, cb = document.getElementById('clearBtn');
+    cb.addEventListener('click', function(){ if (!armed){ armed = true; cb.textContent = 'Click again to clear'; setTimeout(function(){ armed = false; cb.textContent = 'Clear draft'; }, 3000); return; } draft = {selected: {}, verified: {}, summary: '', roe: false}; saveDraft(); render(); });
+    renderObs();
+    var prev = (P.state().capstone || {})[eng.id];
+    if (prev && prev.result) showResult(prev.result);
+  }
+
+  function showArt(name, line){
+    artTab = name;
+    [].forEach.call(document.querySelectorAll('[data-art]'), function(x){ x.setAttribute('aria-selected', x.getAttribute('data-art') === name ? 'true' : 'false'); });
+    document.getElementById('srcBox').innerHTML = srcHtml(name, line);
+    if (line){ var el = document.getElementById('hlLine'), box = document.getElementById('src'); box.scrollTop = el.offsetTop - 60; document.getElementById('srcBox').scrollIntoView({behavior: 'smooth', block: 'center'}); }
+  }
+
+  function renderObs(){
+    var box = document.getElementById('obsList');
+    box.innerHTML = eng.findings.map(function(f){
+      var s = draft.selected[f.id], fixes = f.fixes || null;
+      var fx = '<div class="form"' + (s ? '' : ' hidden') + '>' +
+        '<div class="two"><label class="small mono">Category<select data-k="category" data-f="' + f.id + '"><option value="">Choose…</option>' + K.CATEGORIES.map(function(c){ return '<option' + (s && s.category === c ? ' selected' : '') + '>' + esc(c) + '</option>'; }).join('') + '</select></label>' +
+        '<label class="small mono">Severity<select data-k="severity" data-f="' + f.id + '"><option value="">Choose…</option>' + K.SEVERITIES.map(function(c){ return '<option' + (s && s.severity === c ? ' selected' : '') + '>' + c + '</option>'; }).join('') + '</select></label></div>' +
+        '<label class="small mono">Impact: what could an attacker do, and to whom?<textarea data-k="impact" data-f="' + f.id + '" placeholder="Explain the potential impact in your own words">' + esc(s ? s.impact || '' : '') + '</textarea></label>' +
+        '<div class="small mono">Recommended remediation</div>' +
+        (fixes ? fixes.map(function(x, i){ return '<label class="r"><input type="radio" name="fix-' + f.id + '" value="' + i + '" data-f="' + f.id + '"' + (s && s.fix === i ? ' checked' : '') + '> <span>' + esc(x.t) + '</span></label>'; }).join('')
+               : '<div class="small muted">Choose your own remediation in the notes. (Hint: think about whether this is really a weakness.)</div>') +
+        '<label class="small mono">Notes (optional)<input type="text" data-k="notes" data-f="' + f.id + '" value="' + esc(s ? s.notes || '' : '') + '"></label></div>';
+      return '<div class="obs' + (s ? ' on' : '') + '" id="obs-' + f.id + '"><div class="top"><input type="checkbox" data-pick="' + f.id + '"' + (s ? ' checked' : '') + ' aria-label="Mark as a finding: ' + esc(f.obs) + '"><div style="flex:1"><div>' + esc(f.obs) + '</div>' +
+        '<a href="#" class="small mono" data-view="' + f.id + '">' + esc(f.artifact) + ' line ' + f.line + ' ↗</a></div></div>' + fx + '</div>';
+    }).join('');
+    [].forEach.call(box.querySelectorAll('[data-pick]'), function(c){
+      c.addEventListener('change', function(){
+        var id = c.getAttribute('data-pick');
+        if (c.checked) draft.selected[id] = draft.selected[id] || {category: '', severity: '', impact: '', fix: null, notes: ''};
+        else { delete draft.selected[id]; delete draft.verified[id]; }
+        saveDraft(); var o = document.getElementById('obs-' + id); o.classList.toggle('on', c.checked); o.querySelector('.form').hidden = !c.checked;
+      });
+    });
+    [].forEach.call(box.querySelectorAll('[data-k]'), function(el){
+      el.addEventListener(el.tagName === 'SELECT' ? 'change' : 'input', function(){ var s = draft.selected[el.getAttribute('data-f')]; if (s){ s[el.getAttribute('data-k')] = el.value; saveDraft(); } });
+    });
+    [].forEach.call(box.querySelectorAll('input[type=radio]'), function(el){
+      el.addEventListener('change', function(){ var id = el.getAttribute('data-f'); var s = draft.selected[id]; if (s){ s.fix = +el.value; delete draft.verified[id]; saveDraft(); } });
+    });
+    [].forEach.call(box.querySelectorAll('[data-view]'), function(a){
+      a.addEventListener('click', function(e){ e.preventDefault(); var f = eng.findings.filter(function(x){ return x.id === a.getAttribute('data-view'); })[0]; showArt(f.artifact, f.line); });
+    });
+  }
+
+  function verifyAll(){
+    var out = document.getElementById('verifyOut'), ids = Object.keys(draft.selected);
+    if (!ids.length){ out.innerHTML = '<div class="muted small">Select at least one finding first.</div>'; return; }
+    if (!sqlReady && ids.some(function(id){ var f = find(id); return f.range === 'sqli'; })){ out.innerHTML = '<div class="muted small">Loading the SQLite engine, try again in a second…</div>'; return; }
+    out.innerHTML = ids.map(function(id){
+      var f = find(id), s = draft.selected[id];
+      if (!f.fixes){ draft.verified[id] = false; return '<div class="test fail"><span class="s">N/A</span><span><b>' + esc(f.obs) + '</b>: there is no exploitable weakness here to verify a fix against. Reconsider whether this belongs in the report.</span></div>'; }
+      if (s.fix == null){ return '<div class="test fail"><span class="s">—</span><span><b>' + esc(f.obs) + '</b>: choose a remediation first.</span></div>'; }
+      var v = K.verifyFinding(f, s.fix); draft.verified[id] = v.pass;
+      return '<div style="margin-bottom:8px"><div class="test ' + (v.pass ? 'pass' : 'fail') + '"><span class="s">' + (v.pass ? 'PASS' : 'FAIL') + '</span><span><b>' + esc(f.obs) + '</b></span></div>' +
+        v.tests.map(function(t){ return '<div class="test ' + (t.pass ? 'pass' : 'fail') + '" style="padding-left:20px"><span class="s">' + (t.pass ? '✓' : '✗') + '</span><span>' + esc(t.name) + '</span></div>'; }).join('') + '</div>';
+    }).join('');
+    saveDraft();
+  }
+  function find(id){ return eng.findings.filter(function(f){ return f.id === id; })[0]; }
+
+  function submit(){
+    if (!sqlReady && Object.keys(draft.selected).some(function(id){ return find(id).range === 'sqli'; })){ window.EEShell.toast('Loading the SQLite engine, try again in a second.'); return; }
+    var sc = K.score(eng.id, draft);
+    P.recordCapstone(eng.id, {score: sc.total, total: 100, parts: sc.parts, result: sc}, 'Capstone: ' + eng.org + ' ' + sc.total + '/100');
+    showResult(sc); picker();
+    window.EEShell.toast('Report scored: ' + sc.total + '/100');
+  }
+
+  function showResult(sc){
+    var labels = {accuracy: 'Accuracy', technical: 'Technical understanding', explanation: 'Quality of explanations', remediation: 'Remediation effectiveness', report: 'Report quality'};
+    var h = '<div class="panel accent" style="margin-top:14px"><h3>Score: ' + sc.total + '/100</h3>' + Object.keys(labels).map(function(k){
+      return '<div class="scorebar"><span>' + labels[k] + '</span><div class="bar" style="margin:0"><i style="width:' + Math.round(sc.parts[k] / sc.max[k] * 100) + '%"></i></div><span class="mono small">' + sc.parts[k] + '/' + sc.max[k] + '</span></div>'; }).join('') +
+      '<p class="small" style="margin-top:10px">You found <b>' + sc.found + ' of ' + sc.of + '</b> real weaknesses' + (sc.falsePositives.length ? ' and reported <b>' + sc.falsePositives.length + ' false positive' + (sc.falsePositives.length > 1 ? 's' : '') + '</b> (−5 accuracy each)' : ' with no false positives') + '.</p>' +
+      '<h4 class="small mono" style="margin:14px 0 6px">Debrief: model answers</h4><ul class="list">' + eng.findings.map(function(f){
+        var p = sc.per[f.id];
+        if (!f.real) return '<li><span class="pill ' + (sc.falsePositives.indexOf(f.id) >= 0 ? 'bad' : 'ok') + '">' + (sc.falsePositives.indexOf(f.id) >= 0 ? 'false positive' : 'correctly skipped') + '</span><span><b>' + esc(f.obs) + '.</b> ' + esc(f.why) + '</span></li>';
+        return '<li><span class="pill ' + (p.found ? 'ok' : 'bad') + '">' + (p.found ? 'found' : 'missed') + '</span><span><b>' + esc(f.obs) + '</b> — ' + esc(f.category) + ', ' + esc(f.severity) + '. ' + esc(f.model) + ' <i>Fix:</i> ' + esc(f.fixes.filter(function(x){ return x.ok; })[0].t) + '.' +
+          (p.found ? ' <span class="small muted">[category ' + (p.catOk ? '✓' : '✗') + ', severity ' + (p.sevOk ? '✓' : '✗') + ', explanation ' + p.explain + '%, fix ' + (p.fixOk ? '✓' : '✗') + ']</span>' : '') + '</span></li>';
+      }).join('') + '</ul></div>';
+    document.getElementById('result').innerHTML = h;
+  }
+
+  function download(){
+    var sc = ((P.state().capstone || {})[eng.id] || {}).result;
+    var blob = new Blob([K.reportMarkdown(eng.id, draft, sc)], {type: 'text/markdown'});
+    var a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = 'security-report-' + eng.id + '.md';
+    document.body.appendChild(a); a.click(); setTimeout(function(){ URL.revokeObjectURL(a.href); a.remove(); }, 500);
+  }
+
+  initSqlJs({locateFile: function(f){ return 'assets/vendor/sqljs/' + f; }}).then(function(SQL){ R.init(SQL); sqlReady = true; }).catch(function(){});
+  var want = location.hash.slice(1), st = P.state();
+  picker();
+  open(K.E[want] ? want : (st.track === 'advanced' ? 'advanced' : 'beginner'));
+  P.onChange(picker);
+})();
+</script>
+</body>
+</html>

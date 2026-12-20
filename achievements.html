@@ -1,0 +1,45 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Achievements · Ethical Edge</title>
+<meta name="description" content="Badges you earn across the Ethical Edge paths, terminal, Cyber Range, assessments and capstone.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Chakra+Petch:wght@500;600;700&family=IBM+Plex+Mono:wght@400;500;600&family=IBM+Plex+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="assets/report.css">
+<link rel="stylesheet" href="assets/app.css">
+</head>
+<body data-app="achievements">
+<script src="assets/shell.js"></script>
+<main class="app">
+  <div class="kicker">Achievements</div>
+  <h1 id="achTitle">Achievements</h1>
+  <p class="sub">Earned automatically from your real progress: nothing to claim, nothing to fake. Locked badges show what to do next.</p>
+  <div class="panel" style="margin-bottom:16px"><div class="row" style="justify-content:space-between"><span class="stat-l" id="achCount"></span><span class="small muted">Saved in this browser</span></div><div class="bar"><i id="achBar"></i></div></div>
+  <h2 style="margin-top:10px">Unlocked</h2>
+  <div class="grid g3" id="got"></div>
+  <h2>Still to earn</h2>
+  <div class="grid g3" id="todo"></div>
+</main>
+<footer class="app-foot">Ethical Edge · achievements</footer>
+<script src="assets/progress.js"></script>
+<script src="assets/curriculum.js"></script>
+<script src="assets/platform.js"></script>
+<script>
+(function(){
+  var P = window.EEProgress, X = window.EEPlatform, esc = window.EEShell.esc;
+  function card(a){ return '<div class="ach' + (a.got ? ' got' : '') + '"><span class="ai" aria-hidden="true">' + a.icon + '</span><div><div class="at">' + esc(a.title) + (a.got ? ' <span class="pill ok">✓</span>' : '') + '</div><div class="ad">' + esc(a.desc) + '</div></div></div>'; }
+  function render(){
+    var all = X.achievements(P.state(), {classicRange: P.range().beaten}), got = all.filter(function(a){ return a.got; }), todo = all.filter(function(a){ return !a.got; });
+    document.getElementById('achCount').textContent = got.length + ' of ' + all.length + ' unlocked';
+    document.getElementById('achBar').style.width = X.pct(got.length, all.length) + '%';
+    document.getElementById('got').innerHTML = got.length ? got.map(card).join('') : '<p class="muted">None yet. Pick a path on the <a href="dashboard.html">Dashboard</a> for your first one.</p>';
+    document.getElementById('todo').innerHTML = todo.length ? todo.map(card).join('') : '<p>Every achievement unlocked. 🏆</p>';
+  }
+  P.onChange(render); render();
+})();
+</script>
+</body>
+</html>

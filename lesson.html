@@ -34,7 +34,7 @@ details.all summary{cursor:pointer;font-family:var(--mono);font-size:13px;color:
 /* Set the lesson id before progress.js wires the page. */
 (function(){
   var m = /[?&]id=([^&#]+)/.exec(location.search);
-  if (m) document.body.setAttribute('data-lesson', decodeURIComponent(m[1].replace(/\+/g, ' ')));
+  if (m) try{ document.body.setAttribute('data-lesson', decodeURIComponent(m[1].replace(/\+/g, ' '))); }catch(e){}
 })();
 </script>
 <nav>
@@ -44,6 +44,8 @@ details.all summary{cursor:pointer;font-family:var(--mono);font-size:13px;color:
       <a href="index.html">← Course</a>
       <a href="practice.html">The Range</a>
       <a href="labs.html">Code Labs</a>
+      <a href="dashboard.html">Dashboard</a>
+      <a href="cyber-range.html">Cyber Range</a>
       <button class="theme-btn" id="themeBtn" aria-label="Toggle theme">theme</button>
     </div>
   </div>
