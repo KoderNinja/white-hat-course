@@ -217,6 +217,8 @@ footer{border-top:1px solid var(--border);padding:40px 0 60px;margin-top:20px}
   <div class="wrap nav-inner">
     <a href="#top" class="brand"><span class="mark">#</span>Ethical&nbsp;Edge</a>
     <div class="nav-links">
+      <a href="dashboard.html">Dashboard</a>
+      <a href="#platform">Learn</a>
       <a href="#paths">Paths</a>
       <a href="#progress">Progress</a>
       <a href="#level1">Beginner</a>
@@ -225,7 +227,8 @@ footer{border-top:1px solid var(--border);padding:40px 0 60px;margin-top:20px}
       <a href="#payloads">Payloads</a>
       <a href="#redteam">Red Team</a>
       <a href="#capstone">Capstone</a>
-      <a href="practice.html">The Range</a>
+      <a href="cyber-range.html">Cyber Range</a>
+      <a href="terminal.html">Terminal</a>
       <a href="labs.html">Code Labs</a>
       <a href="#download">Download</a>
       <button class="theme-btn" id="themeBtn" aria-label="Toggle theme">theme</button>
@@ -239,9 +242,10 @@ footer{border-top:1px solid var(--border);padding:40px 0 60px;margin-top:20px}
     <h1>Learn to break it,<br>then learn to <span class="hl">fix it</span>.</h1>
     <p class="lede">A hands-on course that takes you from the terminal to real penetration testing. Every attack is run step-by-step against a legal practice lab you build yourself, then patched in code. No theory-only chapters, no spectating.</p>
     <div class="cta-row">
-      <a class="btn btn-primary" id="heroGo" href="lesson.html?id=0.1">Start lesson 0.1 &rarr;</a>
+      <a class="btn btn-primary" href="dashboard.html">Open your dashboard &rarr;</a>
+      <a class="btn btn-ghost" id="heroGo" href="lesson.html?id=0.1">Start lesson 0.1 &rarr;</a>
       <a class="btn btn-ghost" href="#download">Download everything &darr;</a>
-      <a class="btn btn-ghost" href="practice.html">Try The Range &rarr;</a>
+      <a class="btn btn-ghost" href="cyber-range.html">Try the Cyber Range &rarr;</a>
     </div>
     <div class="stats">
       <div class="stat"><div class="n">48</div><div class="l">LESSONS</div></div>
@@ -251,6 +255,35 @@ footer{border-top:1px solid var(--border);padding:40px 0 60px;margin-top:20px}
     </div>
   </div>
 </header>
+
+<section id="platform" aria-labelledby="pfTitle">
+  <div class="wrap">
+    <style>
+    .pf-grid{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin-top:18px}
+    .pf-tools{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;margin-top:14px}
+    @media(max-width:720px){.pf-grid{grid-template-columns:1fr}.pf-tools{grid-template-columns:1fr 1fr}}
+    .pf-card{display:block;text-decoration:none;color:inherit;background:var(--surface);border:1px solid var(--border);border-radius:14px;padding:18px 20px;transition:transform .15s,border-color .15s}
+    .pf-card:hover{transform:translateY(-2px);border-color:var(--c,var(--accent))}
+    .pf-card .k{font-family:var(--mono);font-size:12px;letter-spacing:1px;text-transform:uppercase;color:var(--c,var(--accent))}
+    .pf-card h3{margin:6px 0 6px;font-size:20px}
+    .pf-card p{font-size:14.5px;color:var(--muted);margin:0}
+    .pf-tool{padding:14px 16px}.pf-tool h3{font-size:16px;margin:4px 0}
+    .pf-tool p{font-size:13px}
+    </style>
+    <h2 id="pfTitle">Two paths, one platform</h2>
+    <p class="lede" style="margin:0">Pick the path that fits you, or take the placement test and let it decide. Every path module has plain-language explanations, a hands-on exercise and a knowledge check, and your progress saves automatically.</p>
+    <div class="pf-grid">
+      <a class="pf-card" href="beginner.html" style="--c:var(--beginner)"><span class="k">Path A · Beginner</span><h3>Cybersecurity Foundations</h3><p>8 modules from zero: what security is, Linux and the terminal, networking, HTTP and DNS, Python, vulnerabilities, web security, first labs. No jargon assumed.</p></a>
+      <a class="pf-card" href="advanced.html" style="--c:var(--advanced)"><span class="k">Path B · Advanced</span><h3>Ethical Hacking &amp; Security Research</h3><p>12 modules: Linux admin, web apps, SQLi, XSS, auth &amp; sessions, SSRF, network assessments, privesc, binary exploitation, Active Directory, cloud, malware analysis.</p></a>
+    </div>
+    <div class="pf-tools">
+      <a class="pf-card pf-tool" href="terminal.html"><span class="k">⌨️ Terminal</span><h3>Simulated Linux shell</h3><p>18 guided challenges, safe in your browser.</p></a>
+      <a class="pf-card pf-tool" href="cyber-range.html"><span class="k">🎯 Cyber Range</span><h3>7 vulnerable mock apps</h3><p>Exploit, fix, pass automated tests.</p></a>
+      <a class="pf-card pf-tool" href="assessments.html"><span class="k">📝 Assessments</span><h3>Placement &amp; finals</h3><p>Every answer explained.</p></a>
+      <a class="pf-card pf-tool" href="capstone.html"><span class="k">💼 Capstone</span><h3>Simulated assessment</h3><p>Find, fix, verify, report.</p></a>
+    </div>
+  </div>
+</section>
 
 <section class="prog" id="progress" aria-labelledby="progTitle">
   <div class="wrap">

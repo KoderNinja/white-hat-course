@@ -113,7 +113,9 @@ def keep_for_path(rel, ids, pages):
     return True
 
 
-SHARED_PAGES = {"index.html", "lesson.html", "labs.html", "practice.html", "payloads-cheatsheet.html"}
+SHARED_PAGES = {"index.html", "lesson.html", "labs.html", "practice.html", "payloads-cheatsheet.html",
+                "dashboard.html", "beginner.html", "advanced.html", "terminal.html", "cyber-range.html",
+                "assessments.html", "achievements.html", "capstone.html"}
 
 
 def build(data, path, out, all_files):

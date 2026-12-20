@@ -1,0 +1,197 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Dashboard · Ethical Edge</title>
+<meta name="description" content="Your Ethical Edge learning dashboard: path, progress, next steps, labs and achievements.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Chakra+Petch:wght@500;600;700&family=IBM+Plex+Mono:wght@400;500;600&family=IBM+Plex+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="assets/report.css">
+<link rel="stylesheet" href="assets/app.css">
+<style>
+.hero-row{display:grid;grid-template-columns:auto minmax(0,1fr);gap:22px;align-items:center}
+@media(max-width:640px){.hero-row{grid-template-columns:1fr}}
+.next{display:block;text-decoration:none;border:1px solid color-mix(in srgb,var(--accent) 55%,var(--border));background:linear-gradient(135deg,color-mix(in srgb,var(--accent) 12%,var(--surface)),var(--surface));border-radius:var(--radius);padding:18px 20px;transition:transform .15s}
+.next:hover{transform:translateY(-2px)}
+.next .t{font-family:var(--display);font-weight:700;font-size:20px;color:var(--text)}
+.statrow .panel{padding:14px 16px}
+.mini{display:flex;justify-content:space-between;font-size:13.5px;margin-top:12px}
+.mini:first-child{margin-top:0}
+</style>
+</head>
+<body data-app="dashboard">
+<script src="assets/shell.js"></script>
+<main class="app">
+  <div class="row" style="justify-content:space-between;align-items:flex-end">
+    <div><div class="kicker" id="dashKicker">Your dashboard</div><h1 id="dashTitle">Dashboard</h1></div>
+    <button class="btn" type="button" id="changePath">Change path</button>
+  </div>
+
+  <div class="panel" style="margin-top:14px">
+    <div class="hero-row">
+      <div class="ring" id="ring" role="img" aria-label="Overall completion"><div id="ringN">0%</div></div>
+      <div>
+        <div class="stat-l">Overall completion for your path</div>
+        <div class="small muted" style="margin:4px 0 12px">Weighted: modules 50% · Cyber Range 15% · terminal 15% · final assessment 10% · capstone 10%</div>
+        <div class="stat-l" style="margin-bottom:6px">Recommended next</div>
+        <a class="next" id="nextLink" href="#"><span class="t" id="nextT">…</span><div class="small muted" id="nextWhy"></div></a>
+      </div>
+    </div>
+  </div>
+
+  <div class="grid g4 statrow" style="margin-top:14px">
+    <div class="panel"><div class="stat-n" id="sMods">0/0</div><div class="stat-l">path modules complete</div><div class="bar"><i id="bMods"></i></div></div>
+    <div class="panel"><div class="stat-n" id="sRange">0/7</div><div class="stat-l">Range scenarios verified</div><div class="bar"><i id="bRange"></i></div></div>
+    <div class="panel"><div class="stat-n" id="sTerm">0/18</div><div class="stat-l">terminal challenges</div><div class="bar"><i id="bTerm"></i></div></div>
+    <div class="panel"><div class="stat-n" id="sAch">0</div><div class="stat-l">achievements unlocked</div><div class="bar"><i id="bAch"></i></div></div>
+  </div>
+
+  <div class="grid g2" style="margin-top:14px">
+    <div class="panel">
+      <h3>Current module</h3>
+      <div id="curMod"></div>
+    </div>
+    <div class="panel">
+      <h3>Recently completed</h3>
+      <ul class="list" id="recent"></ul>
+    </div>
+  </div>
+
+  <div class="grid g2" style="margin-top:14px">
+    <div class="panel">
+      <h3>Lab completion</h3>
+      <div id="labStats"></div>
+    </div>
+    <div class="panel">
+      <h3>Assessment scores</h3>
+      <div id="scores"></div>
+    </div>
+  </div>
+
+  <div class="panel" style="margin-top:14px">
+    <div class="row" style="justify-content:space-between"><h3 style="margin:0">Achievements</h3><a class="small" href="achievements.html">See all →</a></div>
+    <div class="grid g3" id="achPreview" style="margin-top:12px"></div>
+  </div>
+
+  <div class="panel" style="margin-top:14px">
+    <h3>Keep your progress</h3>
+    <p class="small muted">Progress is saved in this browser automatically and survives refreshes. Ethical Edge has no accounts, so to move to another browser or device, copy your progress code and paste it there.</p>
+    <div class="row"><button class="btn btn-sm" type="button" id="exportBtn">Copy progress code</button><button class="btn btn-sm" type="button" id="importToggle">Paste a progress code</button><button class="btn btn-sm" type="button" id="resetBtn">Reset all progress</button></div>
+    <div id="importBox" hidden style="margin-top:10px"><textarea id="importText" aria-label="Progress code" placeholder="Paste your progress code here"></textarea><button class="btn btn-sm btn-pri" type="button" id="importBtn" style="margin-top:8px">Import</button></div>
+  </div>
+</main>
+
+<dialog class="onb" id="onboard" aria-labelledby="onbTitle">
+  <div class="onb-in">
+    <div class="kicker">Welcome to Ethical Edge</div>
+    <h2 id="onbTitle" style="margin:0 0 6px">Where do you want to start?</h2>
+    <p class="muted">You can switch paths at any time, and your progress in both is kept. Experienced learners never have to sit through the basics.</p>
+    <div class="grid g3" style="margin-top:16px">
+      <button class="choice" type="button" data-pick="beginner" style="--c:var(--beginner)"><span class="ct">Beginner</span><span class="cd">Cybersecurity Foundations. New to security, Linux or networking? Start here. No jargon assumed.</span><span class="pill beg">8 modules</span></button>
+      <button class="choice" type="button" data-pick="advanced" style="--c:var(--advanced)"><span class="ct">Advanced</span><span class="cd">Ethical Hacking & Security Research. You already know basic networking, Linux and some code.</span><span class="pill adv">12 modules</span></button>
+      <button class="choice" type="button" data-pick="placement" style="--c:var(--accent)"><span class="ct">Not sure?</span><span class="cd">Take a 15-question placement assessment across Linux, networking, programming, web and security.</span><span class="pill">~10 min</span></button>
+    </div>
+    <div class="row" style="justify-content:flex-end;margin-top:14px"><button class="btn btn-sm" type="button" id="onbClose">Decide later</button></div>
+  </div>
+</dialog>
+
+<footer class="app-foot">Ethical Edge · your progress lives in this browser (use a progress code to move it)</footer>
+<script src="assets/progress.js"></script>
+<script src="assets/course.js"></script>
+<script src="assets/curriculum.js"></script>
+<script src="assets/platform.js"></script>
+<script>
+(function(){
+  var P = window.EEProgress, C = window.EECurriculum, X = window.EEPlatform, esc = window.EEShell.esc;
+  var dlg = document.getElementById('onboard'), labTotal = X.LAB_TOTAL;
+  fetch('labs/manifest.json').then(function(r){ return r.json(); }).then(function(m){ var n = (m.labs || m).length; if (n) { labTotal = n; render(); } }).catch(function(){});
+
+  function openOnboard(){ if (dlg.showModal) dlg.showModal(); else dlg.setAttribute('open', ''); }
+  [].forEach.call(document.querySelectorAll('[data-pick]'), function(b){
+    b.addEventListener('click', function(){
+      var v = b.getAttribute('data-pick');
+      if (v === 'placement'){ location.href = 'assessments.html#placement'; return; }
+      P.setTrack(v); dlg.close(); window.EEShell.toast((v === 'beginner' ? 'Beginner' : 'Advanced') + ' path selected. Let\'s go.');
+    });
+  });
+  document.getElementById('onbClose').addEventListener('click', function(){ dlg.close(); });
+  document.getElementById('changePath').addEventListener('click', openOnboard);
+
+  function ago(t){ var s = (Date.now() - t) / 1000; if (s < 60) return 'just now'; if (s < 3600) return Math.floor(s / 60) + 'm ago'; if (s < 86400) return Math.floor(s / 3600) + 'h ago'; return Math.floor(s / 86400) + 'd ago'; }
+  var KIND = {lesson: '📖', lab: '🧪', module: '📗', check: '✅', exercise: '🛠️', terminal: '⌨️', range: '🎯', assessment: '📝', capstone: '💼', track: '🧭'};
+  function bar(id, a, b){ document.getElementById(id).style.width = X.pct(a, b) + '%'; }
+
+  function render(){
+    var st = P.state(), track = st.track || 'beginner', path = C.PATHS[track];
+    document.getElementById('dashKicker').innerHTML = st.track ? 'Current path · <span class="' + (track === 'beginner' ? 'beg' : 'adv') + '" style="color:var(--' + (track === 'beginner' ? 'beginner' : 'advanced') + ')">' + esc(path.label) + ': ' + esc(path.name) + '</span>' : 'No path chosen yet';
+    var o = X.overall(st);
+    var ring = document.getElementById('ring');
+    ring.style.setProperty('--p', o.pct); ring.style.setProperty('--c', 'var(--' + (track === 'beginner' ? 'beginner' : 'advanced') + ')');
+    document.getElementById('ringN').textContent = o.pct + '%';
+    ring.setAttribute('aria-label', 'Overall completion ' + o.pct + ' percent');
+    var r = X.recommend(st);
+    document.getElementById('nextT').textContent = r.label; document.getElementById('nextWhy').textContent = r.why; document.getElementById('nextLink').href = r.href;
+    if (r.href === 'dashboard.html#onboard') document.getElementById('nextLink').onclick = function(e){ e.preventDefault(); openOnboard(); };
+    else document.getElementById('nextLink').onclick = null;
+
+    var md = X.modulesDone(st, track), mt = path.modules.length, rv = X.rangeVerified(st), td = X.terminalDone(st), tt = X.TERMINAL_IDS.beginner.length + X.TERMINAL_IDS.advanced.length;
+    var ach = X.achievements(st, {classicRange: P.range().beaten}), got = ach.filter(function(a){ return a.got; });
+    document.getElementById('sMods').textContent = md + '/' + mt; bar('bMods', md, mt);
+    document.getElementById('sRange').textContent = rv + '/7'; bar('bRange', rv, 7);
+    document.getElementById('sTerm').textContent = td + '/' + tt; bar('bTerm', td, tt);
+    document.getElementById('sAch').textContent = got.length + '/' + ach.length; bar('bAch', got.length, ach.length);
+
+    var cm = X.currentModule(st);
+    document.getElementById('curMod').innerHTML = !st.track ? '<p class="muted">Choose a path to get your first module.</p><button class="btn btn-pri" type="button" id="choose2">Choose a path</button>' :
+      cm ? '<div class="row"><span class="pill ' + (track === 'beginner' ? 'beg' : 'adv') + '">' + cm.id + '</span><b>' + esc(cm.title) + '</b></div><p class="small muted" style="margin:8px 0">' + esc(cm.summary) + '</p>' +
+        '<div class="row"><span class="pill ' + (C.exerciseDone(cm, st) ? 'ok' : '') + '">' + (C.exerciseDone(cm, st) ? '✓' : '○') + ' exercise</span><span class="pill ' + (C.checkPassed(cm, st) ? 'ok' : '') + '">' + (C.checkPassed(cm, st) ? '✓' : '○') + ' knowledge check</span></div>' +
+        '<a class="btn btn-sm" style="margin-top:12px" href="' + track + '.html#' + cm.id + '">Open module →</a>' :
+      '<p>🎉 Every module in this path is complete.</p><a class="btn btn-sm" href="assessments.html#final-' + track + '">Final assessment →</a>';
+    var c2 = document.getElementById('choose2'); if (c2) c2.addEventListener('click', openOnboard);
+
+    var act = (st.activity || []).slice(0, 7);
+    document.getElementById('recent').innerHTML = act.length ? act.map(function(a){
+      return '<li><span aria-hidden="true">' + (KIND[a.kind] || '•') + '</span><span style="flex:1">' + esc(a.label) + '</span><span class="small muted">' + ago(a.t) + '</span></li>'; }).join('') : '<li class="muted">Nothing yet. Your completed lessons, labs and challenges show up here.</li>';
+
+    var labsDone = X.count(st.labs), lessonsDone = 0; for (var k in (st.lessons || {})) if (st.lessons[k].done) lessonsDone++;
+    var lessonTotal = window.EECourse ? window.EECourse.total : 48, classic = P.range();
+    function row(label, a, b, href){ return '<div class="mini"><a href="' + href + '">' + label + '</a><span class="mono">' + a + '/' + b + '</span></div><div class="bar" style="margin-top:4px"><i style="width:' + X.pct(a, b) + '%"></i></div>'; }
+    document.getElementById('labStats').innerHTML = row('Code labs (runnable, with tests)', labsDone, labTotal, 'labs.html') + row('Cyber Range scenarios verified', rv, 7, 'cyber-range.html') +
+      row('Classic Range levels patched', classic.beaten, classic.total, 'practice.html') + row('Terminal challenges', td, tt, 'terminal.html') + row('Lessons completed', lessonsDone, lessonTotal, 'index.html#paths');
+
+    var A = st.assessments || {}, rows = [['placement', 'Placement assessment'], ['final-beginner', 'Beginner final'], ['final-advanced', 'Advanced final']];
+    var mods = C.allModules().filter(function(m){ return ((st.modules || {})[m.id] || {}).check; });
+    var caps = st.capstone || {};
+    document.getElementById('scores').innerHTML = '<ul class="list">' + rows.map(function(r){
+      var a = A[r[0]]; return '<li><span style="flex:1">' + r[1] + '</span>' + (a ? '<span class="pill ' + (a.best / a.total >= 0.7 ? 'ok' : 'warn') + '">best ' + a.best + '/' + a.total + '</span>' : '<a class="small" href="assessments.html#' + r[0] + '">take it →</a>') + '</li>'; }).join('') +
+      Object.keys(caps).map(function(k){ return '<li><span style="flex:1">Capstone (' + esc(k) + ')</span><span class="pill ' + (caps[k].best >= 60 ? 'ok' : 'warn') + '">best ' + caps[k].best + '/100</span></li>'; }).join('') +
+      '<li><span style="flex:1">Module knowledge checks taken</span><span class="mono small">' + mods.length + '/' + C.allModules().length + '</span></li></ul>';
+
+    var show = got.slice(-6); if (show.length < 6) show = show.concat(ach.filter(function(a){ return !a.got; }).slice(0, 6 - show.length));
+    document.getElementById('achPreview').innerHTML = show.map(function(a){ return '<div class="ach' + (a.got ? ' got' : '') + '"><span class="ai" aria-hidden="true">' + a.icon + '</span><div><div class="at">' + esc(a.title) + '</div><div class="ad">' + esc(a.desc) + '</div></div></div>'; }).join('');
+  }
+
+  document.getElementById('exportBtn').addEventListener('click', function(){
+    var code = P.exportCode();
+    (navigator.clipboard ? navigator.clipboard.writeText(code) : Promise.reject()).then(function(){ window.EEShell.toast('Progress code copied. Paste it on your other device.'); })
+      .catch(function(){ var t = document.getElementById('importText'); document.getElementById('importBox').hidden = false; t.value = code; t.select(); window.EEShell.toast('Copy the code from the box.'); });
+  });
+  document.getElementById('importToggle').addEventListener('click', function(){ var b = document.getElementById('importBox'); b.hidden = !b.hidden; });
+  document.getElementById('importBtn').addEventListener('click', function(){
+    var ok = P.importCode(document.getElementById('importText').value);
+    window.EEShell.toast(ok ? 'Progress imported.' : 'That code could not be read. Copy it again from the other device.');
+  });
+  var armed = false, rb = document.getElementById('resetBtn');
+  rb.addEventListener('click', function(){
+    if (!armed){ armed = true; rb.textContent = 'Click again to erase everything'; setTimeout(function(){ armed = false; rb.textContent = 'Reset all progress'; }, 4000); return; }
+    P.reset(); try{ localStorage.removeItem('ee-path'); }catch(e){} armed = false; rb.textContent = 'Reset all progress'; openOnboard();
+  });
+
+  P.onChange(render); render();
+  if (!P.track() || location.hash === '#onboard') openOnboard();
+})();
+</script>
+</body>
+</html>
