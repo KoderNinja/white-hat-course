@@ -38,7 +38,7 @@
 <div class="warn"><span>⚖️</span><div><b>Lab only. This is the real thing.</b> These are genuine payloads — the same strings used in real intrusions. Fire them <strong>only</strong> at a machine you own: your own laptop talking to itself, or a lab VM you built. Running a reverse shell against a system you don't have written permission to test is a serious crime (CFAA in the US, Computer Misuse Act in the UK, equivalents elsewhere). Everything below stays on <code>127.0.0.1</code> or your own lab network.</div></div>
 
 <h2>What a reverse shell actually is</h2>
-<p>A normal (<strong>bind</strong>) shell opens a port <em>on the target</em> and waits for you to connect. That almost never works anymore, because firewalls block incoming connections. So attackers flip it around: the target makes an <strong>outbound</strong> connection back to the attacker and pipes its shell through that connection. Outbound is the direction firewalls usually allow (it's how the box reaches the internet), so it sails right out.</p>
+<p>A normal (<strong>bind</strong>) shell opens a port <em>on the target</em> and waits for you to connect. That rarely works anymore, because firewalls and NAT block incoming connections. So attackers flip it around: the target makes an <strong>outbound</strong> connection back to the attacker and pipes its shell through that connection. Outbound is <em>often</em> less restricted than inbound (it's how the box reaches the internet), which is why reverse shells are the default — but "often" isn't "always." A properly locked-down host only allows outbound to a few known destinations (its package mirror, an internal API), and against that kind of <strong>egress filtering</strong> a reverse shell to a random attacker IP simply never connects. That gap is exactly the fix you'll build at the end of this lesson.</p>
 <p>Two halves, always:</p>
 <ul>
   <li><strong>The listener</strong> — runs on the attacker's machine, waiting for the call. This is the easy half.</li>
@@ -46,7 +46,7 @@
 </ul>
 
 <h2>Set up your own lab (Mac)</h2>
-<p>You'll play both roles on one machine. "Attacker" is Terminal window A; "target" is window B. Nothing leaves your laptop.</p>
+<p>You'll play both roles on one machine, with the connection looping back over <code>127.0.0.1</code> — your laptop talking to itself. Nothing leaves the box and there's no second computer involved, so this is a <strong>self-contained simulation</strong>, not a real remote intrusion. The payload strings themselves are the real thing; the <em>point</em> is to read and understand them and watch the mechanism work locally, not to establish a shell on anyone else's machine. "Attacker" is Terminal window A; "target" is window B.</p>
 <pre>brew install netcat        <span class="c"># gives you a modern nc; macOS ships one too</span></pre>
 <p class="label">Window A — the listener (you, the attacker)</p>
 <pre>nc -lvnp 4444

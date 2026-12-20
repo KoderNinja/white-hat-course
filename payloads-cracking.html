@@ -40,13 +40,19 @@
 <div class="callout"><span>🧪</span><div><b>Companion lab:</b> <a href="labs.html#1.3-password-storage">lab 1.3 (password storage)</a> has the vulnerable-vs-patched hashing code and a test that proves fast hashes fall and bcrypt holds. This lesson is the terminal side of the same story.</div></div>
 
 <h2>Install (Mac)</h2>
-<pre>brew install hashcat john-jumbo</pre>
+<pre>brew install hashcat john-jumbo
+<span class="c"># the bcrypt step later needs the Python bcrypt package (a venv avoids Homebrew's "externally-managed" pip error)</span>
+python3 -m venv .venv &amp;&amp; source .venv/bin/activate &amp;&amp; pip install bcrypt</pre>
+<p><b>Wordlist:</b> hashcat does <em>not</em> ship with <code>rockyou.txt</code>. Kali has it at <code>/usr/share/wordlists/rockyou.txt.gz</code> (run <code>gunzip</code> on it); on a Mac, grab a copy from a reputable wordlist repo such as SecLists and put it in your working folder. For a quick start, a tiny homemade list works too: <code>printf 'password\nautumn\nsummer\nwinter\n' &gt; words.txt</code>.</p>
 
 <h2>Make a target hash (so it's legal and yours)</h2>
 <p>First, feel the difference between a <em>fast</em> hash (what breached sites used, badly) and a <em>slow</em> one (what they should use).</p>
 <pre><span class="c"># a fast MD5 hash of the password "autumn2024"</span>
-echo -n "autumn2024" | md5sum
-<span class="c"># → 9f0c2b... save that into hashes.txt</span></pre>
+printf 'autumn2024' | md5 -q &gt; hashes.txt        <span class="c"># macOS (md5sum isn't installed by default)</span>
+printf 'autumn2024' | md5sum | cut -d' ' -f1 &gt; hashes.txt   <span class="c"># Linux / Kali</span>
+cat hashes.txt
+<span class="c"># → ead018281e009007d0bf712e5e447cf8</span></pre>
+<p>Use <code>printf</code> (or <code>echo -n</code>) so no trailing newline sneaks into the hash, and only keep the 32-character hash in the file.</p>
 
 <h2>hashcat attack modes — the three you'll use</h2>
 <p><code>hashcat -m MODE -a ATTACK hashes.txt ...</code>. <code>-m</code> is the hash type (0 = MD5, 100 = SHA1, 3200 = bcrypt). <code>-a</code> is <em>how</em> you guess:</p>
@@ -57,20 +63,23 @@ echo -n "autumn2024" | md5sum
 <p>Most human passwords are in that list or close to it. This cracks the easy majority in seconds.</p>
 
 <p class="label">2 · Dictionary + rules (-a 0 -r) — the real workhorse</p>
-<pre>hashcat -m 0 -a 0 hashes.txt rockyou.txt -r rules/best64.rule</pre>
+<pre>hashcat -m 0 -a 0 hashes.txt rockyou.txt -r rules/best64.rule
+<span class="c"># Homebrew puts the rules at $(brew --prefix)/share/hashcat/rules/best64.rule</span>
+<span class="c"># on Kali: /usr/share/hashcat/rules/best64.rule</span></pre>
 <p>Rules mutate each wordlist entry the way humans actually modify passwords. The rule <em>syntax</em> is a tiny language:</p>
 <table class="t">
   <tr><th>Rule</th><th>Does to <code>autumn</code></th></tr>
   <tr><td><code>c</code></td><td>Capitalize → <code>Autumn</code></td></tr>
   <tr><td><code>$2$0$2$4</code></td><td>Append chars → <code>autumn2024</code></td></tr>
-  <tr><td><code>sa@ so0</code></td><td>Leetspeak substitute → <code>autumn</code> → <code>@utumn</code> / <code>0</code> for o</td></tr>
+  <tr><td><code>sa@ so0</code></td><td>Leetspeak substitute (a→@, o→0) → <code>@utumn</code></td></tr>
   <tr><td><code>r</code></td><td>Reverse → <code>nmutua</code></td></tr>
 </table>
 <p>So <code>password</code> + the right rule becomes <code>P@ssw0rd!</code> — which is exactly why that "strong-looking" pattern is weak: the cracker generates it automatically. <code>best64.rule</code> bundles the 64 most productive mutations; that one line catches a huge share of "complex" passwords.</p>
 
 <p class="label">3 · Mask (-a 3) — brute force a known pattern</p>
 <pre>hashcat -m 0 -a 3 hashes.txt '?u?l?l?l?l?l?d?d?d?d'
-<span class="c"># ?u uppercase ?l lowercase ?d digit — this pattern = "Autumn2024"</span></pre>
+<span class="c"># ?u uppercase ?l lowercase ?d digit — this pattern matches "Autumn2024"</span>
+<span class="c"># (our all-lowercase "autumn2024" needs ?l?l?l?l?l?l?d?d?d?d instead)</span></pre>
 <p>Masks brute-force a <em>shape</em>. <code>?u?l?l?l?l?l?d?d?d?d</code> tries every "Capital + 5 letters + 4 digits" — which is precisely the "complexity rule" pattern most policies force people into. The custom charset syntax (<code>-1 ?l?d ?1?1?1?1</code>) lets you brute a defined alphabet. This is where you <em>feel</em> length: add two characters to the mask and the runtime explodes.</p>
 
 <h2>john — same job, one command</h2>
@@ -84,7 +93,7 @@ john --show --format=raw-md5 hashes.txt           <span class="c"># print what c
 <pre>python3 -c 'import bcrypt;print(bcrypt.hashpw(b"autumn2024",bcrypt.gensalt()).decode())'
 <span class="c"># → $2b$12$....  put it in bc.txt</span>
 hashcat -m 3200 -a 0 bc.txt rockyou.txt</pre>
-<p>Watch the <strong>hashes-per-second</strong> rate. MD5 cracks at <em>billions</em> per second on a laptop; bcrypt at <em>a few thousand</em>. The same wordlist that broke MD5 instantly now takes effectively forever. That gap — deliberately slow hashing — is the entire defense.</p>
+<p>Watch the <strong>hashes-per-second</strong> rate (press <code>s</code> while hashcat runs, or compare <code>hashcat -b -m 0</code> vs <code>hashcat -b -m 3200</code>; note the bcrypt benchmark uses a low cost of 5, so real cost-12 hashes are about 128× slower than it shows). Exact numbers depend heavily on your hardware, and for bcrypt on the cost factor, so treat these as rough ballparks: MD5 runs in the <em>billions</em> per second on a modern GPU (less on a laptop's built-in graphics), while bcrypt at the default cost of 12 manages somewhere from a handful to a few thousand per second. Whatever your machine, the gap is a factor of roughly a million. The same wordlist that broke MD5 instantly now takes effectively forever. That gap, deliberately slow hashing, is the entire defense.</p>
 
 <h2>Fix it (make the cracked password worthless)</h2>
 <ul>
@@ -99,7 +108,7 @@ hashcat -m 3200 -a 0 bc.txt rockyou.txt</pre>
 <p>A company is breached and 2 million SHA1 password hashes leak. Because SHA1 is fast and unsalted, attackers run <code>hashcat -m 100 -a 0 dump.txt rockyou.txt -r best64.rule</code> and crack 60% within a day — then try those email/password pairs on other sites (credential stuffing, back to <a href="ddos.html">2.9</a>). Had the company used bcrypt, the same breach leaks hashes that are economically worthless to crack. Same stolen file, completely different outcome, decided by one storage choice made years earlier.</p>
 
 <h2>Quick check</h2>
-<details class="q"><summary>1. Why is MD5 a terrible choice for storing passwords even though it's a "hash"?</summary><p>It's <em>fast</em> — billions of guesses per second on a laptop — and usually unsalted. Password hashes should be deliberately slow and salted (bcrypt/scrypt/Argon2) so brute force and rainbow tables become impractical.</p></details>
+<details class="q"><summary>1. Why is MD5 a terrible choice for storing passwords even though it's a "hash"?</summary><p>It's <em>fast</em> (billions of guesses per second on a decent GPU) and usually unsalted. Password hashes should be deliberately slow and salted (bcrypt/scrypt/Argon2) so brute force and rainbow tables become impractical.</p></details>
 <details class="q"><summary>2. What does a rule like <code>best64.rule</code> do, and why does it beat "complex" passwords?</summary><p>It applies common human mutations (capitalize, append year, leetspeak) to each wordlist entry. "Complex" passwords like <code>P@ssw0rd!</code> are exactly these predictable mutations, so the rule generates them automatically.</p></details>
 <details class="q"><summary>3. Why does adding two characters to a mask matter so much more than adding complexity?</summary><p>Each extra character multiplies the search space by the charset size, so brute-force time grows exponentially with length. Complexity rules only reshuffle a short space; length makes the space itself enormous.</p></details>
 <details class="q"><summary>Challenge</summary><p>Hash the same password with MD5 and with bcrypt, run the identical dictionary+rules attack at both, and record the hashes/sec and time-to-crack for each. Write one sentence explaining the number gap to a non-technical teammate.</p></details>
