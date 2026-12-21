@@ -177,3 +177,14 @@ dialog.onb::backdrop{background:rgba(5,8,12,.7);backdrop-filter:blur(3px)}
 footer.app-foot{max-width:var(--wide);margin:0 auto;padding:20px 22px 40px;color:var(--muted);font-size:12.5px;font-family:var(--mono);border-top:1px solid var(--border)}
 @media(prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
 .mod>summary{line-height:1.4}
+
+/* polish pass */
+.app>h1{letter-spacing:-.4px}
+.panel{transition:border-color .18s,box-shadow .18s}
+a.panel:hover,.panel.hov:hover{border-color:color-mix(in srgb,var(--c,var(--accent)) 55%,var(--border));box-shadow:0 14px 34px -16px color-mix(in srgb,var(--c,var(--accent)) 45%,transparent),var(--shadow)}
+.panel.accent{background:linear-gradient(180deg,color-mix(in srgb,var(--c,var(--accent)) 6%,var(--surface)),var(--surface) 140px)}
+.bar i{background:linear-gradient(90deg,color-mix(in srgb,var(--c,var(--accent)) 70%,#fff 0%),var(--c,var(--accent)))}
+.mod:hover{border-color:color-mix(in srgb,var(--c,var(--accent)) 45%,var(--border))}
+.mod[open]{box-shadow:var(--shadow)}
+.btn-pri:hover,.btn-beg:hover,.btn-adv:hover{filter:brightness(1.07)}
+.stat-n{letter-spacing:-.3px}
