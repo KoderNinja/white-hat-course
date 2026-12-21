@@ -122,3 +122,16 @@ details.q p{margin:10px 0 0;color:var(--muted)}
 .ee-done-box{display:flex;align-items:center;justify-content:space-between;gap:16px;flex-wrap:wrap;margin:40px 0 10px;padding:18px 20px;border:1px solid var(--border);border-radius:12px;background:var(--surface)}
 .ee-done-box.is-done{border-color:#3fa66b;background:color-mix(in srgb,#3fa66b 10%,var(--surface))}
 .ee-done-sub{color:var(--muted);font-size:14px;margin-left:6px}
+
+/* polish pass: shared across lesson + platform pages */
+::selection{background:color-mix(in srgb,var(--accent) 35%,transparent)}
+html{scrollbar-color:var(--border) var(--bg)}
+body{background-image:radial-gradient(900px 380px at 85% -120px,color-mix(in srgb,var(--accent) 8%,transparent),transparent 70%);background-repeat:no-repeat}
+.callout:not(:has(>div)){display:block}
+.callout:not(:has(>div)) b{margin-right:4px}
+main:not(.app) h2{position:relative;padding-top:6px}
+main:not(.app) h2::before{content:"";display:block;width:32px;height:3px;border-radius:3px;background:var(--accent);margin-bottom:12px;opacity:.85}
+.stat{transition:border-color .15s,transform .15s}
+.stat:hover{border-color:color-mix(in srgb,var(--accent) 50%,var(--border))}
+pre{scrollbar-color:#29313c transparent}
+@media (prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
